@@ -349,29 +349,20 @@ document.addEventListener('DOMContentLoaded', function () {
     /* ============================================================
        4. ENTRANCE ANIMATIONS
     ============================================================ */
-    if (hasGsap && !reduceMotion) {
-        const items = document.querySelectorAll('[data-cart-item]');
-        if (items.length) {
-            gsap.from(items, {
-                y: 30,
-                opacity: 0,
-                duration: 0.6,
-                stagger: 0.08,
-                ease: 'power3.out',
-            });
-        }
+  /* ============================================================
+   4. ENTRANCE ANIMATIONS
+============================================================ */
+if (hasGsap && !reduceMotion) {
+    const summary = document.querySelector('.mt-8.overflow-hidden');
 
-        const summary = document.querySelector('.mt-8.overflow-hidden');
-        if (summary) {
-            gsap.from(summary, {
-                y: 24,
-                opacity: 0,
-                duration: 0.7,
-                delay: 0.4,
-                ease: 'power3.out',
-            });
-        }
+    if (summary) {
+        gsap.from(summary, {
+            y: 15,
+            duration: 0.4,
+            ease: 'power2.out',
+        });
     }
+}
 });
 </script>
 @endpush

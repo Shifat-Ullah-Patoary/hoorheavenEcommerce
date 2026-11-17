@@ -130,7 +130,9 @@
                     </strong>
 
                     <div class="grid grid-cols-2 gap-2">
-                        <form method="post" action="{{ route('cart.add', $product) }}">
+                        <form method="post" action="{{ route('cart.add', $product) }}"
+                          class="ajax-add-to-cart"
+                        >
                             @csrf
                             <button
                                 type="submit"
@@ -138,6 +140,7 @@
                             >
                                 Add to Cart
                             </button>
+                            <p class="cart-message mt-2 text-xs font-semibold text-emerald-600"></p>
                         </form>
                         <form method="post" action="{{ route('buy.now', $product) }}">
                             @csrf
@@ -304,6 +307,74 @@ if (slider) {
 
     ScrollTrigger.refresh();
     window.addEventListener('load', () => ScrollTrigger.refresh());
+});
+
+document.addEventListener('submit', async function (event) {
+
+    const form = event.target.closest('.ajax-add-to-cart');
+
+    if (!form) return;
+
+    // Prevent normal page refresh
+    event.preventDefault();
+
+    const button = form.querySelector('button[type="submit"]');
+    const message = form.querySelector('.cart-message');
+
+    const originalText = button.textContent;
+
+    button.disabled = true;
+    button.textContent = 'Adding...';
+
+    try {
+        const response = await fetch(form.action, {
+            method: 'POST',
+            body: new FormData(form),
+            headers: {
+                'Accept': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || 'Could not add product.');
+        }
+
+        message.textContent = data.message;
+        button.textContent = 'Added ✓';
+
+        // Update cart count if an element with this ID exists
+      const cartCount = document.getElementById('cart-count');
+
+if (cartCount) {
+    cartCount.textContent = data.cartCount;
+
+    // Hide the badge if the cart is empty
+    cartCount.classList.toggle('hidden', data.cartCount === 0);
+}
+
+    } catch (error) {
+
+        message.textContent = error.message;
+        message.classList.remove('text-emerald-600');
+        message.classList.add('text-rose-600');
+
+        button.textContent = originalText;
+
+    } finally {
+
+        button.disabled = false;
+
+        if (button.textContent === 'Added ✓') {
+            setTimeout(() => {
+                button.textContent = originalText;
+                message.textContent = '';
+            }, 2000);
+        }
+    }
+
 });
 </script>
 @endpush

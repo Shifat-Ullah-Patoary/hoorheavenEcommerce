@@ -26,6 +26,7 @@ Route::middleware('admin')->prefix('admin')->name('admin.')->group(function (): 
     Route::get('/orders/shipping', [AdminController::class, 'orders'])->defaults('status', 'shipped')->name('orders.shipping');
     Route::get('/orders/confirmed', [AdminController::class, 'orders'])->defaults('status', 'confirmed')->name('orders.confirmed');
     Route::get('/orders/cancelled', [AdminController::class, 'orders'])->defaults('status', 'cancelled')->name('orders.cancelled');
+    Route::delete('/orders/{order}', [AdminController::class, 'deleteOrder'])->name('orders.delete');
     Route::get('/products', [AdminController::class, 'products'])->name('products');
     Route::put('/settings', [AdminController::class, 'updateSiteSettings'])->name('settings.update');
     Route::post('/logout', [AdminController::class, 'logout'])->name('logout');

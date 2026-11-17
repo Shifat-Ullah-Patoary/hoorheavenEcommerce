@@ -69,11 +69,15 @@
                    class="relative rounded-full px-3 py-2 transition hover:bg-rose-50 hover:text-rose-500 {{ request()->routeIs('cart') ? 'bg-rose-50 text-rose-500' : '' }}">
                     Cart
                     @php $cartCount = array_sum(session('cart', [])); @endphp
-                    @if($cartCount > 0)
-                        <span class="ml-1 inline-grid h-5 min-w-5 place-items-center rounded-full bg-rose-400 px-1.5 text-[10px] font-extrabold text-white">
+                    {{-- @if($cartCount > 0) --}}
+                        <span 
+                        id="cart-count"
+                        class="ml-1 inline-grid h-5 min-w-5 place-items-center rounded-full bg-rose-400 px-1.5 text-[10px] font-extrabold text-white"
+                          
+                        >
                             {{ $cartCount }}
                         </span>
-                    @endif
+                    {{-- @endif --}}
                 </a>
 
                 @if(session('is_admin'))

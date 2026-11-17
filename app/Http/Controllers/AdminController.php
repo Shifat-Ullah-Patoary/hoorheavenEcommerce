@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Support\Facades\DB;
+
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\SiteSetting;
@@ -235,5 +237,27 @@ class AdminController extends Controller
         if ($path && !filter_var($path, FILTER_VALIDATE_URL)) {
             Storage::disk('public')->delete($path);
         }
+    }
+
+    public function deleteOrder(Order $order): RedirectResponse
+    {
+        // Only confirmed and cancelled orders can be deleted.
+        abort_unless(
+            in_array($order->status, ['confirmed', 'cancelled'], true),
+            403,
+            'Only confirmed or cancelled orders can be deleted.'
+        );
+
+        // Delete the order and its related items.
+        DB::transaction(function () use ($order) {
+            $order->items()->delete();
+
+            $order->delete();
+        });
+
+        return back()->with(
+            'success',
+            'Order #' . $order->id . ' deleted successfully.'
+        );
     }
 }

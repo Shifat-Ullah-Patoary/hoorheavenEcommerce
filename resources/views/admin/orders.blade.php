@@ -2,6 +2,8 @@
 
 @section('admin-content')
 
+
+
 {{-- =====================================================
      PAGE HEADER
 ===================================================== --}}
@@ -82,33 +84,65 @@
         </div>
 
         {{-- Status update form --}}
-        <form method="post" action="{{ route('admin.orders.status', $order) }}"
-              class="flex flex-col gap-3 border-t border-slate-100 bg-slate-50/60 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-            @csrf
-            @method('PUT')
+        
+{{-- Status update form + Delete button --}}
+<div class="flex flex-col gap-3 border-t border-slate-100 bg-slate-50/60 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
 
-            <div class="flex items-center gap-3">
-                <label for="status-{{ $order->id }}" class="text-sm font-semibold text-slate-600 whitespace-nowrap">
-                    Change status
-                </label>
-                <select id="status-{{ $order->id }}" name="status"
-                        class="flex-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-800 transition focus:border-rose-300 focus:outline-none focus:ring-2 focus:ring-rose-100 sm:flex-none">
-                    @foreach(['new', 'confirmed', 'shipped', 'cancelled'] as $orderStatus)
-                        <option value="{{ $orderStatus }}" @selected($order->status === $orderStatus)>
-                            {{ ucfirst($orderStatus) }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
+    {{-- Change order status --}}
+    <form method="post" action="{{ route('admin.orders.status', $order) }}"
+          class="flex flex-1 flex-col gap-3 sm:flex-row sm:items-center">
+        @csrf
+        @method('PUT')
+
+        <div class="flex items-center gap-3">
+            <label for="status-{{ $order->id }}"
+                   class="whitespace-nowrap text-sm font-semibold text-slate-600">
+                Change status
+            </label>
+
+            <select id="status-{{ $order->id }}" name="status"
+                    class="flex-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-800 transition focus:border-rose-300 focus:outline-none focus:ring-2 focus:ring-rose-100 sm:flex-none">
+                @foreach(['new', 'confirmed', 'shipped', 'cancelled'] as $orderStatus)
+                    <option value="{{ $orderStatus }}" @selected($order->status === $orderStatus)>
+                        {{ ucfirst($orderStatus) }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+
+        <button type="submit"
+                class="inline-flex items-center justify-center gap-1.5 rounded-full bg-slate-800 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+            </svg>
+            Update order
+        </button>
+    </form>
+
+    {{-- Delete button: only confirmed and cancelled orders --}}
+    @if(in_array($order->status, ['confirmed', 'cancelled'], true))
+        <form method="POST"
+              action="{{ route('admin.orders.delete', $order) }}"
+              onsubmit="return confirm('Are you sure you want to permanently delete order #{{ $order->id }}?');">
+
+            @csrf
+            @method('DELETE')
 
             <button type="submit"
-                    class="inline-flex items-center justify-center gap-1.5 rounded-full bg-slate-800 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2">
+                    class="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-rose-200 bg-white px-5 py-2.5 text-sm font-bold text-rose-600 transition hover:border-rose-300 hover:bg-rose-50 focus:outline-none focus:ring-2 focus:ring-rose-200 sm:w-auto">
+
                 <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14M10 11v5m4-5v5"/>
                 </svg>
-                Update order
+
+                Delete Order
             </button>
         </form>
+    @endif
+
+</div>
+
+
     </article>
 @empty
     <div class="rounded-2xl border border-dashed border-slate-200 bg-white p-12 text-center">

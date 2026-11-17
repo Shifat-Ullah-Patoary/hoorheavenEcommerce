@@ -35,12 +35,37 @@ class StoreController extends Controller
         ]);
     }
 
-    public function addToCart(Request $request, Product $product): RedirectResponse
+    // public function addToCart(Request $request, Product $product): RedirectResponse
+    // {
+    //     $cart = $request->session()->get('cart', []);
+    //     $cart[$product->id] = min(99, ($cart[$product->id] ?? 0) + max(1, (int) $request->input('quantity', 1)));
+    //     $request->session()->put('cart', $cart);
+
+    //     return back()->with('success', $product->name . ' added to your cart.');
+    // }
+
+    public function addToCart(Request $request, Product $product): RedirectResponse|\Illuminate\Http\JsonResponse
     {
         $cart = $request->session()->get('cart', []);
-        $cart[$product->id] = min(99, ($cart[$product->id] ?? 0) + max(1, (int) $request->input('quantity', 1)));
+
+        $cart[$product->id] = min(
+            99,
+            ($cart[$product->id] ?? 0) +
+                max(1, (int) $request->input('quantity', 1))
+        );
+
         $request->session()->put('cart', $cart);
 
+        // If the request comes from JavaScript
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => $product->name . ' added to your cart.',
+                'cartCount' => array_sum($cart),
+            ]);
+        }
+
+        // Normal form submission
         return back()->with('success', $product->name . ' added to your cart.');
     }
 

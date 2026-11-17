@@ -23,12 +23,28 @@
     : 'w-full max-w-none px-2 pb-20' }}">
 
     {{-- Flash messages --}}
-    @if(session('success'))
-        <div class="mx-4 my-4 flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/80 px-5 py-3 text-sm font-semibold text-emerald-800 shadow-sm">
-            <span class="grid h-6 w-6 place-items-center rounded-full bg-emerald-200 text-emerald-800">✓</span>
-            {{ session('success') }}
-        </div>
-    @endif
+   @if (session('success'))
+    <div id="success-message"
+         class="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-3 text-sm font-semibold text-emerald-700 transition-opacity duration-500">
+
+        {{ session('success') }}
+
+    </div>
+
+    <script>
+        setTimeout(function () {
+            const message = document.getElementById('success-message');
+
+            if (message) {
+                message.classList.add('opacity-0');
+
+                setTimeout(function () {
+                    message.remove();
+                }, 200);
+            }
+        }, 2000);
+    </script>
+@endif
 
     @if(session('error'))
         <div class="mx-4 my-4 flex items-center gap-3 rounded-2xl border border-rose-200 bg-rose-50/80 px-5 py-3 text-sm font-semibold text-rose-800 shadow-sm">
