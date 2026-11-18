@@ -17,7 +17,7 @@
             {{ $title }}
         </h1>
         <p class="mt-2 text-sm text-slate-500">
-            {{ $orders->count() }} {{ Str::plural('order', $orders->count()) }} in this status.
+            {{ $orders->total() }} {{ Str::plural('order', $orders->total()) }} in this status.
         </p>
     </div>
 </div>
@@ -155,5 +155,13 @@
         <p class="mt-1 text-sm text-slate-500">Orders with this status will appear here.</p>
     </div>
 @endforelse
+{{-- =====================================================
+     PAGINATION
+===================================================== --}}
+@if ($orders->hasPages())
+    <div class="mt-8 flex justify-center">
+        {{ $orders->links() }}
+    </div>
+@endif
 
 @endsection

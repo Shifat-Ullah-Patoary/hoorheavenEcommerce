@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Http\JsonResponse;
+
 use App\Mail\NewOrderMail;
 use App\Models\HeroSlide;
 use App\Models\Order;
@@ -16,14 +18,27 @@ use App\Models\SiteSetting;
 
 class StoreController extends Controller
 {
-    public function home(Request $request): View
+    public function home(Request $request): View|JsonResponse
     {
         $search = trim((string) $request->query('search'));
+
         $products = Product::where('is_active', true)
-            ->when($search, fn(Builder $query) => $query->where(fn(Builder $query) => $query
-                ->where('name', 'like', '%' . $search . '%')
-                ->orWhere('description', 'like', '%' . $search . '%')))
-            ->latest()->get();
+            ->when($search, fn(Builder $query) => $query->where(
+                fn(Builder $query) => $query
+                    ->where('name', 'like', '%' . $search . '%')
+                    ->orWhere('description', 'like', '%' . $search . '%')
+            ))
+            ->latest()
+            ->paginate(8)
+            ->withQueryString();
+
+        // If this is an AJAX request, return only the next batch of products.
+        if ($request->ajax()) {
+            return response()->json([
+                'html' => view('partials.product-items', compact('products'))->render(),
+                'next_page_url' => $products->nextPageUrl(),
+            ]);
+        }
 
         return view('welcome', [
             'products' => $products,

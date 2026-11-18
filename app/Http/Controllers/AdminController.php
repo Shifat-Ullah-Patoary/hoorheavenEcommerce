@@ -68,7 +68,7 @@ class AdminController extends Controller
         abort_unless(in_array($status, ['new', 'shipped', 'confirmed', 'cancelled'], true), 404);
 
         return view('admin.orders', [
-            'orders' => Order::with('items')->where('status', $status)->latest()->get(),
+            'orders' => Order::with('items')->where('status', $status)->latest()->paginate(15),
             'status' => $status,
             'title' => match ($status) {
                 'new' => 'New orders',
