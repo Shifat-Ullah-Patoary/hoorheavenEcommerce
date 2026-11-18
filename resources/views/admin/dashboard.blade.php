@@ -47,7 +47,7 @@
 <section class="my-8 rounded-2xl border border-orange-100 bg-white p-4 sm:p-6">
     <h2 class="text-xl font-bold">Manage orders</h2>
     <p class="mt-2 text-slate-500">Open a status page to review and update orders.</p>
-    <div class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         <a class="rounded-xl bg-rose-50 p-4 font-bold text-rose-700 hover:bg-rose-100"
            href="{{ route('admin.orders.new') }}">
             New orders
@@ -57,6 +57,8 @@
            href="{{ route('admin.orders.shipping') }}">Shipping orders</a>
         <a class="rounded-xl bg-emerald-50 p-4 font-bold text-emerald-700 hover:bg-emerald-100"
            href="{{ route('admin.orders.confirmed') }}">Confirmed orders</a>
+        <a class="rounded-xl bg-cyan-50 p-4 font-bold text-cyan-700 hover:bg-cyan-100"
+           href="{{ route('admin.orders.complete') }}">Completed orders</a>
         <a class="rounded-xl bg-slate-100 p-4 font-bold text-slate-700 hover:bg-slate-200"
            href="{{ route('admin.orders.cancelled') }}">Cancelled orders</a>
     </div>

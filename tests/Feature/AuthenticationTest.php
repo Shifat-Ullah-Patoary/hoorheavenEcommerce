@@ -47,7 +47,7 @@ class AuthenticationTest extends TestCase
 
     public function test_admin_can_open_each_order_status_page(): void
     {
-        foreach (['new', 'shipped', 'confirmed', 'cancelled'] as $status) {
+        foreach (['new', 'shipped', 'confirmed', 'cancelled', 'complete'] as $status) {
             Order::create([
                 'customer_name' => 'Test Customer',
                 'address' => 'Test address',
@@ -57,10 +57,45 @@ class AuthenticationTest extends TestCase
             ]);
         }
 
-        foreach (['new', 'shipping', 'confirmed', 'cancelled'] as $page) {
+        foreach (['new', 'shipping', 'confirmed', 'cancelled', 'complete'] as $page) {
             $this->withSession(['is_admin' => true])
                 ->get('/admin/orders/'.$page)
                 ->assertOk();
         }
+    }
+
+    public function test_admin_can_complete_an_order_and_view_it_on_the_complete_page(): void
+    {
+        $order = Order::create([
+            'customer_name' => 'Completed Customer',
+            'address' => 'Test address',
+            'mobile' => '0123456789',
+            'total' => 10,
+            'status' => 'shipped',
+        ]);
+        Order::create([
+            'customer_name' => 'Pending Customer',
+            'address' => 'Test address',
+            'mobile' => '0123456789',
+            'total' => 10,
+            'status' => 'new',
+        ]);
+
+        $this->withSession(['is_admin' => true])
+            ->get('/admin')
+            ->assertOk()
+            ->assertSee('Completed orders');
+
+        $this->withSession(['is_admin' => true])
+            ->put(route('admin.orders.status', $order), ['status' => 'complete'])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('orders', ['id' => $order->id, 'status' => 'complete']);
+
+        $this->withSession(['is_admin' => true])
+            ->get(route('admin.orders.complete'))
+            ->assertOk()
+            ->assertSee('Completed Customer')
+            ->assertDontSee('Pending Customer');
     }
 }

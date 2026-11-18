@@ -47,6 +47,7 @@
                                 @case('confirmed')  bg-emerald-100 text-emerald-700  @break
                                 @case('shipped')    bg-orange-100 text-orange-700    @break
                                 @case('cancelled')  bg-slate-200 text-slate-600      @break
+                                @case('complete')   bg-cyan-100 text-cyan-700        @break
                                 @default            bg-slate-100 text-slate-600
                             @endswitch">
                             {{ $order->status }}
@@ -102,7 +103,7 @@
 
             <select id="status-{{ $order->id }}" name="status"
                     class="flex-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-800 transition focus:border-rose-300 focus:outline-none focus:ring-2 focus:ring-rose-100 sm:flex-none">
-                @foreach(['new', 'confirmed', 'shipped', 'cancelled'] as $orderStatus)
+                @foreach(['new', 'confirmed', 'shipped', 'cancelled', 'complete'] as $orderStatus)
                     <option value="{{ $orderStatus }}" @selected($order->status === $orderStatus)>
                         {{ ucfirst($orderStatus) }}
                     </option>

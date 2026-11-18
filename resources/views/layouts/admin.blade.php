@@ -62,6 +62,12 @@
                     </a>
 
                     <a class="rounded-lg px-4 py-3 transition hover:bg-white/10
+                          {{ request()->routeIs('admin.orders.complete') ? 'bg-white/10' : '' }}"
+                        href="{{ route('admin.orders.complete') }}">
+                        Completed orders
+                    </a>
+
+                    <a class="rounded-lg px-4 py-3 transition hover:bg-white/10
                           {{ request()->routeIs('admin.orders.cancelled') ? 'bg-white/10' : '' }}"
                         href="{{ route('admin.orders.cancelled') }}">
                         Cancelled orders

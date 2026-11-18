@@ -65,7 +65,7 @@ class AdminController extends Controller
 
     public function orders(string $status): View
     {
-        abort_unless(in_array($status, ['new', 'shipped', 'confirmed', 'cancelled'], true), 404);
+        abort_unless(in_array($status, ['new', 'shipped', 'confirmed', 'cancelled', 'complete'], true), 404);
 
         return view('admin.orders', [
             'orders' => Order::with('items')->where('status', $status)->latest()->paginate(15),
@@ -75,6 +75,7 @@ class AdminController extends Controller
                 'shipped' => 'Shipping orders',
                 'confirmed' => 'Confirmed orders',
                 'cancelled' => 'Cancelled orders',
+                'complete' => 'Completed orders',
             },
         ]);
     }
@@ -191,7 +192,7 @@ class AdminController extends Controller
 
     public function updateOrderStatus(Request $request, Order $order): RedirectResponse
     {
-        $data = $request->validate(['status' => ['required', 'in:new,confirmed,shipped,cancelled']]);
+        $data = $request->validate(['status' => ['required', 'in:new,confirmed,shipped,cancelled,complete']]);
         $order->update($data);
 
         return back()->with('success', 'Order #' . $order->id . ' marked as ' . $data['status'] . '.');
