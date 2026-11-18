@@ -5,39 +5,37 @@
         class="group relative flex flex-col overflow-hidden rounded-3xl border border-rose-100/70 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-rose-100/70"
     >
         {{-- Product image --}}
-        <div class="relative h-60 overflow-hidden bg-gradient-to-br from-rose-50 to-amber-50">
-            @if($product->image_url)
-                <img
-                    class="h-full w-full object-cover transition duration-700 group-hover:scale-105"
-                    src="{{ filter_var($product->image_url, FILTER_VALIDATE_URL) ? $product->image_url : asset('storage/' . $product->image_url) }}"
-                    alt="{{ $product->name }}"
-                    loading="lazy"
-                       onload="this.classList.remove('opacity-0')"
-    onerror="this.classList.remove('opacity-0')"
-                >
-            @else
-                <div class="grid h-full w-full place-items-center text-6xl text-rose-300">
-                    ✦
-                </div>
-            @endif
-
-            <div class="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-white/80 to-transparent"></div>
+      
+<div class="relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-rose-50 to-amber-50">
+    @if($product->image_url)
+        <img
+            class="h-full w-full object-cover transition duration-700 group-hover:scale-105"
+            src="{{ filter_var($product->image_url, FILTER_VALIDATE_URL) ? $product->image_url : asset('storage/' . $product->image_url) }}"
+            alt="{{ $product->name }}"
+            loading="lazy"
+        >
+    @else
+        <div class="grid h-full w-full place-items-center text-6xl text-rose-300">
+            ✦
         </div>
+    @endif
+</div>
 
-        {{-- Product details --}}
-        <div class="flex flex-1 flex-col p-5">
-            <h3 class="text-lg font-bold text-slate-800 transition group-hover:text-rose-500">
-                {{ $product->name }}
-            </h3>
+       {{-- Product details: p-5 becomes p-4 --}}
+<div class="flex flex-1 flex-col p-4">
+    <h3 class="line-clamp-1 text-base font-bold text-slate-800 transition group-hover:text-rose-500 sm:text-lg">
+        {{ $product->name }}
+    </h3>
 
-            <p class="my-2 min-h-12 text-sm leading-relaxed text-slate-500 line-clamp-3">
-                {{ $product->description }}
-            </p>
+    {{-- 3 lines becomes 2, and min-h-12 becomes min-h-10 --}}
+    <p class="my-2 min-h-10 text-sm leading-relaxed text-slate-500 line-clamp-2">
+        {{ $product->description }}
+    </p>
 
-            <div class="mt-auto pt-3">
-                <strong class="mb-4 block text-xl font-extrabold text-slate-800">
-                    {{ number_format($product->price, 2) }}৳
-                </strong>
+    <div class="mt-auto pt-2">
+        <strong class="mb-3 block text-lg font-extrabold text-slate-800">
+            {{ number_format($product->price, 2) }}৳
+        </strong>
 
                 <div class="grid grid-cols-2 gap-2">
                     {{-- Add to Cart --}}
