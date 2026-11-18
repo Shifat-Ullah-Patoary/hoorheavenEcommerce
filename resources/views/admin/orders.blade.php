@@ -79,7 +79,7 @@
             <div class="flex-shrink-0 text-left sm:text-right">
                 <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total</p>
                 <strong class="block text-2xl font-extrabold text-slate-800">
-                    ৳{{ number_format($order->total, 2) }}
+                   {{ number_format($order->total, 2) }} ৳
                 </strong>
             </div>
         </div>

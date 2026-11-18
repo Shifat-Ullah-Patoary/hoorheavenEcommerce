@@ -82,7 +82,11 @@ class AdminController extends Controller
 
     public function products(): View
     {
-        return view('admin.products', ['products' => Product::latest()->get(), 'siteSettings' => SiteSetting::first()]);
+       return view('admin.products', [
+    'products'     => Product::latest()->get(),
+    'siteSettings' => SiteSetting::first(),
+    'heroSlides'   => HeroSlide::where('is_active', true)->orderBy('sort_order')->get(),
+]);
     }
 
     // public function updateSiteSettings(Request $request): RedirectResponse
@@ -148,6 +152,7 @@ class AdminController extends Controller
             }
         }
 
+        unset($data['hero_images']);
         $settings->update($data);
 
         // Save multiple header images
