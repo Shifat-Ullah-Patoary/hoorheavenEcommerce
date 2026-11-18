@@ -4,10 +4,10 @@
         data-product-card
         class="group relative flex flex-col overflow-hidden rounded-3xl border border-rose-100/70 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-rose-100/70"
     >
-        {{-- Product image --}}
+  
       
 {{-- Product image --}}
-<div class="relative aspect-square overflow-hidden bg-white">
+<div class="relative aspect-[4/3] overflow-hidden bg-white">
 
     @if($product->image_url)
         <img
