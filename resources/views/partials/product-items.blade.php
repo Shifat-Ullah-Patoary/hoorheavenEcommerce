@@ -6,10 +6,12 @@
     >
         {{-- Product image --}}
       
-<div class="relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-rose-50 to-amber-50">
+{{-- Product image --}}
+<div class="relative aspect-square overflow-hidden bg-white">
+
     @if($product->image_url)
         <img
-            class="h-full w-full object-cover transition duration-700 group-hover:scale-105"
+            class="h-full w-full object-contain p-3 transition duration-500 group-hover:scale-105"
             src="{{ filter_var($product->image_url, FILTER_VALIDATE_URL) ? $product->image_url : asset('storage/' . $product->image_url) }}"
             alt="{{ $product->name }}"
             loading="lazy"
@@ -19,6 +21,7 @@
             ✦
         </div>
     @endif
+
 </div>
 
        {{-- Product details: p-5 becomes p-4 --}}
