@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\JsonResponse;
-
+use Illuminate\Support\Facades\Auth;
 use App\Mail\NewOrderMail;
 use App\Models\HeroSlide;
 use App\Models\Order;
@@ -119,6 +119,11 @@ class StoreController extends Controller
 
         $request->session()->put('cart', $cart);
 
+        // If customer clicked Proceed to checkout
+        if ($request->has('proceed_to_checkout')) {
+            return to_route('checkout');
+        }
+
         return to_route('cart')->with('success', ($validated['remove_product'] ?? null) ? 'Product removed from your cart.' : 'Cart updated.');
     }
 
@@ -133,20 +138,38 @@ class StoreController extends Controller
 
     public function checkout(Request $request): View|RedirectResponse
     {
-        $placedOrderId = $request->session()->get('placed_order_id');
-        $placedOrder   = $placedOrderId ? Order::with('items')->find($placedOrderId) : null;
-
+       $placedOrderId = $request->session()->get('placed_order_id');
+$placedOrder = is_numeric($placedOrderId)
+    ? Order::with('items')->find((int) $placedOrderId)
+    : null;
         // If a just-placed order exists, show the success view.
         if ($placedOrder) {
+
+            $subtotal = $placedOrder->items->sum(
+                fn($item) => $item->price * $item->quantity
+            );
+
+            $deliveryCharge = $placedOrder->total - $subtotal;
+
             return view('checkout', [
                 'placedOrder'    => $placedOrder,
                 'cart'           => [],
                 'products'       => collect(),
-                'subtotal'       => 0,
-                'deliveryCharge' => 0,
+                'subtotal'       => $subtotal,
+                'deliveryCharge' => $deliveryCharge,
                 'total'          => $placedOrder->total,
             ]);
         }
+        // if ($placedOrder) {
+        //     return view('checkout', [
+        //         'placedOrder'    => $placedOrder,
+        //         'cart'           => [],
+        //         'products'       => collect(),
+        //         'subtotal'       => 0,
+        //         'deliveryCharge' => 0,
+        //         'total'          => $placedOrder->total,
+        //     ]);
+        // }
 
         // Otherwise normal checkout flow
         $cart = $request->session()->get('cart', []);
@@ -194,7 +217,7 @@ class StoreController extends Controller
             }
             $order = Order::create([
                 ...$data,
-                'user_id' => auth()->id(),
+                'user_id' => Auth::id(),
                 'total'   => $subtotal + $deliveryCharge,
             ]);
             $order->items()->createMany($items);
