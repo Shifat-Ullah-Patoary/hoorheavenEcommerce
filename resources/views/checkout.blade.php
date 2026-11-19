@@ -122,7 +122,7 @@
                 <div class="flex justify-between border-t border-rose-100 pt-4 text-base">
                     <span class="font-bold text-slate-800">Grand total</span>
                     <span class="text-xl font-extrabold text-rose-500">
-                        {{ number_format($placedOrder->total, 2) }}৳
+                        {{ number_format($placedOrder->total, 2) }} ৳
                     </span>
                 </div>
 
@@ -131,12 +131,19 @@
         </div>
 
         {{-- BACK TO SHOP --}}
-        <div class="mt-8 text-center">
+        <div class="mt-8 flex flex-wrap justify-center gap-3 text-center">
             <a href="{{ route('home') }}"
                 class="inline-flex items-center gap-2 rounded-full bg-rose-400 px-7 py-3.5 font-bold text-white shadow-lg shadow-rose-200 transition hover:-translate-y-0.5 hover:bg-rose-500">
                 Continue shopping
                 <span aria-hidden="true">→</span>
             </a>
+            @if (isset($pdfUrl) && $pdfUrl)
+                <a href="{{ $pdfUrl }}" download="order-{{ $placedOrder->id }}.pdf"
+                    style="display:inline-flex; align-items:center; justify-content:center; color:#ffffff; background-color:#16a34a;"
+                    class="rounded-full px-7 py-3.5 font-bold shadow-lg shadow-green-200 transition hover:-translate-y-0.5 hover:bg-green-700">
+                    <span style="color:#ffffff;">Download Order PDF</span>
+                </a>
+            @endif
         </div>
 
     </div>

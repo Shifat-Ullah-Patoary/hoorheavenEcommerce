@@ -1,9 +1,10 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AdminController;
-use App\Http\Controllers\StoreController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\OrderPdfController;
+use App\Http\Controllers\StoreController;
+use Illuminate\Support\Facades\Route;
 
 Route::get('/', [StoreController::class, 'home'])->name('home');
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -36,3 +37,5 @@ Route::middleware('admin')->prefix('admin')->name('admin.')->group(function (): 
     Route::put('/products/{product}', [AdminController::class, 'updateProduct'])->name('products.update');
     Route::delete('/products/{product}', [AdminController::class, 'deleteProduct'])->name('products.delete');
 });
+Route::get('/orders/{order}/download-pdf', [OrderPdfController::class, 'download'])
+    ->name('orders.pdf');

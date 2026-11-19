@@ -238,7 +238,7 @@
                 const updateLine = () => {
                     const qty = Math.max(1, Math.min(99, parseInt(input.value, 10) || 1));
                     input.value = qty;
-                    lineTotal.textContent = '$' + (price * qty).toFixed(2);
+                    lineTotal.textContent =  (price * qty).toFixed(2) + '৳' ;
 
                     // Brief "pulse" on the total for tactile feedback
                     if (hasGsap && !reduceMotion) {
@@ -284,8 +284,8 @@
                     subtotal += qty * price;
                 });
 
-                if (subtotalEl) subtotalEl.textContent = '$' + subtotal.toFixed(2);
-                if (totalEl) totalEl.textContent = '$' + (subtotal + deliveryFee).toFixed(2);
+                if (subtotalEl) subtotalEl.textContent =  subtotal.toFixed(2) + '৳';
+                if (totalEl) totalEl.textContent =   (subtotal + deliveryFee).toFixed(2) + '৳';
             }
 
             /* ============================================================
