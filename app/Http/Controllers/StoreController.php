@@ -23,10 +23,10 @@ class StoreController extends Controller
         $search = trim((string) $request->query('search'));
 
         $products = Product::where('is_active', true)
-            ->when($search, fn (Builder $query) => $query->where(
-                fn (Builder $query) => $query
-                    ->where('name', 'like', '%'.$search.'%')
-                    ->orWhere('description', 'like', '%'.$search.'%')
+            ->when($search, fn(Builder $query) => $query->where(
+                fn(Builder $query) => $query
+                    ->where('name', 'like', '%' . $search . '%')
+                    ->orWhere('description', 'like', '%' . $search . '%')
             ))
             ->latest()
             ->paginate(8)
@@ -75,13 +75,13 @@ class StoreController extends Controller
         if ($request->expectsJson()) {
             return response()->json([
                 'success' => true,
-                'message' => $product->name.' added to your cart.',
+                'message' => $product->name . ' added to your cart.',
                 'cartCount' => array_sum($cart),
             ]);
         }
 
         // Normal form submission
-        return back()->with('success', $product->name.' added to your cart.');
+        return back()->with('success', $product->name . ' added to your cart.');
     }
 
     public function buyNow(Request $request, Product $product): RedirectResponse
@@ -90,14 +90,14 @@ class StoreController extends Controller
         $cart[$product->id] = min(99, ($cart[$product->id] ?? 0) + 1);
         $request->session()->put('cart', $cart);
 
-        return to_route('cart')->with('success', $product->name.' added to your cart.');
+        return to_route('cart')->with('success', $product->name . ' added to your cart.');
     }
 
     public function cart(Request $request): View
     {
         $cart = $request->session()->get('cart', []);
         $products = Product::whereIn('id', array_keys($cart))->get()->keyBy('id');
-        $subtotal = collect($cart)->sum(fn ($quantity, $id) => $products->get($id)?->price * $quantity);
+        $subtotal = collect($cart)->sum(fn($quantity, $id) => $products->get($id)?->price * $quantity);
         $deliveryCharge = (float) (SiteSetting::first()?->delivery_charge ?? 0);
         $total = $subtotal + $deliveryCharge;
 
@@ -111,7 +111,7 @@ class StoreController extends Controller
             'quantities.*' => ['integer', 'min:0', 'max:99'],
             'remove_product' => ['nullable', 'integer'],
         ]);
-        $cart = collect($validated['quantities'] ?? [])->filter(fn ($quantity) => $quantity > 0)->all();
+        $cart = collect($validated['quantities'] ?? [])->filter(fn($quantity) => $quantity > 0)->all();
 
         if ($validated['remove_product'] ?? null) {
             unset($cart[$validated['remove_product']]);
@@ -146,7 +146,7 @@ class StoreController extends Controller
         if ($placedOrder) {
 
             $subtotal = $placedOrder->items->sum(
-                fn ($item) => $item->price * $item->quantity
+                fn($item) => $item->price * $item->quantity
             );
 
             $deliveryCharge = $placedOrder->total - $subtotal;
@@ -181,7 +181,7 @@ class StoreController extends Controller
 
         $products = Product::whereIn('id', array_keys($cart))->get()->keyBy('id');
         $subtotal = collect($cart)->sum(
-            fn ($qty, $id) => ($products->get($id)?->price ?? 0) * $qty
+            fn($qty, $id) => ($products->get($id)?->price ?? 0) * $qty
         );
         $deliveryCharge = (float) (SiteSetting::first()?->delivery_charge ?? 0);
         $total = $subtotal + $deliveryCharge;
@@ -241,6 +241,6 @@ class StoreController extends Controller
         }
 
         return to_route('checkout')
-            ->with('success', 'Order #'.$order->id.' placed successfully. You can edit the details and submit another order.');
+            ->with('success', 'Order placed successfully.');
     }
 }
