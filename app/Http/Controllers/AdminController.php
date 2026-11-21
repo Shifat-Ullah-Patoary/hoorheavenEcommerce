@@ -2,14 +2,14 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Support\Facades\DB;
-
+use App\Models\HeroSlide;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\SiteSetting;
-use App\Models\HeroSlide;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
@@ -31,13 +31,14 @@ class AdminController extends Controller
             'password' => ['required', 'string'],
         ]);
         if (
-            !hash_equals((string) env('ADMIN_EMAIL', 'test@gmail.com'), (string) $credentials['email'])
-            || !hash_equals((string) env('ADMIN_PASSWORD', '12345678'), (string) $credentials['password'])
+            ! hash_equals((string) env('ADMIN_EMAIL', 'test@gmail.com'), (string) $credentials['email'])
+            || ! hash_equals((string) env('ADMIN_PASSWORD', '12345678'), (string) $credentials['password'])
         ) {
             return back()->withErrors(['email' => 'Those admin login details are not correct.'])->onlyInput('email');
         }
         $request->session()->regenerate();
         $request->session()->put('is_admin', true);
+
         return to_route('admin.dashboard');
     }
 
@@ -45,6 +46,7 @@ class AdminController extends Controller
     {
         $request->session()->forget('is_admin');
         $request->session()->regenerateToken();
+
         return to_route('admin.login');
     }
 
@@ -52,6 +54,7 @@ class AdminController extends Controller
     {
         $monthlySales = collect(range(5, 0))->map(function (int $monthsAgo): array {
             $date = now()->subMonths($monthsAgo);
+
             return ['label' => $date->format('M'), 'total' => (float) Order::where('status', 'confirmed')->whereYear('created_at', $date->year)->whereMonth('created_at', $date->month)->sum('total')];
         });
 
@@ -82,11 +85,11 @@ class AdminController extends Controller
 
     public function products(): View
     {
-       return view('admin.products', [
-    'products'     => Product::latest()->get(),
-    'siteSettings' => SiteSetting::first(),
-    'heroSlides'   => HeroSlide::where('is_active', true)->orderBy('sort_order')->get(),
-]);
+        return view('admin.products', [
+            'products' => Product::latest()->get(),
+            'siteSettings' => SiteSetting::first(),
+            'heroSlides' => HeroSlide::where('is_active', true)->orderBy('sort_order')->get(),
+        ]);
     }
 
     // public function updateSiteSettings(Request $request): RedirectResponse
@@ -200,47 +203,92 @@ class AdminController extends Controller
         $data = $request->validate(['status' => ['required', 'in:new,confirmed,shipped,cancelled,complete']]);
         $order->update($data);
 
-        return back()->with('success', 'Order #' . $order->id . ' marked as ' . $data['status'] . '.');
+        return back()->with('success', 'Order #'.$order->id.' marked as '.$data['status'].'.');
     }
 
     public function storeProduct(Request $request): RedirectResponse
     {
-        Product::create($this->validateProduct($request));
+        $data = $this->validateProduct($request);
+        $data['images'] = $this->storeProductImages($request);
+
+        Product::create($data);
+
         return back()->with('success', 'Product added.');
     }
 
     public function updateProduct(Request $request, Product $product): RedirectResponse
     {
         $data = $this->validateProduct($request);
-        if ($request->hasFile('image')) {
-            $this->deleteStoredImage($product->image_url);
+        $previousCoverImage = $request->hasFile('image') ? $product->image_url : null;
+        $previousGalleryImages = [];
+
+        if ($request->hasFile('images')) {
+            $previousGalleryImages = $product->images ?? [];
+            $data['images'] = $this->storeProductImages($request);
         }
+
         $product->update($data);
+
+        $this->deleteStoredImage($previousCoverImage);
+        $this->deleteProductImages($previousGalleryImages);
+
         return back()->with('success', 'Product updated.');
     }
 
     public function deleteProduct(Product $product): RedirectResponse
     {
         $this->deleteStoredImage($product->image_url);
+        $this->deleteProductImages($product->images ?? []);
         $product->delete();
+
         return back()->with('success', 'Product deleted.');
     }
 
     private function validateProduct(Request $request): array
     {
-        return $request->validate([
+        $data = $request->validate([
             'name' => ['required', 'string', 'max:160'],
+            'short_description' => ['required', 'string', 'max:255'],
             'description' => ['required', 'string', 'max:2000'],
             'price' => ['required', 'numeric', 'min:0'],
+            'stock' => ['required', 'integer', 'min:0', 'max:999999'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:5120'],
-        ]) + ($request->hasFile('image')
-            ? ['image_url' => $request->file('image')->store('products', 'public')]
-            : []);
+            'images' => ['nullable', 'array', 'max:8'],
+            'images.*' => ['image', 'mimes:jpg,jpeg,png,webp,gif', 'max:5120'],
+        ]);
+
+        unset($data['image'], $data['images']);
+
+        if ($request->hasFile('image')) {
+            $data['image_url'] = $request->file('image')->store('products', 'public');
+        }
+
+        return $data;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function storeProductImages(Request $request): array
+    {
+        return collect($request->file('images', []))
+            ->map(fn (UploadedFile $image): string => $image->store('products', 'public'))
+            ->all();
+    }
+
+    /**
+     * @param  array<int, string>  $images
+     */
+    private function deleteProductImages(array $images): void
+    {
+        foreach ($images as $image) {
+            $this->deleteStoredImage($image);
+        }
     }
 
     private function deleteStoredImage(?string $path): void
     {
-        if ($path && !filter_var($path, FILTER_VALIDATE_URL)) {
+        if ($path && ! filter_var($path, FILTER_VALIDATE_URL)) {
             Storage::disk('public')->delete($path);
         }
     }
@@ -263,7 +311,7 @@ class AdminController extends Controller
 
         return back()->with(
             'success',
-            'Order #' . $order->id . ' deleted successfully.'
+            'Order #'.$order->id.' deleted successfully.'
         );
     }
 }

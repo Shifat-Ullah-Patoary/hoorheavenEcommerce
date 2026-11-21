@@ -70,9 +70,9 @@
                                 {{-- Image --}}
                                 <div
                                     class="h-24 w-24 flex-shrink-0 overflow-hidden rounded-2xl border border-rose-100 bg-gradient-to-br from-rose-50 to-amber-50">
-                                    @if ($product->image_url)
+                                    @if ($product->imageGallery())
                                         <img class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                                            src="{{ filter_var($product->image_url, FILTER_VALIDATE_URL) ? $product->image_url : asset('storage/' . $product->image_url) }}"
+                                            src="{{ filter_var($product->imageGallery()[0], FILTER_VALIDATE_URL) ? $product->imageGallery()[0] : asset('storage/' . $product->imageGallery()[0]) }}"
                                             alt="{{ $product->name }}">
                                     @else
                                         <div class="grid h-full w-full place-items-center text-2xl text-rose-300">✦</div>
@@ -87,6 +87,13 @@
                                     <p class="mt-1 text-sm text-rose-500">
                                         {{ number_format($product->price, 2) }}৳ each
                                     </p>
+                                    @if (session('is_admin'))
+                                        <p class="mt-2 text-xs font-semibold text-slate-500">
+                                            Stock: {{ $product->stock }} units
+                                        </p>
+                                    @elseif ($product->stock <= 0)
+                                        <span class="mt-2 text-xs font-semibold text-rose-600">Out of stock</span>
+                                    @endif
                                 </div>
 
                                 {{-- Quantity --}}
@@ -99,7 +106,8 @@
                                             aria-label="Decrease quantity">−</button>
                                         <input
                                             class="cart-quantity w-14 border-0 bg-transparent text-center text-sm font-semibold text-slate-800 focus:outline-none focus:ring-0"
-                                            data-price="{{ $product->price }}" type="number" min="1" max="99"
+                                            data-price="{{ $product->price }}" type="number" min="1"
+                                            max="{{ min(99, max(1, $product->stock)) }}"
                                             name="quantities[{{ $id }}]" value="{{ $quantity }}">
                                         <button type="button" data-qty-increase
                                             class="grid h-9 w-9 place-items-center text-rose-500 transition hover:bg-rose-100"
@@ -236,9 +244,10 @@
                 const lineTotal = item.querySelector('[data-line-total]');
 
                 const updateLine = () => {
-                    const qty = Math.max(1, Math.min(99, parseInt(input.value, 10) || 1));
+                    const maxQuantity = parseInt(input.max, 10) || 99;
+                    const qty = Math.max(1, Math.min(maxQuantity, parseInt(input.value, 10) || 1));
                     input.value = qty;
-                    lineTotal.textContent =  (price * qty).toFixed(2) + '৳' ;
+                    lineTotal.textContent = (price * qty).toFixed(2) + '৳';
 
                     // Brief "pulse" on the total for tactile feedback
                     if (hasGsap && !reduceMotion) {
@@ -262,7 +271,8 @@
                 });
 
                 item.querySelector('[data-qty-increase]')?.addEventListener('click', () => {
-                    input.value = Math.min(99, parseInt(input.value, 10) + 1);
+                    input.value = Math.min(parseInt(input.max, 10) || 99, parseInt(input.value,
+                        10) + 1);
                     updateLine();
                 });
 
@@ -284,8 +294,8 @@
                     subtotal += qty * price;
                 });
 
-                if (subtotalEl) subtotalEl.textContent =  subtotal.toFixed(2) + '৳';
-                if (totalEl) totalEl.textContent =   (subtotal + deliveryFee).toFixed(2) + '৳';
+                if (subtotalEl) subtotalEl.textContent = subtotal.toFixed(2) + '৳';
+                if (totalEl) totalEl.textContent = (subtotal + deliveryFee).toFixed(2) + '৳';
             }
 
             /* ============================================================
@@ -361,8 +371,8 @@
                4. ENTRANCE ANIMATIONS
             ============================================================ */
             /* ============================================================
-       4. ENTRANCE ANIMATIONS
-    ============================================================ */
+           4. ENTRANCE ANIMATIONS
+        ============================================================ */
             if (hasGsap && !reduceMotion) {
                 const summary = document.querySelector('.mt-8.overflow-hidden');
 

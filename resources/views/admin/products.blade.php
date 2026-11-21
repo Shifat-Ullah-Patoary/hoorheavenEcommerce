@@ -134,7 +134,7 @@
         >
             @csrf
 
-            <div class="grid gap-4 p-6 md:grid-cols-[1fr_2fr_.7fr_1.5fr] md:items-end">
+            <div class="grid gap-4 p-6 md:grid-cols-2 md:items-end xl:grid-cols-3">
                 @include('admin.product-fields')
             </div>
 
@@ -179,16 +179,16 @@
                         <div class="flex flex-col gap-5 p-6 lg:flex-row">
 
                             {{-- Thumbnail --}}
-                            <div class="h-24 w-24 shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
-                                @if ($product->image_url)
-                                    <img src="{{ filter_var($product->image_url, FILTER_VALIDATE_URL) ? $product->image_url : asset('storage/' . $product->image_url) }}"
-                                         alt="{{ $product->name }}" class="h-full w-full object-cover">
-                                @else
-                                    <div class="grid h-full w-full place-items-center text-2xl text-slate-300">✦</div>
-                                @endif
+                            <div class="flex shrink-0 flex-wrap gap-2 lg:w-44">
+                                @forelse ($product->imageGallery() as $image)
+                                    <img src="{{ filter_var($image, FILTER_VALIDATE_URL) ? $image : asset('storage/' . $image) }}"
+                                         alt="{{ $product->name }}" class="h-16 w-16 rounded-xl border border-slate-200 bg-slate-100 object-cover">
+                                @empty
+                                    <div class="grid h-16 w-16 place-items-center rounded-xl border border-slate-200 bg-slate-100 text-2xl text-slate-300">✦</div>
+                                @endforelse
                             </div>
 
-                            <div class="grid flex-1 gap-4 md:grid-cols-[1fr_2fr_.7fr_1.5fr] md:items-end">
+                            <div class="grid flex-1 gap-4 md:grid-cols-2 md:items-end xl:grid-cols-3">
                                 @include('admin.product-fields', ['product' => $product])
                             </div>
                         </div>

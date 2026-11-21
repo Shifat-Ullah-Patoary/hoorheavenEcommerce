@@ -14,6 +14,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class StoreController extends Controller
@@ -23,10 +24,10 @@ class StoreController extends Controller
         $search = trim((string) $request->query('search'));
 
         $products = Product::where('is_active', true)
-            ->when($search, fn(Builder $query) => $query->where(
-                fn(Builder $query) => $query
-                    ->where('name', 'like', '%' . $search . '%')
-                    ->orWhere('description', 'like', '%' . $search . '%')
+            ->when($search, fn (Builder $query) => $query->where(
+                fn (Builder $query) => $query
+                    ->where('name', 'like', '%'.$search.'%')
+                    ->orWhere('description', 'like', '%'.$search.'%')
             ))
             ->latest()
             ->paginate(8)
@@ -50,6 +51,16 @@ class StoreController extends Controller
         ]);
     }
 
+    public function showProduct(Product $product): View
+    {
+        abort_unless($product->is_active, 404);
+
+        return view('products.show', [
+            'product' => $product,
+            'siteSettings' => SiteSetting::first(),
+        ]);
+    }
+
     // public function addToCart(Request $request, Product $product): RedirectResponse
     // {
     //     $cart = $request->session()->get('cart', []);
@@ -61,13 +72,14 @@ class StoreController extends Controller
 
     public function addToCart(Request $request, Product $product): RedirectResponse|JsonResponse
     {
+        $validated = $request->validate([
+            'quantity' => ['sometimes', 'integer', 'min:1', 'max:99'],
+        ]);
         $cart = $request->session()->get('cart', []);
+        $quantity = (int) ($cart[$product->id] ?? 0) + (int) ($validated['quantity'] ?? 1);
+        $this->ensureStockAvailable($product, $quantity);
 
-        $cart[$product->id] = min(
-            99,
-            ($cart[$product->id] ?? 0) +
-                max(1, (int) $request->input('quantity', 1))
-        );
+        $cart[$product->id] = $quantity;
 
         $request->session()->put('cart', $cart);
 
@@ -75,29 +87,31 @@ class StoreController extends Controller
         if ($request->expectsJson()) {
             return response()->json([
                 'success' => true,
-                'message' => $product->name . ' added to your cart.',
+                'message' => $product->name.' added to your cart.',
                 'cartCount' => array_sum($cart),
             ]);
         }
 
         // Normal form submission
-        return back()->with('success', $product->name . ' added to your cart.');
+        return back()->with('success', $product->name.' added to your cart.');
     }
 
     public function buyNow(Request $request, Product $product): RedirectResponse
     {
         $cart = $request->session()->get('cart', []);
-        $cart[$product->id] = min(99, ($cart[$product->id] ?? 0) + 1);
+        $quantity = (int) ($cart[$product->id] ?? 0) + 1;
+        $this->ensureStockAvailable($product, $quantity);
+        $cart[$product->id] = $quantity;
         $request->session()->put('cart', $cart);
 
-        return to_route('cart')->with('success', $product->name . ' added to your cart.');
+        return to_route('cart')->with('success', $product->name.' added to your cart.');
     }
 
     public function cart(Request $request): View
     {
         $cart = $request->session()->get('cart', []);
         $products = Product::whereIn('id', array_keys($cart))->get()->keyBy('id');
-        $subtotal = collect($cart)->sum(fn($quantity, $id) => $products->get($id)?->price * $quantity);
+        $subtotal = collect($cart)->sum(fn ($quantity, $id) => $products->get($id)?->price * $quantity);
         $deliveryCharge = (float) (SiteSetting::first()?->delivery_charge ?? 0);
         $total = $subtotal + $deliveryCharge;
 
@@ -111,12 +125,28 @@ class StoreController extends Controller
             'quantities.*' => ['integer', 'min:0', 'max:99'],
             'remove_product' => ['nullable', 'integer'],
         ]);
-        $cart = collect($validated['quantities'] ?? [])->filter(fn($quantity) => $quantity > 0)->all();
-
+        $quantities = $validated['quantities'] ?? [];
         if ($validated['remove_product'] ?? null) {
-            unset($cart[$validated['remove_product']]);
+            unset($quantities[$validated['remove_product']]);
         }
 
+        $products = Product::whereIn('id', array_keys($quantities))->get()->keyBy('id');
+        foreach ($quantities as $productId => $quantity) {
+            if ($quantity === 0) {
+                continue;
+            }
+
+            $product = $products->get($productId);
+            if (! $product) {
+                throw ValidationException::withMessages([
+                    'quantities.'.$productId => 'This product is no longer available. Remove it from your cart.',
+                ]);
+            }
+
+            $this->ensureStockAvailable($product, (int) $quantity, 'quantities.'.$productId);
+        }
+
+        $cart = collect($quantities)->filter(fn ($quantity) => $quantity > 0)->all();
         $request->session()->put('cart', $cart);
 
         // If customer clicked Proceed to checkout
@@ -146,7 +176,7 @@ class StoreController extends Controller
         if ($placedOrder) {
 
             $subtotal = $placedOrder->items->sum(
-                fn($item) => $item->price * $item->quantity
+                fn ($item) => $item->price * $item->quantity
             );
 
             $deliveryCharge = $placedOrder->total - $subtotal;
@@ -181,7 +211,7 @@ class StoreController extends Controller
 
         $products = Product::whereIn('id', array_keys($cart))->get()->keyBy('id');
         $subtotal = collect($cart)->sum(
-            fn($qty, $id) => ($products->get($id)?->price ?? 0) * $qty
+            fn ($qty, $id) => ($products->get($id)?->price ?? 0) * $qty
         );
         $deliveryCharge = (float) (SiteSetting::first()?->delivery_charge ?? 0);
         $total = $subtotal + $deliveryCharge;
@@ -198,19 +228,26 @@ class StoreController extends Controller
         ]);
 
         $cart = $request->session()->get('cart', []);
-        $products = Product::whereIn('id', array_keys($cart))->get()->keyBy('id');
-        abort_if($products->isEmpty(), 422, 'Your cart is empty.');
-
+        abort_if(empty($cart), 422, 'Your cart is empty.');
         $deliveryCharge = (float) (SiteSetting::first()?->delivery_charge ?? 0);
 
-        $order = DB::transaction(function () use ($data, $cart, $products, $deliveryCharge): Order {
+        $order = DB::transaction(function () use ($data, $cart, $deliveryCharge): Order {
+            $products = Product::whereIn('id', array_keys($cart))
+                ->lockForUpdate()
+                ->get()
+                ->keyBy('id');
             $items = [];
             $subtotal = 0;
             foreach ($cart as $productId => $quantity) {
                 $product = $products->get($productId);
                 if (! $product) {
-                    continue;
+                    throw ValidationException::withMessages([
+                        'cart' => 'A product in your cart is no longer available. Please review your cart.',
+                    ]);
                 }
+
+                $quantity = (int) $quantity;
+                $this->ensureStockAvailable($product, $quantity, 'cart');
                 $subtotal += $product->price * $quantity;
                 $items[] = [
                     'product_id' => $product->id,
@@ -225,6 +262,10 @@ class StoreController extends Controller
                 'total' => $subtotal + $deliveryCharge,
             ]);
             $order->items()->createMany($items);
+
+            foreach ($cart as $productId => $quantity) {
+                $products->get($productId)->decrement('stock', (int) $quantity);
+            }
 
             return $order;
         });
@@ -242,5 +283,28 @@ class StoreController extends Controller
 
         return to_route('checkout')
             ->with('success', 'Order placed successfully.');
+    }
+
+    private function ensureStockAvailable(Product $product, int $quantity, string $field = 'quantity'): void
+    {
+        if (! $product->is_active) {
+            throw ValidationException::withMessages([
+                $field => $product->name.' is no longer available.',
+            ]);
+        }
+
+        if ($quantity > 99) {
+            throw ValidationException::withMessages([
+                $field => 'You can order up to 99 of this product at a time.',
+            ]);
+        }
+
+        if ($quantity > $product->stock) {
+            $message = $product->stock === 0
+                ? $product->name.' is out of stock.'
+                : 'Only '.$product->stock.' of '.$product->name.' left in stock.';
+
+            throw ValidationException::withMessages([$field => $message]);
+        }
     }
 }

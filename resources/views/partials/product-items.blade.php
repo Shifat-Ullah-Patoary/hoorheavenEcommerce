@@ -1,72 +1,88 @@
-
 @forelse($products as $product)
-    <article
-        data-product-card
-        class="group relative flex flex-col overflow-hidden rounded-3xl border border-rose-100/70 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-rose-100/70"
-    >
-  
-      
-{{-- Product image --}}
-<div class="relative aspect-[4/3] overflow-hidden bg-white">
+    @php($productImage = $product->imageGallery()[0] ?? null)
+    <article data-product-card
+        class="group relative flex flex-col overflow-hidden rounded-3xl border border-rose-100/70 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-rose-100/70">
+        <div class="relative aspect-[4/3] overflow-hidden bg-white">
+            <a href="{{ route('products.show', $product) }}" aria-label="View {{ $product->name }} details"
+                class="block h-full w-full">
+                @if ($productImage)
+                    <img class="h-full w-full object-contain p-3 transition duration-500 group-hover:scale-105"
+                        src="{{ filter_var($productImage, FILTER_VALIDATE_URL) ? $productImage : asset('storage/' . $productImage) }}"
+                        alt="{{ $product->name }}" loading="lazy">
+                @else
+                    <div class="grid h-full w-full place-items-center text-6xl text-rose-300"
+                        aria-label="No product image">
+                        ✦
+                    </div>
+                @endif
+            </a>
 
-    @if($product->image_url)
-        <img
-            class="h-full w-full object-contain p-3 transition duration-500 group-hover:scale-105"
-            src="{{ filter_var($product->image_url, FILTER_VALIDATE_URL) ? $product->image_url : asset('storage/' . $product->image_url) }}"
-            alt="{{ $product->name }}"
-            loading="lazy"
-        >
-    @else
-        <div class="grid h-full w-full place-items-center text-6xl text-rose-300">
-            ✦
+            {{-- @if ($product->stock <= 0)
+                <span class="absolute left-3 top-3 rounded-full bg-red-600 px-3 py-1.5 text-xs font-bold text-white">
+                    Out of stock
+                </span>
+                @elseif ($product->stock <= 5)
+    <span class="absolute left-3 top-3 rounded-full bg-yellow-600 px-3 py-1.5 text-xs font-bold text-white">
+         Only {{ $product->stock }} left
+    </span>
+            @elseif (session('is_admin'))
+                <span class="absolute left-3 top-3 rounded-full bg-slate-800 px-3 py-1.5 text-xs font-bold text-white">
+                    Stock: {{ $product->stock }}
+                </span>
+            @endif --}}
+
+            @if (session('is_admin'))
+                @if ($product->stock <= 0)
+                    <span
+                        class="absolute left-3 top-3 rounded-full bg-red-600 px-3 py-1.5 text-xs font-bold text-white">
+                        Out of stock
+                    </span>
+                @elseif ($product->stock <= 5)
+                    <span
+                        class="absolute left-3 top-3 rounded-full bg-yellow-600 px-3 py-1.5 text-xs font-bold text-white">
+                        Only {{ $product->stock }} left
+                    </span>
+                @else
+                    <span
+                        class="absolute left-3 top-3 rounded-full bg-slate-800 px-3 py-1.5 text-xs font-bold text-white">
+                        Stock: {{ $product->stock }}
+                    </span>
+                @endif
+            @elseif ($product->stock <= 0)
+                <span class="absolute left-3 top-3 rounded-full bg-red-600 px-3 py-1.5 text-xs font-bold text-white">
+                    Out of stock
+                </span>
+            @endif
         </div>
-    @endif
 
-</div>
+        <div class="flex flex-1 flex-col p-4">
+            <h3 class="line-clamp-1 text-base font-bold text-slate-800 transition group-hover:text-rose-500 sm:text-lg">
+                <a href="{{ route('products.show', $product) }}">{{ $product->name }}</a>
+            </h3>
 
-       {{-- Product details: p-5 becomes p-4 --}}
-<div class="flex flex-1 flex-col p-4">
-    <h3 class="line-clamp-1 text-base font-bold text-slate-800 transition group-hover:text-rose-500 sm:text-lg">
-        {{ $product->name }}
-    </h3>
+            <p class="my-2 min-h-10 text-sm leading-relaxed text-slate-500 line-clamp-2">
+                {{ $product->short_description ?: \Illuminate\Support\Str::limit($product->description, 140) }}
+            </p>
 
-    {{-- 3 lines becomes 2, and min-h-12 becomes min-h-10 --}}
-    <p class="my-2 min-h-10 text-sm leading-relaxed text-slate-500 line-clamp-2">
-        {{ $product->description }}
-    </p>
-
-    <div class="mt-auto pt-2">
-        <strong class="mb-3 block text-lg font-extrabold text-slate-800">
-            {{ number_format($product->price, 2) }}৳
-        </strong>
+            <div class="mt-auto pt-2">
+                <strong class="mb-3 block text-lg font-extrabold text-slate-800">
+                    {{ number_format($product->price, 2) }}৳
+                </strong>
 
                 <div class="grid grid-cols-2 gap-2">
-                    {{-- Add to Cart --}}
-                    <form
-                        method="post"
-                        action="{{ route('cart.add', $product) }}"
-                        class="ajax-add-to-cart"
-                    >
+                    <form method="post" action="{{ route('cart.add', $product) }}" class="ajax-add-to-cart">
                         @csrf
-
-                        <button
-                            type="submit"
-                            class="w-full rounded-full border border-rose-200 bg-rose-50 px-3 py-2.5 text-sm font-bold text-rose-500 transition hover:border-rose-300 hover:bg-rose-100"
-                        >
+                        <button type="submit" @disabled($product->stock === 0)
+                            class="w-full rounded-full border border-rose-200 bg-rose-50 px-3 py-2.5 text-sm font-bold text-rose-500 transition hover:border-rose-300 hover:bg-rose-100 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400">
                             Add to Cart
                         </button>
-
                         <p class="cart-message mt-2 text-xs font-semibold text-emerald-600"></p>
                     </form>
 
-                    {{-- Buy Now --}}
                     <form method="post" action="{{ route('buy.now', $product) }}">
                         @csrf
-
-                        <button
-                            type="submit"
-                            class="w-full rounded-full bg-slate-800 px-3 py-2.5 text-sm font-bold text-white transition hover:bg-slate-700"
-                        >
+                        <button type="submit" @disabled($product->stock === 0)
+                            class="w-full rounded-full bg-slate-800 px-3 py-2.5 text-sm font-bold text-white transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:bg-slate-300">
                             Buy Now
                         </button>
                     </form>

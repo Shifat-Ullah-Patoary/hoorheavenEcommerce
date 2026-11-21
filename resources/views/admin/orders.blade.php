@@ -135,7 +135,7 @@
                 </form>
 
                 {{-- Delete button: only confirmed and cancelled orders --}}
-                @if (in_array($order->status, ['confirmed', 'cancelled'], true))
+                @if (in_array($order->status, ['confirmed', 'cancelled','complete'], true))
                     <form method="POST" action="{{ route('admin.orders.delete', $order) }}"
                         onsubmit="return confirm('Are you sure you want to permanently delete order #{{ $order->id }}?');">
 

@@ -1,16 +1,27 @@
 <label class="block text-sm font-bold">
     Name<input class="mt-1 block w-full rounded-lg border border-orange-100 bg-orange-50 px-3 py-2" name="name"
         value="{{ old('name', $product->name ?? '') }}" required></label><label
-    class="block text-sm font-bold">Description
+    class="block text-sm font-bold">Short description
+    <textarea class="mt-1 block w-full rounded-lg border border-orange-100 bg-orange-50 px-3 py-2"
+        name="short_description" rows="2" maxlength="255"
+        required>{{ old('short_description', $product->short_description ?? \Illuminate\Support\Str::limit($product->description ?? '', 180)) }}</textarea>
+</label><label class="block text-sm font-bold">Full description
     <textarea class="mt-1 block w-full rounded-lg border border-orange-100 bg-orange-50 px-3 py-2" name="description"
         rows="2" required>{{ old('description', $product->description ?? '') }}</textarea>
 </label><label class="block text-sm font-bold">Price<input
         class="mt-1 block w-full rounded-lg border border-orange-100 bg-orange-50 px-3 py-2" type="number"
         name="price" step="0.01" min="0" value="{{ old('price', $product->price ?? '') }}"
-        required></label><label class="block text-sm font-bold">Product image<input
+        required></label><label class="block text-sm font-bold">Stock quantity<input
+        class="mt-1 block w-full rounded-lg border border-orange-100 bg-orange-50 px-3 py-2" type="number"
+        name="stock" min="0" max="999999" value="{{ old('stock', $product->stock ?? 0) }}"
+        required></label><label class="block text-sm font-bold">Cover image<input
         class="mt-1 block w-full rounded-lg border border-orange-100 bg-orange-50 px-3 py-2" type="file"
         name="image" accept="image/jpeg,image/png,image/webp,image/gif">
     @if (!empty($product->image_url))
         <small class="text-slate-500">Choose a new image to replace the current one.</small>
     @endif
+</label><label class="block text-sm font-bold">Gallery images<input
+        class="mt-1 block w-full rounded-lg border border-orange-100 bg-orange-50 px-3 py-2" type="file"
+        name="images[]" accept="image/jpeg,image/png,image/webp,image/gif" multiple>
+    <small class="text-slate-500">Up to 8 extra product photos. Uploading replaces the current gallery.</small>
 </label>

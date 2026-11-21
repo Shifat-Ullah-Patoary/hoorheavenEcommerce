@@ -1,0 +1,159 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Product;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
+
+class ProductDetailsTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_product_details_show_the_image_gallery_and_out_of_stock_state(): void
+    {
+        $product = $this->createProduct([
+            'image_url' => 'products/cover.jpg',
+            'images' => ['products/detail-one.jpg', 'products/detail-two.jpg'],
+            'stock' => 0,
+        ]);
+
+        $this->get(route('products.show', $product))
+            ->assertOk()
+            ->assertSee($product->name)
+            ->assertSee('storage/products/cover.jpg')
+            ->assertSee('storage/products/detail-one.jpg')
+            ->assertSee('storage/products/detail-two.jpg')
+            ->assertSee($product->short_description)
+            ->assertSee($product->description)
+            ->assertSee('Out of stock')
+            ->assertDontSee('Stock: 0 units')
+            ->assertSee('disabled', false);
+    }
+
+    public function test_product_list_uses_short_description_and_only_admin_sees_stock_count(): void
+    {
+        $product = $this->createProduct([
+            'short_description' => 'Gentle and breathable for newborns.',
+            'description' => 'This is the full product description with more details.',
+            'stock' => 3,
+        ]);
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('Gentle and breathable for newborns.')
+            ->assertDontSee('This is the full product description with more details.')
+            ->assertDontSee('Stock: 3')
+            ->assertDontSee('Only 3 left');
+
+        $this->withSession(['is_admin' => true])
+            ->get(route('products.show', $product))
+            ->assertOk()
+            ->assertSee('Stock: 3 units');
+    }
+
+    public function test_admin_can_save_a_cover_image_gallery_and_stock_count(): void
+    {
+        Storage::fake('public');
+
+        $response = $this->withSession(['is_admin' => true])
+            ->post(route('admin.products.store'), [
+                'name' => 'Soft cotton romper',
+                'short_description' => 'A soft, breathable romper for everyday comfort.',
+                'description' => 'A gentle cotton outfit.',
+                'price' => '24.50',
+                'stock' => 4,
+                'image' => UploadedFile::fake()->image('cover.png'),
+                'images' => [
+                    UploadedFile::fake()->image('detail-one.jpg'),
+                    UploadedFile::fake()->image('detail-two.jpg'),
+                ],
+            ]);
+
+        $response->assertRedirect();
+
+        $product = Product::firstOrFail();
+
+        $this->assertSame(4, $product->stock);
+        $this->assertCount(2, $product->images);
+        $this->assertNotNull($product->image_url);
+        Storage::disk('public')->assertExists($product->image_url);
+        Storage::disk('public')->assertExists($product->images[0]);
+        Storage::disk('public')->assertExists($product->images[1]);
+    }
+
+    public function test_out_of_stock_product_cannot_be_added_to_cart_or_bought_now(): void
+    {
+        $product = $this->createProduct(['stock' => 0]);
+
+        $this->from(route('home'))
+            ->post(route('cart.add', $product), ['quantity' => 1])
+            ->assertRedirect(route('home'))
+            ->assertSessionHasErrors('quantity');
+
+        $this->assertFalse(session()->has('cart'));
+
+        $this->from(route('home'))
+            ->post(route('buy.now', $product))
+            ->assertRedirect(route('home'))
+            ->assertSessionHasErrors('quantity');
+
+        $this->assertFalse(session()->has('cart'));
+    }
+
+    public function test_checkout_rejects_quantities_above_stock_without_creating_an_order(): void
+    {
+        $product = $this->createProduct(['stock' => 1]);
+
+        $this->withSession(['cart' => [$product->id => 2]])
+            ->from(route('checkout'))
+            ->post(route('checkout.place'), [
+                'customer_name' => 'Test Customer',
+                'address' => '12 Garden Road',
+                'mobile' => '01700000000',
+            ])
+            ->assertRedirect(route('checkout'))
+            ->assertSessionHasErrors('cart');
+
+        $this->assertDatabaseCount('orders', 0);
+        $this->assertDatabaseHas('products', ['id' => $product->id, 'stock' => 1]);
+    }
+
+    public function test_successful_checkout_decreases_stock_by_the_order_quantity(): void
+    {
+        $product = $this->createProduct(['stock' => 2]);
+
+        $this->withSession(['cart' => [$product->id => 2]])
+            ->post(route('checkout.place'), [
+                'customer_name' => 'Test Customer',
+                'address' => '12 Garden Road',
+                'mobile' => '01700000000',
+            ])
+            ->assertRedirect(route('checkout'));
+
+        $this->assertDatabaseHas('products', ['id' => $product->id, 'stock' => 0]);
+        $this->assertDatabaseHas('orders', ['customer_name' => 'Test Customer']);
+        $this->assertDatabaseHas('order_items', [
+            'product_id' => $product->id,
+            'quantity' => 2,
+        ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $attributes
+     */
+    private function createProduct(array $attributes = []): Product
+    {
+        return Product::create([
+            'name' => 'Cotton baby blanket',
+            'short_description' => 'A soft blanket for little ones.',
+            'description' => 'A soft blanket for little ones with a full product description.',
+            'price' => '19.99',
+            'is_active' => true,
+            'stock' => 5,
+            ...$attributes,
+        ]);
+    }
+}
