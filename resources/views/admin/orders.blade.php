@@ -57,6 +57,7 @@
                     value="{{ request('to_date') }}"
                     class="w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-sm text-slate-700 outline-none transition focus:border-rose-300 focus:bg-white focus:ring-4 focus:ring-rose-50">
             </div>
+            
 
         </div>
 
