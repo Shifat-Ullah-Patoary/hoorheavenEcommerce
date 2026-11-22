@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\SiteSetting;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -66,12 +67,44 @@ class AdminController extends Controller
         ]);
     }
 
-    public function orders(string $status): View
+    public function orders(string $status, Request $request): View
     {
         abort_unless(in_array($status, ['new', 'shipped', 'confirmed', 'cancelled', 'complete'], true), 404);
 
+        // Validate the selected dates
+        $filters = $request->validate([
+            'from_date' => ['nullable', 'date_format:Y-m-d'],
+            'to_date' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from_date'],
+            'search' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        // Get orders for the selected status and date range
+        $orders = Order::with('items')
+            ->where('status', $status)
+            ->when($filters['from_date'] ?? null, function ($query, $date) {
+                $query->whereDate('created_at', '>=', $date);
+            })
+            ->when($filters['to_date'] ?? null, function ($query, $date) {
+                $query->whereDate('created_at', '<=', $date);
+            })
+            // Search by customer name or order ID
+       ->when($request->filled('search'), function ($query) use ($request) {
+    $search = trim($request->search);
+
+    $query->where(function ($q) use ($search) {
+        $q->where('customer_name', 'like', "%{$search}%");
+
+        if (is_numeric($search)) {
+            $q->orWhere('id', $search);
+        }
+    });
+})
+            ->latest()
+            ->paginate(15)
+            ->withQueryString();
+
         return view('admin.orders', [
-            'orders' => Order::with('items')->where('status', $status)->latest()->paginate(15),
+            'orders' => $orders,
             'status' => $status,
             'title' => match ($status) {
                 'new' => 'New orders',
@@ -216,7 +249,7 @@ class AdminController extends Controller
         return back()->with('success', 'Product added.');
     }
 
-    public function updateProduct(Request $request, Product $product): RedirectResponse
+    public function updateProduct(Request $request, Product $product): RedirectResponse|JsonResponse
     {
         $data = $this->validateProduct($request);
         $previousCoverImage = $request->hasFile('image') ? $product->image_url : null;
@@ -229,8 +262,21 @@ class AdminController extends Controller
 
         $product->update($data);
 
+        // Delete previous images after the product has been updated.
         $this->deleteStoredImage($previousCoverImage);
         $this->deleteProductImages($previousGalleryImages);
+
+        // AJAX request: return JSON instead of redirecting.
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Product updated successfully.',
+                'product' => [
+                    'id' => $product->id,
+                    'name' => $product->name,
+                ],
+            ]);
+        }
 
         return back()->with('success', 'Product updated.');
     }
@@ -295,11 +341,11 @@ class AdminController extends Controller
 
     public function deleteOrder(Order $order): RedirectResponse
     {
-        // Only confirmed and cancelled orders can be deleted.
+        // Only confirmed and cancelled,and completed orders can be deleted.
         abort_unless(
-            in_array($order->status, ['confirmed', 'cancelled'], true),
+            in_array($order->status, ['confirmed', 'cancelled','complete'], true),
             403,
-            'Only confirmed or cancelled orders can be deleted.'
+            'Only confirmed or cancelled, completed orders can be deleted.'
         );
 
         // Delete the order and its related items.

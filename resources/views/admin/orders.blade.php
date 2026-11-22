@@ -4,23 +4,127 @@
 
 
 
-    {{-- =====================================================
-     PAGE HEADER
-===================================================== --}}
-    <div class="mb-8 flex flex-wrap items-end justify-between gap-3">
-        <div>
+
+{{-- PAGE HEADER + SEARCH FILTER --}}
+<form method="GET" action="{{ request()->url() }}"
+    class="mb-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+
+    <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-12 lg:items-end">
+
+        {{-- Heading: 3 Columns --}}
+        <div class="lg:col-span-3">
             <div class="mb-3 flex items-center gap-2.5">
                 <span class="h-1 w-8 rounded-full bg-rose-400"></span>
-                <p class="text-[11px] font-bold uppercase tracking-[.15em] text-rose-400">Store manager</p>
+                <p class="text-[11px] font-bold uppercase tracking-[.15em] text-rose-400">
+                    Store manager
+                </p>
             </div>
-            <h1 class="text-3xl font-extrabold tracking-tighter text-slate-800 sm:text-4xl">
+
+            <h1 class="text-2xl font-extrabold tracking-tight text-slate-800 sm:text-3xl">
                 {{ $title }}
             </h1>
-            <p class="mt-2 text-sm text-slate-500">
-                {{ $orders->total() }} {{ Str::plural('order', $orders->total()) }} in this status.
+
+            <p class="mt-2 text-xs text-slate-500">
+                Manage your customer orders.
             </p>
         </div>
+
+        {{-- Date Filters: 4 Columns --}}
+        <div class="grid grid-cols-2 gap-3 lg:col-span-4">
+
+            <div>
+                <label for="from_date"
+                    class="mb-2 block text-xs font-bold text-slate-500">
+                    From Date
+                </label>
+
+                <input type="date"
+                    id="from_date"
+                    name="from_date"
+                    value="{{ request('from_date') }}"
+                    class="w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-sm text-slate-700 outline-none transition focus:border-rose-300 focus:bg-white focus:ring-4 focus:ring-rose-50">
+            </div>
+
+            <div>
+                <label for="to_date"
+                    class="mb-2 block text-xs font-bold text-slate-500">
+                    To Date
+                </label>
+
+                <input type="date"
+                    id="to_date"
+                    name="to_date"
+                    value="{{ request('to_date') }}"
+                    class="w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-sm text-slate-700 outline-none transition focus:border-rose-300 focus:bg-white focus:ring-4 focus:ring-rose-50">
+            </div>
+
+        </div>
+
+        {{-- Search Field: 3 Columns --}}
+        <div class="lg:col-span-3">
+            <label for="search"
+                class="mb-2 block text-xs font-bold text-slate-500">
+                Search by Name or ID
+            </label>
+
+            <div class="flex">
+                <input type="text"
+                    id="search"
+                    name="search"
+                    value="{{ request('search') }}"
+                    placeholder="Customer name or order ID..."
+                    class="min-w-0 flex-1 rounded-l-xl border border-r-0 border-slate-200 bg-slate-50 px-3 py-3 text-sm text-slate-700 outline-none transition focus:border-rose-300 focus:bg-white">
+
+                <button type="submit"
+                    class="inline-flex flex-shrink-0 items-center justify-center gap-2 rounded-r-xl bg-rose-500 px-4 text-sm font-bold text-white transition hover:bg-rose-600">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor"
+                        stroke-width="2" viewBox="0 0 24 24">
+                        <circle cx="11" cy="11" r="7" />
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="m16 16 4 4" />
+                    </svg>
+                    Search
+                </button>
+            </div>
+        </div>
+
+        {{-- Total Orders: 2 Columns --}}
+        <div class="lg:col-span-2">
+            <div class="flex h-[70px] items-center gap-3 rounded-xl bg-rose-50 px-4">
+                <div class="grid h-10 w-10 flex-shrink-0 place-items-center rounded-xl bg-white text-rose-500">
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor"
+                        stroke-width="1.8" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M3 7h18M5 7l1 13h12l1-13M9 7V4h6v3" />
+                    </svg>
+                </div>
+
+                <div class="min-w-0">
+                    <p class="text-2xl font-extrabold leading-none text-slate-800">
+                        {{ $orders->total() }}
+                    </p>
+                    <p class="mt-1 text-[10px] font-bold uppercase tracking-wide text-slate-500">
+                        Total Orders
+                    </p>
+                </div>
+            </div>
+        </div>
+
     </div>
+
+    {{-- Reset Filter --}}
+    @if (request()->filled('search') || request()->filled('from_date') || request()->filled('to_date'))
+        <div class="mt-4 flex justify-end">
+            <a href="{{ request()->url() }}"
+                class="text-xs font-bold text-rose-500 transition hover:text-rose-700">
+                Clear all filters
+            </a>
+        </div>
+    @endif
+
+</form>
+
+
 
     {{-- =====================================================
      ORDER CARDS
@@ -78,9 +182,17 @@
                             </span>
                         </p>
 
+                           <p class="mt-2 text-sm font-medium text-slate-500">
+  
+
                         <p class="mt-2 line-clamp-2 text-sm text-slate-500">
                             {{ $order->items->map(fn($item) => $item->product_name . ' × ' . $item->quantity)->join(', ') }}
                         </p>
+                          Order Date:
+    <span class="font-semibold text-slate-700">
+        {{ $order->created_at->format('d M Y, h:i A') }}
+    </span>
+</p>
                     </div>
                 </div>
 
@@ -176,7 +288,8 @@
 ===================================================== --}}
     @if ($orders->hasPages())
         <div class="mt-8 flex justify-center">
-            {{ $orders->links() }}
+            {{ $orders->withQueryString()->links() }}
+            {{-- {{ $orders->links() }} --}}
         </div>
     @endif
 

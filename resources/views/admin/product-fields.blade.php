@@ -1,10 +1,9 @@
 <label class="block text-sm font-bold">
     Name<input class="mt-1 block w-full rounded-lg border border-orange-100 bg-orange-50 px-3 py-2" name="name"
-        value="{{ old('name', $product->name ?? '') }}" required></label><label
-    class="block text-sm font-bold">Short description
-    <textarea class="mt-1 block w-full rounded-lg border border-orange-100 bg-orange-50 px-3 py-2"
-        name="short_description" rows="2" maxlength="255"
-        required>{{ old('short_description', $product->short_description ?? \Illuminate\Support\Str::limit($product->description ?? '', 180)) }}</textarea>
+        value="{{ old('name', $product->name ?? '') }}" required></label><label class="block text-sm font-bold">Short
+    description
+    <textarea class="mt-1 block w-full rounded-lg border border-orange-100 bg-orange-50 px-3 py-2" name="short_description"
+        rows="2" maxlength="255" required>{{ old('short_description', $product->short_description ?? \Illuminate\Support\Str::limit($product->description ?? '', 180)) }}</textarea>
 </label><label class="block text-sm font-bold">Full description
     <textarea class="mt-1 block w-full rounded-lg border border-orange-100 bg-orange-50 px-3 py-2" name="description"
         rows="2" required>{{ old('description', $product->description ?? '') }}</textarea>
