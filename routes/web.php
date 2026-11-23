@@ -7,6 +7,7 @@ use App\Http\Controllers\StoreController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [StoreController::class, 'home'])->name('home');
+Route::get('/category/{category:slug}', [StoreController::class, 'showCategory'])->name('categories.show');
 Route::get('/products/{product}', [StoreController::class, 'showProduct'])->name('products.show');
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.store');
@@ -37,6 +38,13 @@ Route::middleware('admin')->prefix('admin')->name('admin.')->group(function (): 
     Route::post('/products', [AdminController::class, 'storeProduct'])->name('products.store');
     Route::put('/products/{product}', [AdminController::class, 'updateProduct'])->name('products.update');
     Route::delete('/products/{product}', [AdminController::class, 'deleteProduct'])->name('products.delete');
+    Route::get('/categories', [AdminController::class, 'categories'])->name('categories');
+    Route::get('/categories/create', [AdminController::class, 'createCategory'])->name('categories.create');
+    Route::post('/categories', [AdminController::class, 'storeCategory'])->name('categories.store');
+    Route::get('/categories/{category}/edit', [AdminController::class, 'editCategory'])->name('categories.edit');
+    Route::put('/categories/{category}', [AdminController::class, 'updateCategory'])->name('categories.update');
+    Route::patch('/categories/{category}/status', [AdminController::class, 'toggleCategoryStatus'])->name('categories.status');
+    Route::delete('/categories/{category}', [AdminController::class, 'deleteCategory'])->name('categories.delete');
 });
 Route::get('/orders/{order}/download-pdf', [OrderPdfController::class, 'download'])
     ->name('orders.pdf');

@@ -14,6 +14,10 @@
 
    @include('layouts.header')
 
+    {{-- @unless($isAdminPage)
+        @include('layouts.category-navigation')
+    @endunless --}}
+
     {{-- =====================================================
          MAIN
     ===================================================== --}}

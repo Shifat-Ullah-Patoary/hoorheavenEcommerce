@@ -3,11 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Mail\NewOrderMail;
+use App\Models\Category;
 use App\Models\HeroSlide;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\SiteSetting;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -48,6 +50,37 @@ class StoreController extends Controller
             'heroSlides' => HeroSlide::where('is_active', true)
                 ->orderBy('sort_order')
                 ->get(),
+        ]);
+    }
+
+    public function showCategory(Category $category): View
+    {
+        abort_unless($category->is_active, 404);
+
+        $category->load([
+            'parent',
+            'children' => fn (HasMany $query) => $query->where('is_active', true),
+        ]);
+
+        if ($category->parent && ! $category->parent->is_active) {
+            abort(404);
+        }
+
+        $categoryIds = $category->parent_id === null
+            ? $category->children->pluck('id')->prepend($category->id)
+            : collect([$category->id]);
+
+        $products = Product::query()
+            ->where('is_active', true)
+            ->whereIn('category_id', $categoryIds)
+            ->latest()
+            ->paginate(12);
+
+        return view('categories.show', [
+            'category' => $category,
+            'products' => $products,
+            'title' => $category->name.' | Little Nest',
+            'siteSettings' => SiteSetting::first(),
         ]);
     }
 

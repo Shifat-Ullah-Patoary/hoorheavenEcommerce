@@ -84,6 +84,16 @@ adminMenuToggle?.addEventListener('click', () => {
 adminMenuBackdrop?.addEventListener('click', closeAdminMenu);
 adminMenuClose?.addEventListener('click', closeAdminMenu);
 
+const categoryMenuToggle = document.querySelector('[data-category-menu-toggle]');
+const categoryNavigationMenu = document.querySelector('#category-navigation-menu');
+
+categoryMenuToggle?.addEventListener('click', () => {
+    const isExpanded = categoryMenuToggle.getAttribute('aria-expanded') === 'true';
+
+    categoryMenuToggle.setAttribute('aria-expanded', String(!isExpanded));
+    categoryNavigationMenu?.classList.toggle('hidden', isExpanded);
+});
+
 document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && adminMenuBackdrop && !adminMenuBackdrop.classList.contains('hidden')) {
         closeAdminMenu();

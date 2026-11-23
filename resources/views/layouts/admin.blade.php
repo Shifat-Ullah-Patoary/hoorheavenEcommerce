@@ -40,6 +40,12 @@
                         Home page settings
                     </a>
 
+                    <a class="rounded-lg px-4 py-3 transition hover:bg-white/10
+                          {{ request()->routeIs('admin.categories*') ? 'bg-white/10' : '' }}"
+                        href="{{ route('admin.categories') }}">
+                        Categories
+                    </a>
+
                     <a class="flex items-center justify-between gap-2 rounded-lg px-4 py-3 transition hover:bg-white/10
                           {{ request()->routeIs('admin.orders.new') ? 'bg-white/10' : '' }}"
                         href="{{ route('admin.orders.new') }}">

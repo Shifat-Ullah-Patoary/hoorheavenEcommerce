@@ -2,16 +2,22 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Category;
 use App\Models\HeroSlide;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\SiteSetting;
-use Illuminate\Http\RedirectResponse;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class AdminController extends Controller
@@ -88,17 +94,17 @@ class AdminController extends Controller
                 $query->whereDate('created_at', '<=', $date);
             })
             // Search by customer name or order ID
-       ->when($request->filled('search'), function ($query) use ($request) {
-    $search = trim($request->search);
+            ->when($request->filled('search'), function ($query) use ($request) {
+                $search = trim($request->search);
 
-    $query->where(function ($q) use ($search) {
-        $q->where('customer_name', 'like', "%{$search}%");
+                $query->where(function ($q) use ($search) {
+                    $q->where('customer_name', 'like', "%{$search}%");
 
-        if (is_numeric($search)) {
-            $q->orWhere('id', $search);
-        }
-    });
-})
+                    if (is_numeric($search)) {
+                        $q->orWhere('id', $search);
+                    }
+                });
+            })
             ->latest()
             ->paginate(15)
             ->withQueryString();
@@ -119,10 +125,229 @@ class AdminController extends Controller
     public function products(): View
     {
         return view('admin.products', [
-            'products' => Product::latest()->get(),
+            'products' => Product::with('category.parent')->latest()->get(),
+            'categories' => Category::query()
+                ->where(function (Builder $query): void {
+                    $query->where(function (Builder $mainCategory): void {
+                        $mainCategory->whereNull('parent_id')->doesntHave('children');
+                    })->orWhere(function (Builder $subcategory): void {
+                        $subcategory->whereNotNull('parent_id')
+                            ->whereHas('parent', fn (Builder $parent) => $parent->whereNull('parent_id')->where('is_active', true))
+                            ->doesntHave('children');
+                    });
+                })
+                ->where('is_active', true)
+                ->with('parent')
+                ->orderBy('name')
+                ->get(),
             'siteSettings' => SiteSetting::first(),
             'heroSlides' => HeroSlide::where('is_active', true)->orderBy('sort_order')->get(),
         ]);
+    }
+
+    public function categories(Request $request): View
+    {
+        $filters = $request->validate([
+            'search' => ['nullable', 'string', 'max:120'],
+        ]);
+        $search = trim($filters['search'] ?? '');
+
+        $categories = Category::query()
+            ->whereNull('parent_id')
+            ->withCount(['products', 'children'])
+            ->with(['children' => fn (HasMany $query) => $query->withCount(['products', 'children'])->orderBy('name')])
+            ->when($search !== '', function (Builder $query) use ($search): void {
+                $query->where(function (Builder $query) use ($search): void {
+                    $query->where('name', 'like', '%'.$search.'%')
+                        ->orWhereHas('children', fn (Builder $children) => $children->where('name', 'like', '%'.$search.'%'));
+                });
+            })
+            ->orderBy('name')
+            ->paginate(12)
+            ->withQueryString();
+
+        return view('admin.categories.index', compact('categories', 'search'));
+    }
+
+    public function createCategory(): View
+    {
+        return $this->categoryForm();
+    }
+
+    public function editCategory(Category $category): View
+    {
+        return $this->categoryForm($category);
+    }
+
+    public function storeCategory(Request $request): RedirectResponse
+    {
+        $data = $this->validateCategory($request);
+        $image = $request->file('image')?->store('categories', 'public');
+
+        Category::create([
+            'name' => $data['name'],
+            'slug' => $this->uniqueCategorySlug($data['name']),
+            'description' => $data['description'] ?? null,
+            'image' => $image,
+            'parent_id' => $data['parent_id'] ?? null,
+            'is_active' => $request->boolean('is_active'),
+        ]);
+
+        return to_route('admin.categories')->with('success', 'Category created successfully.');
+    }
+
+    public function updateCategory(Request $request, Category $category): RedirectResponse
+    {
+        $data = $this->validateCategory($request, $category);
+        $previousImage = $category->image;
+        $newImage = $request->file('image')?->store('categories', 'public');
+
+        $attributes = [
+            'name' => $data['name'],
+            'slug' => $this->uniqueCategorySlug($data['name'], $category),
+            'description' => $data['description'] ?? null,
+            'parent_id' => $data['parent_id'] ?? null,
+            'is_active' => $request->boolean('is_active'),
+        ];
+
+        if ($newImage !== null) {
+            $attributes['image'] = $newImage;
+        }
+
+        $category->update($attributes);
+
+        if ($newImage !== null) {
+            $this->deleteStoredImage($previousImage);
+        }
+
+        return to_route('admin.categories')->with('success', 'Category updated successfully.');
+    }
+
+    public function toggleCategoryStatus(Category $category): RedirectResponse
+    {
+        $category->loadMissing('parent');
+
+        if (! $category->is_active && $category->parent && ! $category->parent->is_active) {
+            return back()->withErrors([
+                'category' => 'Activate the main category before activating this subcategory.',
+            ]);
+        }
+
+        $category->update(['is_active' => ! $category->is_active]);
+
+        return back()->with('success', 'Category status updated.');
+    }
+
+    public function deleteCategory(Category $category): RedirectResponse
+    {
+        $image = $category->image;
+
+        $deleted = DB::transaction(function () use ($category): bool {
+            $lockedCategory = Category::query()->lockForUpdate()->findOrFail($category->id);
+
+            if ($lockedCategory->products()->exists() || $lockedCategory->children()->exists()) {
+                return false;
+            }
+
+            $lockedCategory->delete();
+
+            return true;
+        });
+
+        if (! $deleted) {
+            return back()->withErrors([
+                'category' => 'This category cannot be deleted while it has products or subcategories. Reassign or remove them first.',
+            ]);
+        }
+
+        $this->deleteStoredImage($image);
+
+        return to_route('admin.categories')->with('success', 'Category deleted successfully.');
+    }
+
+    private function categoryForm(?Category $category = null): View
+    {
+        $parentCategories = Category::query()
+            ->whereNull('parent_id')
+            ->where(function (Builder $query) use ($category): void {
+                $query->where('is_active', true);
+
+                if ($category?->parent_id) {
+                    $query->orWhereKey($category->parent_id);
+                }
+            })
+            ->when(
+                $category && $category->parent_id === null,
+                fn (Builder $query) => $query->whereKeyNot($category->id)
+            )
+            ->orderBy('name')
+            ->get();
+
+        return view('admin.categories.form', [
+            'category' => $category,
+            'parentCategories' => $parentCategories,
+            'hasChildren' => $category?->children()->exists() ?? false,
+        ]);
+    }
+
+    /**
+     * @return array{name: string, parent_id: int|null, description: string|null, image?: UploadedFile|null, is_active: bool|string|int}
+     */
+    private function validateCategory(Request $request, ?Category $category = null): array
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'parent_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('categories', 'id')->where(fn ($query) => $query->whereNull('parent_id')),
+            ],
+            'description' => ['nullable', 'string', 'max:2000'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'is_active' => ['required', 'boolean'],
+        ]);
+
+        $parentId = isset($data['parent_id']) ? (int) $data['parent_id'] : null;
+
+        if ($parentId !== null && $category && $parentId === $category->id) {
+            throw ValidationException::withMessages([
+                'parent_id' => 'A category cannot be its own parent.',
+            ]);
+        }
+
+        if ($parentId !== null && $category?->children()->exists()) {
+            throw ValidationException::withMessages([
+                'parent_id' => 'A category with subcategories must remain a main category.',
+            ]);
+        }
+
+        if ($parentId !== null) {
+            $parent = Category::findOrFail($parentId);
+
+            if (! $parent->is_active && $parentId !== $category?->parent_id) {
+                throw ValidationException::withMessages([
+                    'parent_id' => 'Choose an active main category.',
+                ]);
+            }
+        }
+
+        return $data;
+    }
+
+    private function uniqueCategorySlug(string $name, ?Category $category = null): string
+    {
+        $baseSlug = Str::slug($name) ?: 'category';
+        $slug = $baseSlug;
+        $suffix = 2;
+
+        while (Category::query()
+            ->where('slug', $slug)
+            ->when($category, fn (Builder $query) => $query->where('id', '!=', $category->id))
+            ->exists()) {
+            $slug = $baseSlug.'-'.$suffix++;
+        }
+
+        return $slug;
     }
 
     // public function updateSiteSettings(Request $request): RedirectResponse
@@ -251,7 +476,7 @@ class AdminController extends Controller
 
     public function updateProduct(Request $request, Product $product): RedirectResponse|JsonResponse
     {
-        $data = $this->validateProduct($request);
+        $data = $this->validateProduct($request, $product);
         $previousCoverImage = $request->hasFile('image') ? $product->image_url : null;
         $previousGalleryImages = [];
 
@@ -290,7 +515,7 @@ class AdminController extends Controller
         return back()->with('success', 'Product deleted.');
     }
 
-    private function validateProduct(Request $request): array
+    private function validateProduct(Request $request, ?Product $product = null): array
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:160'],
@@ -298,10 +523,26 @@ class AdminController extends Controller
             'description' => ['required', 'string', 'max:2000'],
             'price' => ['required', 'numeric', 'min:0'],
             'stock' => ['required', 'integer', 'min:0', 'max:999999'],
+            'category_id' => ['nullable', 'integer', 'exists:categories,id'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:5120'],
             'images' => ['nullable', 'array', 'max:8'],
             'images.*' => ['image', 'mimes:jpg,jpeg,png,webp,gif', 'max:5120'],
         ]);
+
+        if (! empty($data['category_id'])) {
+            $category = Category::with('parent')->find($data['category_id']);
+            $isCurrentCategory = $product && (int) $product->category_id === (int) $data['category_id'];
+            $isActiveLeafCategory = $category
+                && $category->is_active
+                && (! $category->parent || $category->parent->is_active)
+                && ! $category->children()->exists();
+
+            if (! $isActiveLeafCategory && ! $isCurrentCategory) {
+                throw ValidationException::withMessages([
+                    'category_id' => 'Choose an active subcategory, or a main category without subcategories.',
+                ]);
+            }
+        }
 
         unset($data['image'], $data['images']);
 
@@ -343,7 +584,7 @@ class AdminController extends Controller
     {
         // Only confirmed and cancelled,and completed orders can be deleted.
         abort_unless(
-            in_array($order->status, ['confirmed', 'cancelled','complete'], true),
+            in_array($order->status, ['confirmed', 'cancelled', 'complete'], true),
             403,
             'Only confirmed or cancelled, completed orders can be deleted.'
         );

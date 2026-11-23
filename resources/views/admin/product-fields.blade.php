@@ -1,3 +1,7 @@
+@php
+    $product = $product ?? null;
+@endphp
+
 <label class="block text-sm font-bold">
     Name<input class="mt-1 block w-full rounded-lg border border-orange-100 bg-orange-50 px-3 py-2" name="name"
         value="{{ old('name', $product->name ?? '') }}" required></label><label class="block text-sm font-bold">Short
@@ -7,6 +11,31 @@
 </label><label class="block text-sm font-bold">Full description
     <textarea class="mt-1 block w-full rounded-lg border border-orange-100 bg-orange-50 px-3 py-2" name="description"
         rows="2" required>{{ old('description', $product->description ?? '') }}</textarea>
+</label>
+@php
+    $currentCategoryId = old('category_id', $product->category_id ?? '');
+    $categoryFieldId = 'product-category-'.($product->id ?? 'new');
+    $hasCurrentCategoryOption = $product?->category
+        && (int) $currentCategoryId === (int) $product->category_id
+        && ! $categories->contains('id', $product->category_id);
+@endphp
+<label class="block text-sm font-bold" for="{{ $categoryFieldId }}">Category
+    <select id="{{ $categoryFieldId }}" name="category_id"
+        class="mt-1 block w-full rounded-lg border border-orange-100 bg-orange-50 px-3 py-2">
+        <option value="">Uncategorized</option>
+        @if ($hasCurrentCategoryOption)
+            <option value="{{ $product->category_id }}" selected>
+                {{ $product->category->parent ? $product->category->parent->name.' › ' : '' }}{{ $product->category->name }} (currently assigned)
+            </option>
+        @endif
+        @foreach ($categories as $categoryOption)
+            <option value="{{ $categoryOption->id }}"
+                @selected((string) $currentCategoryId === (string) $categoryOption->id)>
+                {{ $categoryOption->parent ? $categoryOption->parent->name.' › ' : '' }}{{ $categoryOption->name }}
+            </option>
+        @endforeach
+    </select>
+    <small class="text-slate-500">Choose an active subcategory, or a main category with no subcategories.</small>
 </label><label class="block text-sm font-bold">Price<input
         class="mt-1 block w-full rounded-lg border border-orange-100 bg-orange-50 px-3 py-2" type="number"
         name="price" step="0.01" min="0" value="{{ old('price', $product->price ?? '') }}"

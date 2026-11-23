@@ -63,6 +63,7 @@
     @endif
 
 </section>
+ @include('layouts.category-navigation')
 
 
 {{-- =====================================================
