@@ -81,9 +81,13 @@
 
                                 {{-- Info --}}
                                 <div class="min-w-0 flex-1">
-                                    <h3 class="text-lg font-bold text-slate-800">
+                                      <h3
+             class="line-clamp-1 text-base font-bold text-slate-800 transition group-hover:text-rose-500 sm:text-lg">
+                <a href="{{ route('products.show', $product) }}">{{ $product->name }}</a>
+            </h3>
+                                    {{-- <h3 class="text-lg font-bold text-slate-800">
                                         {{ $product->name }}
-                                    </h3>
+                                    </h3> --}}
                                     <p class="mt-1 text-sm text-rose-500">
                                         {{ number_format($product->price, 2) }}৳ each
                                     </p>

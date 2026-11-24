@@ -2,10 +2,13 @@
 <section class="sticky top-[120px] lg:top-[60px] z-40 border-b border-rose-100 bg-white shadow-sm"
     aria-label="Product categories">
 
+    {{-- <section class="sticky top-0 z-50 border-b border-rose-100 bg-white shadow-sm lg:static"
+    aria-label="Product categories"> --}}
+
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
 
         {{-- MOBILE HAMBURGER BUTTON --}}
-        <button type="button"
+        {{-- <button type="button"
             id="open-category-menu"
             class="flex w-full items-center justify-between py-3 text-sm font-bold text-slate-700 lg:hidden"
             aria-controls="mobile-category-drawer"
@@ -26,7 +29,7 @@
                 <path stroke-linecap="round" stroke-linejoin="round"
                     d="m6 9 6 6 6-6" />
             </svg>
-        </button>
+        </button> --}}
 
         {{-- DESKTOP CATEGORY NAVIGATION --}}
         <nav aria-label="Shop by category"
@@ -213,22 +216,28 @@
 document.addEventListener('DOMContentLoaded', function () {
 
     const openButton = document.getElementById('open-category-menu');
+const headerCategoryButton = document.getElementById('header-category-toggle');
     const closeButton = document.getElementById('close-category-menu');
     const backdrop = document.getElementById('close-category-backdrop');
 
     const drawer = document.getElementById('mobile-category-drawer');
     const panel = document.getElementById('mobile-category-panel');
 
-    if (!openButton || !closeButton || !backdrop || !drawer || !panel) {
-        return;
-    }
+    // if (!openButton || !closeButton || !backdrop || !drawer || !panel) {
+    //     return;
+    // }
+
+    if (!closeButton || !backdrop || !drawer || !panel) {
+    return;
+}
 
     function openDrawer() {
 
         drawer.classList.remove('hidden');
         drawer.setAttribute('aria-hidden', 'false');
 
-        openButton.setAttribute('aria-expanded', 'true');
+     openButton?.setAttribute('aria-expanded', 'true');
+headerCategoryButton?.setAttribute('aria-expanded', 'true');
 
         document.body.classList.add('overflow-hidden');
 
@@ -242,7 +251,8 @@ document.addEventListener('DOMContentLoaded', function () {
         panel.classList.add('-translate-x-full');
 
         drawer.setAttribute('aria-hidden', 'true');
-        openButton.setAttribute('aria-expanded', 'false');
+        openButton?.setAttribute('aria-expanded', 'false');
+headerCategoryButton?.setAttribute('aria-expanded', 'false');
 
         document.body.classList.remove('overflow-hidden');
 
@@ -251,7 +261,9 @@ document.addEventListener('DOMContentLoaded', function () {
         }, 300);
     }
 
-    openButton.addEventListener('click', openDrawer);
+   openButton?.addEventListener('click', openDrawer);
+headerCategoryButton?.addEventListener('click', openDrawer);
+
     closeButton.addEventListener('click', closeDrawer);
     backdrop.addEventListener('click', closeDrawer);
 

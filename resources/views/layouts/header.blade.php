@@ -16,6 +16,29 @@
                         </span>
                     </span>
                 </a>
+
+                {{-- category menu button --}}
+                @if (request()->routeIs('home', 'categories.show'))
+    <button
+        type="button"
+        id="header-category-toggle"
+        class="inline-flex items-center gap-2 rounded-full border border-rose-100
+               bg-rose-50 px-3 py-2 text-xs font-bold text-rose-600
+               transition hover:bg-rose-100 lg:hidden"
+        aria-controls="mobile-category-drawer"
+        aria-expanded="false">
+
+        <svg class="h-4 w-4" fill="none" stroke="currentColor"
+            stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+
+        Categories
+    </button>
+@endif
+
+
+              {{-- dashboard button --}}
                 @if(session('is_admin') && request()->routeIs('admin.*'))
                     <button
                         type="button"

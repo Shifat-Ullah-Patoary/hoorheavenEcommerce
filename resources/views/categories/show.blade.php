@@ -9,7 +9,7 @@
          COMPACT CATEGORY TOOLBAR
     ====================================================== --}}
     {{-- <section class="border-b border-rose-100 bg-white"> --}}
-        <section class="sticky top-0 z-40 border-b border-rose-100 bg-white shadow-sm lg:static">
+        <section class=" top-0 z-40 border-b border-rose-100 bg-white shadow-sm lg:static">
 
     <div class="mx-auto relative flex max-w-[1600px] items-center gap-3 px-4 py-3 sm:px-6 lg:px-8 lg:py-6">
 
@@ -61,7 +61,7 @@
         </div>
 
         {{-- MOBILE CATEGORY BUTTON --}}
-        <button
+        {{-- <button
             type="button"
             id="open-category-menu"
             class="ml-auto inline-flex shrink-0 items-center gap-2 rounded-xl bg-rose-50 px-3 py-2.5 text-sm font-bold text-rose-600 transition hover:bg-rose-100 lg:hidden"
@@ -74,7 +74,7 @@
             </svg>
 
             Categories
-        </button>
+        </button> --}}
 
     </div>
 
@@ -319,52 +319,68 @@
 
 @push('scripts')
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
+  
+document.addEventListener('DOMContentLoaded', function () {
 
-        const openButton = document.getElementById('open-category-menu');
-        const closeButton = document.getElementById('close-category-menu');
-        const backdrop = document.getElementById('close-category-backdrop');
+    const openButton = document.getElementById('open-category-menu');
+    const headerCategoryButton = document.getElementById('header-category-toggle');
 
-        const drawer = document.getElementById('mobile-category-drawer');
-        const panel = document.getElementById('mobile-category-panel');
+    const closeButton = document.getElementById('close-category-menu');
+    const backdrop = document.getElementById('close-category-backdrop');
 
-        if (!openButton || !drawer || !panel) return;
+    const drawer = document.getElementById('mobile-category-drawer');
+    const panel = document.getElementById('mobile-category-panel');
 
-        function openDrawer() {
-            drawer.classList.remove('hidden');
-            drawer.setAttribute('aria-hidden', 'false');
-            openButton.setAttribute('aria-expanded', 'true');
+    if (!drawer || !panel || !closeButton || !backdrop) {
+        return;
+    }
 
-            document.body.classList.add('overflow-hidden');
+    function openDrawer() {
 
-            requestAnimationFrame(function () {
-                panel.classList.remove('-translate-x-full');
-            });
-        }
+        drawer.classList.remove('hidden');
+        drawer.setAttribute('aria-hidden', 'false');
 
-        function closeDrawer() {
-            panel.classList.add('-translate-x-full');
-            drawer.setAttribute('aria-hidden', 'true');
-            openButton.setAttribute('aria-expanded', 'false');
+        openButton?.setAttribute('aria-expanded', 'true');
+        headerCategoryButton?.setAttribute('aria-expanded', 'true');
 
-            document.body.classList.remove('overflow-hidden');
+        document.body.classList.add('overflow-hidden');
 
-            setTimeout(function () {
-                drawer.classList.add('hidden');
-            }, 300);
-        }
-
-        openButton.addEventListener('click', openDrawer);
-        closeButton.addEventListener('click', closeDrawer);
-        backdrop.addEventListener('click', closeDrawer);
-
-        document.addEventListener('keydown', function (event) {
-            if (event.key === 'Escape' && !drawer.classList.contains('hidden')) {
-                closeDrawer();
-            }
+        requestAnimationFrame(function () {
+            panel.classList.remove('-translate-x-full');
         });
+    }
 
+    function closeDrawer() {
+
+        panel.classList.add('-translate-x-full');
+
+        drawer.setAttribute('aria-hidden', 'true');
+
+        openButton?.setAttribute('aria-expanded', 'false');
+        headerCategoryButton?.setAttribute('aria-expanded', 'false');
+
+        document.body.classList.remove('overflow-hidden');
+
+        setTimeout(function () {
+            drawer.classList.add('hidden');
+        }, 300);
+    }
+
+    // Both buttons open the same drawer
+    openButton?.addEventListener('click', openDrawer);
+    headerCategoryButton?.addEventListener('click', openDrawer);
+
+    closeButton.addEventListener('click', closeDrawer);
+    backdrop.addEventListener('click', closeDrawer);
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && !drawer.classList.contains('hidden')) {
+            closeDrawer();
+        }
     });
+
+});
+
 
 
 
