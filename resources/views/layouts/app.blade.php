@@ -22,9 +22,15 @@
          MAIN
     ===================================================== --}}
   
-<main class="{{ $isAdminPage
+{{-- <main class="{{ $isAdminPage
     ? 'flex min-h-0 w-full max-w-none flex-1 flex-col overflow-hidden px-2 py-4 sm:px-6 lg:py-6'
-    : 'w-full max-w-none px-2 pb-20' }}">
+    : 'w-full max-w-none px-2 pb-20' }}"> --}}
+
+    <main class="{{ $isAdminPage
+    ? 'flex min-h-0 w-full max-w-none flex-1 flex-col overflow-hidden px-2 py-4 sm:px-6 lg:py-6'
+    : (request()->routeIs('categories.show')
+        ? 'w-full max-w-none px-2 pb-0'
+        : 'w-full max-w-none px-2 pb-20') }}">
 
     {{-- Flash messages --}}
    @if (session('success'))

@@ -1,12 +1,13 @@
 @forelse($products as $product)
     @php($productImage = $product->imageGallery()[0] ?? null)
     <article data-product-card
-        class="group relative flex flex-col overflow-hidden rounded-3xl border border-rose-100/70 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-rose-100/70">
-        <div class="relative aspect-[4/3] overflow-hidden bg-white">
+        {{-- class="group relative flex flex-col overflow-hidden rounded-3xl border border-rose-100/70 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-rose-100/70"> --}}
+        class="group relative flex flex-col overflow-hidden rounded-2xl border border-rose-100/70 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-rose-100/70">
+        <div class="relative aspect-[5/4] overflow-hidden bg-white">
             <a href="{{ route('products.show', $product) }}" aria-label="View {{ $product->name }} details"
                 class="block h-full w-full">
                 @if ($productImage)
-                    <img class="h-full w-full object-contain p-3 transition duration-500 group-hover:scale-105"
+                    <img class="h-full w-full object-contain p-2 transition duration-500 group-hover:scale-105"
                         src="{{ filter_var($productImage, FILTER_VALIDATE_URL) ? $productImage : asset('storage/' . $productImage) }}"
                         alt="{{ $product->name }}" loading="lazy">
                 @else
@@ -55,8 +56,10 @@
             @endif
         </div>
 
-        <div class="flex flex-1 flex-col p-4">
-            <h3 class="line-clamp-1 text-base font-bold text-slate-800 transition group-hover:text-rose-500 sm:text-lg">
+        {{-- <div class="flex flex-1 flex-col p-4"> --}}
+            <div class="flex flex-1 flex-col p-3 sm:p-3.5">
+            <h3
+             class="line-clamp-1 text-base font-bold text-slate-800 transition group-hover:text-rose-500 sm:text-lg">
                 <a href="{{ route('products.show', $product) }}">{{ $product->name }}</a>
             </h3>
 

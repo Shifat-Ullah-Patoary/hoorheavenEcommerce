@@ -1,35 +1,37 @@
-<section class="relative z-40 border-b border-rose-100 bg-white shadow-sm" aria-label="Product categories">
+
+<section class="sticky top-[120px] lg:top-[60px] z-40 border-b border-rose-100 bg-white shadow-sm"
+    aria-label="Product categories">
 
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
 
-        {{-- Mobile Category Toggle --}}
+        {{-- MOBILE HAMBURGER BUTTON --}}
         <button type="button"
+            id="open-category-menu"
             class="flex w-full items-center justify-between py-3 text-sm font-bold text-slate-700 lg:hidden"
-            aria-controls="category-navigation-menu" aria-expanded="false"
-            onclick="
-        const menu = document.getElementById('category-navigation-menu');
-        const isOpen = this.getAttribute('aria-expanded') === 'true';
+            aria-controls="mobile-category-drawer"
+            aria-expanded="false">
 
-        this.setAttribute('aria-expanded', String(!isOpen));
-        menu.classList.toggle('hidden', isOpen);
-        menu.classList.toggle('flex', !isOpen);
-    ">
+            <span class="flex items-center gap-3">
+                <svg class="h-6 w-6" fill="none" stroke="currentColor"
+                    stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round"
+                        d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
 
-            Browse categories
+                Categories
+            </span>
 
-            <svg class="h-4 w-4 transition-transform" fill="none" stroke="currentColor" stroke-width="2"
-                viewBox="0 0 24 24" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6" />
+            <svg class="h-4 w-4 text-slate-400" fill="none"
+                stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                    d="m6 9 6 6 6-6" />
             </svg>
         </button>
 
-        {{-- Category Navigation --}}
-        <nav id="category-navigation-menu" aria-label="Shop by category"
-            class="hidden flex-col gap-1 border-t border-slate-100 py-2
-       lg:flex lg:flex-row lg:flex-wrap lg:items-center lg:gap-2
-       lg:border-0 lg:py-3">
+        {{-- DESKTOP CATEGORY NAVIGATION --}}
+        <nav aria-label="Shop by category"
+            class="hidden items-center gap-2 py-3 lg:flex lg:flex-wrap">
 
-            {{-- All Products --}}
             <a href="{{ route('home') }}"
                 class="shrink-0 rounded-full px-4 py-2.5 text-sm font-bold
                        text-rose-600 transition hover:bg-rose-50">
@@ -37,72 +39,231 @@
             </a>
 
             @foreach ($navigationCategories as $category)
-                <div
-                    class="group relative flex w-full flex-wrap items-center gap-1
-                            lg:w-auto lg:flex-nowrap">
 
-                    {{-- Main Category --}}
+                <div class="group relative flex items-center gap-1">
+
                     <a href="{{ route('categories.show', ['category' => $category->slug]) }}"
-                        class="min-w-0 flex-1 break-words rounded-full px-4 py-2.5
-                               text-sm font-semibold text-slate-600 transition
-                               hover:bg-rose-50 hover:text-rose-600
-                               lg:flex-none lg:whitespace-nowrap">
+                        class="rounded-full px-4 py-2.5 text-sm font-semibold
+                               text-slate-600 transition hover:bg-rose-50
+                               hover:text-rose-600">
 
                         {{ $category->name }}
                     </a>
 
-                    {{-- Subcategory Dropdown --}}
                     @if ($category->children->isNotEmpty())
-                     <button type="button"
-    class="grid h-9 w-9 shrink-0 place-items-center rounded-full
-           text-slate-500 transition hover:bg-rose-50
-           hover:text-rose-600"
-    aria-label="Show {{ $category->name }} subcategories"
-    aria-expanded="false"
-    onclick="
-        const submenu = this.parentElement.querySelector('[data-submenu]');
-        const isOpen = this.getAttribute('aria-expanded') === 'true';
 
-        this.setAttribute('aria-expanded', String(!isOpen));
+                        <button type="button"
+                            class="grid h-8 w-8 place-items-center rounded-full
+                                   text-slate-500 hover:bg-rose-50 hover:text-rose-600">
 
-        submenu.classList.toggle('hidden', isOpen);
-        submenu.classList.toggle('flex', !isOpen);
+                            <svg class="h-4 w-4" fill="none"
+                                stroke="currentColor" stroke-width="2"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    d="m6 9 6 6 6-6" />
+                            </svg>
+                        </button>
 
-        this.querySelector('svg').classList.toggle('rotate-180', !isOpen);
-    ">
-
-    <svg class="h-4 w-4 transition-transform"
-        fill="none" stroke="currentColor" stroke-width="2"
-        viewBox="0 0 24 24" aria-hidden="true">
-        <path stroke-linecap="round" stroke-linejoin="round"
-            d="m6 9 6 6 6-6" />
-    </svg>
-</button>
-
-                        <div data-submenu
-                            class="hidden w-full flex-col gap-1 rounded-xl
-                                   border border-slate-100 bg-white p-2 shadow-xl
-
-                                   lg:absolute lg:left-0 lg:top-full lg:z-50
-                                   lg:mt-2 lg:w-64 lg:group-hover:flex
-                                   lg:group-focus-within:flex">
+                        <div class="absolute left-0 top-full z-50 mt-2 hidden w-64
+                                    flex-col gap-1 rounded-xl border border-slate-100
+                                    bg-white p-2 shadow-xl
+                                    group-hover:flex group-focus-within:flex">
 
                             @foreach ($category->children as $subcategory)
+
                                 <a href="{{ route('categories.show', ['category' => $subcategory->slug]) }}"
                                     class="rounded-lg px-3 py-2.5 text-sm font-medium
-                                           text-slate-600 transition hover:bg-rose-50
+                                           text-slate-600 hover:bg-rose-50
                                            hover:text-rose-600">
 
                                     {{ $subcategory->name }}
                                 </a>
+
                             @endforeach
 
                         </div>
+
                     @endif
 
                 </div>
+
             @endforeach
 
         </nav>
     </div>
 </section>
+
+
+{{-- =====================================================
+     MOBILE CATEGORY DRAWER
+===================================================== --}}
+
+<div id="mobile-category-drawer"
+    class="fixed inset-0 z-[100] hidden lg:hidden"
+    aria-hidden="true">
+
+    {{-- BACKDROP --}}
+    <button type="button"
+        id="close-category-backdrop"
+        class="absolute inset-0 bg-slate-900/50"
+        aria-label="Close categories">
+    </button>
+
+    {{-- DRAWER PANEL --}}
+    <div id="mobile-category-panel"
+        class="absolute inset-y-0 left-0 flex w-[85%] max-w-sm
+               -translate-x-full flex-col bg-white shadow-2xl
+               transition-transform duration-300">
+
+        {{-- DRAWER HEADER --}}
+        <div class="flex items-center justify-between border-b border-rose-100 px-5 py-4">
+
+            <div>
+                <h2 class="text-lg font-extrabold text-slate-800">
+                    Shop Categories
+                </h2>
+
+                <p class="text-xs text-slate-500">
+                    Explore our collection
+                </p>
+            </div>
+
+            <button type="button"
+                id="close-category-menu"
+                class="grid h-9 w-9 place-items-center rounded-full
+                       bg-slate-100 text-slate-600 transition
+                       hover:bg-rose-50 hover:text-rose-600"
+                aria-label="Close category menu">
+
+                <svg class="h-5 w-5" fill="none"
+                    stroke="currentColor" stroke-width="2"
+                    viewBox="0 0 24 24">
+
+                    <path stroke-linecap="round"
+                        d="m6 6 12 12M18 6 6 18" />
+                </svg>
+            </button>
+
+        </div>
+
+        {{-- SCROLLABLE CATEGORY LIST --}}
+        <nav class="flex-1 overflow-y-auto overscroll-contain p-4">
+
+            <a href="{{ route('home') }}"
+                class="mb-3 flex rounded-lg bg-rose-50 px-3 py-3
+                       text-sm font-bold text-rose-600">
+                Home / All Products
+            </a>
+
+            @foreach ($navigationCategories as $category)
+
+                <div class="mb-3">
+
+                    {{-- MAIN CATEGORY --}}
+                    <a href="{{ route('categories.show', ['category' => $category->slug]) }}"
+                        class="flex items-center justify-between rounded-lg
+                               px-3 py-3 text-sm font-semibold text-slate-700
+                               transition hover:bg-rose-50 hover:text-rose-600">
+
+                        <span>{{ $category->name }}</span>
+
+                        @if ($category->children->isNotEmpty())
+                            <span class="text-slate-400">+</span>
+                        @endif
+
+                    </a>
+
+                    {{-- SUBCATEGORIES --}}
+                    @if ($category->children->isNotEmpty())
+
+                        <div class="ml-3 mt-1 space-y-1 border-l-2
+                                    border-rose-100 pl-3">
+
+                            @foreach ($category->children as $subcategory)
+
+                                <a href="{{ route('categories.show', ['category' => $subcategory->slug]) }}"
+                                    class="block rounded-md px-3 py-2.5
+                                           text-xs font-medium text-slate-500
+                                           transition hover:bg-rose-50
+                                           hover:text-rose-600">
+
+                                    {{ $subcategory->name }}
+
+                                </a>
+
+                            @endforeach
+
+                        </div>
+
+                    @endif
+
+                </div>
+
+            @endforeach
+
+        </nav>
+
+    </div>
+</div>
+
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const openButton = document.getElementById('open-category-menu');
+    const closeButton = document.getElementById('close-category-menu');
+    const backdrop = document.getElementById('close-category-backdrop');
+
+    const drawer = document.getElementById('mobile-category-drawer');
+    const panel = document.getElementById('mobile-category-panel');
+
+    if (!openButton || !closeButton || !backdrop || !drawer || !panel) {
+        return;
+    }
+
+    function openDrawer() {
+
+        drawer.classList.remove('hidden');
+        drawer.setAttribute('aria-hidden', 'false');
+
+        openButton.setAttribute('aria-expanded', 'true');
+
+        document.body.classList.add('overflow-hidden');
+
+        requestAnimationFrame(function () {
+            panel.classList.remove('-translate-x-full');
+        });
+    }
+
+    function closeDrawer() {
+
+        panel.classList.add('-translate-x-full');
+
+        drawer.setAttribute('aria-hidden', 'true');
+        openButton.setAttribute('aria-expanded', 'false');
+
+        document.body.classList.remove('overflow-hidden');
+
+        setTimeout(function () {
+            drawer.classList.add('hidden');
+        }, 300);
+    }
+
+    openButton.addEventListener('click', openDrawer);
+    closeButton.addEventListener('click', closeDrawer);
+    backdrop.addEventListener('click', closeDrawer);
+
+    document.addEventListener('keydown', function (event) {
+        if (
+            event.key === 'Escape' &&
+            !drawer.classList.contains('hidden')
+        ) {
+            closeDrawer();
+        }
+    });
+
+});
+</script>
+@endpush

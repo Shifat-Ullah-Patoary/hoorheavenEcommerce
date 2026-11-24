@@ -53,18 +53,71 @@ class StoreController extends Controller
         ]);
     }
 
+    // public function showCategory(Category $category): View
+    // {
+    //     abort_unless($category->is_active, 404);
+
+    //     $category->load([
+    //         'parent',
+    //         'children' => fn (HasMany $query) => $query->where('is_active', true),
+    //     ]);
+
+    //     if ($category->parent && ! $category->parent->is_active) {
+    //         abort(404);
+    //     }
+
+    //     // Load all active parent categories and their active subcategories.
+    //     $categories = Category::whereNull('parent_id')
+    //         ->where('is_active', true)
+    //         ->with([
+    //             'children' => fn(HasMany $query) => $query
+    //                 ->where('is_active', true)
+    //                 ->orderBy('name'),
+    //         ])
+    //         ->orderBy('name')
+    //         ->get();
+
+    //     $categoryIds = $category->parent_id === null
+    //         ? $category->children->pluck('id')->prepend($category->id)
+    //         : collect([$category->id]);
+
+    //     $products = Product::query()
+    //         ->where('is_active', true)
+    //         ->whereIn('category_id', $categoryIds)
+    //         ->latest()
+    //         ->paginate(12);
+
+    //     return view('categories.show', [
+    //         'category' => $category,
+    //         'products' => $products,
+    //         'title' => $category->name.' | Little Nest',
+    //         'siteSettings' => SiteSetting::first(),
+    //     ]);
+    // }
+
     public function showCategory(Category $category): View
     {
         abort_unless($category->is_active, 404);
 
         $category->load([
             'parent',
-            'children' => fn (HasMany $query) => $query->where('is_active', true),
+            'children' => fn(HasMany $query) => $query->where('is_active', true),
         ]);
 
         if ($category->parent && ! $category->parent->is_active) {
             abort(404);
         }
+
+        // Load all active parent categories and their active subcategories.
+        $categories = Category::whereNull('parent_id')
+            ->where('is_active', true)
+            ->with([
+                'children' => fn(HasMany $query) => $query
+                    ->where('is_active', true)
+                    ->orderBy('name'),
+            ])
+            ->orderBy('name')
+            ->get();
 
         $categoryIds = $category->parent_id === null
             ? $category->children->pluck('id')->prepend($category->id)
@@ -78,11 +131,13 @@ class StoreController extends Controller
 
         return view('categories.show', [
             'category' => $category,
+            'categories' => $categories,
             'products' => $products,
-            'title' => $category->name.' | Little Nest',
+            'title' => $category->name . ' | Little Nest',
             'siteSettings' => SiteSetting::first(),
         ]);
     }
+
 
     public function showProduct(Product $product): View
     {
