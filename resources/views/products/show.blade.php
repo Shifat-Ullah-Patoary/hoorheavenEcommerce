@@ -96,9 +96,39 @@
                 </h1>
 
                 {{-- Price --}}
-                <p class="mt-6 text-3xl font-extrabold text-slate-900">
+                {{-- <p class="mt-6 text-3xl font-extrabold text-slate-900">
                     {{ number_format($product->price, 2) }}৳
-                </p>
+                </p> --}}
+                {{-- Price --}}
+<div class="mt-6 flex flex-wrap items-center gap-3">
+
+    @if ($product->has_discount)
+
+        {{-- Current discounted price --}}
+        <span class="text-3xl font-extrabold text-rose-600">
+            {{ number_format($product->current_price, 2) }}৳
+        </span>
+
+        {{-- Previous regular price --}}
+        <span class="text-lg font-semibold text-slate-400 line-through">
+            {{ number_format($product->price, 2) }}৳
+        </span>
+
+        {{-- Discount badge --}}
+        <span class="rounded-full bg-rose-100 px-3 py-1 text-xs font-bold text-rose-600">
+            {{ $product->discount_percentage }}% OFF
+        </span>
+
+    @else
+
+        {{-- Regular price when no discount --}}
+        <span class="text-3xl font-extrabold text-slate-900">
+            {{ number_format($product->current_price, 2) }}৳
+        </span>
+
+    @endif
+
+</div>
 
                 {{-- Stock status --}}
                 <div class="mt-5 flex items-center gap-2 text-sm font-semibold
