@@ -13,6 +13,7 @@ class Product extends Model
         'short_description',
         'description',
         'price',
+        'sale_price',
         'image_url',
         'images',
         'stock',
@@ -22,6 +23,7 @@ class Product extends Model
 
     protected $casts = [
         'price' => 'decimal:2',
+        'sale_price' => 'decimal:2',
         'images' => 'array',
         'stock' => 'integer',
         'is_active' => 'boolean',
@@ -46,5 +48,35 @@ class Product extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
+    }
+
+
+    public function getCurrentPriceAttribute(): float
+    {
+        if (
+            $this->sale_price !== null &&
+            (float) $this->sale_price > 0 &&
+            (float) $this->sale_price < (float) $this->price
+        ) {
+            return (float) $this->sale_price;
+        }
+
+        return (float) $this->price;
+    }
+
+    public function getDiscountPercentageAttribute(): int
+    {
+        if ($this->current_price >= (float) $this->price) {
+            return 0;
+        }
+
+        return (int) round(
+            (($this->price - $this->current_price) / $this->price) * 100
+        );
+    }
+
+    public function getHasDiscountAttribute(): bool
+    {
+        return $this->current_price < (float) $this->price;
     }
 }

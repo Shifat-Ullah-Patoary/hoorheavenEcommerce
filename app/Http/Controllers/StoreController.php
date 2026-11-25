@@ -199,7 +199,10 @@ class StoreController extends Controller
     {
         $cart = $request->session()->get('cart', []);
         $products = Product::whereIn('id', array_keys($cart))->get()->keyBy('id');
-        $subtotal = collect($cart)->sum(fn ($quantity, $id) => $products->get($id)?->price * $quantity);
+        // $subtotal = collect($cart)->sum(fn ($quantity, $id) => $products->get($id)?->price * $quantity);
+        $subtotal = collect($cart)->sum(
+            fn($quantity, $id) => ($products->get($id)?->current_price ?? 0) * $quantity
+        );
         $deliveryCharge = (float) (SiteSetting::first()?->delivery_charge ?? 0);
         $total = $subtotal + $deliveryCharge;
 
@@ -299,7 +302,7 @@ class StoreController extends Controller
 
         $products = Product::whereIn('id', array_keys($cart))->get()->keyBy('id');
         $subtotal = collect($cart)->sum(
-            fn ($qty, $id) => ($products->get($id)?->price ?? 0) * $qty
+            fn ($qty, $id) => ($products->get($id)?->current_price  ?? 0) * $qty
         );
         $deliveryCharge = (float) (SiteSetting::first()?->delivery_charge ?? 0);
         $total = $subtotal + $deliveryCharge;
@@ -336,11 +339,11 @@ class StoreController extends Controller
 
                 $quantity = (int) $quantity;
                 $this->ensureStockAvailable($product, $quantity, 'cart');
-                $subtotal += $product->price * $quantity;
+                $subtotal += $product->current_price  * $quantity;
                 $items[] = [
                     'product_id' => $product->id,
                     'product_name' => $product->name,
-                    'price' => $product->price,
+                    'price' => $product->current_price ,
                     'quantity' => $quantity,
                 ];
             }

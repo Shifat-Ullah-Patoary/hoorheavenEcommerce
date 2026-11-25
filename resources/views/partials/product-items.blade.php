@@ -32,7 +32,40 @@
                 </span>
             @endif --}}
 
-            @if (session('is_admin'))
+            {{-- STOCK + DISCOUNT BADGES --}}
+<div class="absolute left-3 top-3 z-10 flex flex-wrap items-center gap-2">
+
+    {{-- STOCK BADGE --}}
+    @if (session('is_admin'))
+        @if ($product->stock <= 0)
+            <span class="rounded-full bg-red-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm">
+                Out of stock
+            </span>
+        @elseif ($product->stock <= 5)
+            <span class="rounded-full bg-yellow-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm">
+                Only {{ $product->stock }} left
+            </span>
+        @else
+            <span class="rounded-full bg-slate-800 px-3 py-1.5 text-xs font-bold text-white shadow-sm">
+                Stock: {{ $product->stock }}
+            </span>
+        @endif
+    @elseif ($product->stock <= 0)
+        <span class="rounded-full bg-red-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm">
+            Out of stock
+        </span>
+    @endif
+
+    {{-- DISCOUNT BADGE --}}
+    @if ($product->has_discount)
+        <span class="rounded-full bg-rose-500 px-3 py-1.5 text-xs font-extrabold text-white shadow-sm">
+            {{ $product->discount_percentage }}% OFF
+        </span>
+    @endif
+
+</div>
+
+            {{-- @if (session('is_admin'))
                 @if ($product->stock <= 0)
                     <span
                         class="absolute left-3 top-3 rounded-full bg-red-600 px-3 py-1.5 text-xs font-bold text-white">
@@ -54,6 +87,12 @@
                     Out of stock
                 </span>
             @endif
+
+       @if ($product->has_discount)
+    <span class="absolute left-3 top-3 z-10 rounded-full bg-rose-500 px-3 py-1.5 text-xs font-extrabold text-white shadow-md">
+        {{ $product->discount_percentage }}% OFF
+    </span>
+@endif --}}
         </div>
 
         {{-- <div class="flex flex-1 flex-col p-4"> --}}
@@ -68,9 +107,35 @@
             </p>
 
             <div class="mt-auto pt-2">
-                <strong class="mb-3 block text-lg font-extrabold text-slate-800">
+                {{-- <strong class="mb-3 block text-lg font-extrabold text-slate-800">
                     {{ number_format($product->price, 2) }}৳
-                </strong>
+                </strong> --}}
+
+                {{-- Product Pricing --}}
+<div class="mb-3 flex flex-wrap items-center gap-2">
+
+    @if ($product->has_discount)
+
+        {{-- Sale Price --}}
+        <strong class="text-lg font-extrabold text-rose-500">
+            {{ number_format($product->current_price, 2) }}৳
+        </strong>
+
+        {{-- Original Price --}}
+        <span class="text-sm font-semibold text-slate-400 line-through">
+            {{ number_format($product->price, 2) }}৳
+        </span>
+
+    @else
+
+        {{-- Regular Price --}}
+        <strong class="text-lg font-extrabold text-slate-800">
+            {{ number_format($product->price, 2) }}৳
+        </strong>
+
+    @endif
+
+</div>
 
                 <div class="grid grid-cols-2 gap-2">
                     <form method="post" action="{{ route('cart.add', $product) }}" class="ajax-add-to-cart">

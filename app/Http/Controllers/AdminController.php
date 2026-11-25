@@ -522,6 +522,12 @@ class AdminController extends Controller
             'short_description' => ['required', 'string', 'max:255'],
             'description' => ['required', 'string', 'max:2000'],
             'price' => ['required', 'numeric', 'min:0'],
+            'sale_price' => [
+                'nullable',
+                'numeric',
+                'min:0.01',
+                'lt:price',
+            ],
             'stock' => ['required', 'integer', 'min:0', 'max:999999'],
             'category_id' => ['nullable', 'integer', 'exists:categories,id'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:5120'],

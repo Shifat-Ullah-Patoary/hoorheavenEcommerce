@@ -64,7 +64,7 @@
                         @if ($products->has($id))
                             @php($product = $products[$id])
 
-                            <div data-cart-item data-price="{{ $product->price }}" data-quantity="{{ $quantity }}"
+                            <div data-cart-item data-price="{{ $product->current_price  }}" data-quantity="{{ $quantity }}"
                                 class="group relative flex flex-col gap-5 rounded-2xl border border-rose-100 bg-white p-5 shadow-sm transition duration-300 hover:shadow-md sm:flex-row sm:items-center sm:p-6">
 
                                 {{-- Image --}}
@@ -88,9 +88,30 @@
                                     {{-- <h3 class="text-lg font-bold text-slate-800">
                                         {{ $product->name }}
                                     </h3> --}}
-                                    <p class="mt-1 text-sm text-rose-500">
+                                    <div class="mt-1 flex flex-wrap items-center gap-2">
+
+    @if ($product->has_discount)
+        <p class="text-sm font-bold text-rose-500">
+            {{ number_format($product->current_price, 2) }}৳ each
+        </p>
+
+        <span class="text-xs text-slate-400 line-through">
+            {{ number_format($product->price, 2) }}৳
+        </span>
+
+        <span class="rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-extrabold text-rose-500">
+            {{ $product->discount_percentage }}% OFF
+        </span>
+    @else
+        <p class="text-sm text-rose-500">
+            {{ number_format($product->current_price, 2) }}৳ each
+        </p>
+    @endif
+
+</div>
+                                    {{-- <p class="mt-1 text-sm text-rose-500">
                                         {{ number_format($product->price, 2) }}৳ each
-                                    </p>
+                                    </p> --}}
                                     @if (session('is_admin'))
                                         <p class="mt-2 text-xs font-semibold text-slate-500">
                                             Stock: {{ $product->stock }} units
@@ -110,7 +131,7 @@
                                             aria-label="Decrease quantity">−</button>
                                         <input
                                             class="cart-quantity w-14 border-0 bg-transparent text-center text-sm font-semibold text-slate-800 focus:outline-none focus:ring-0"
-                                            data-price="{{ $product->price }}" type="number" min="1"
+                                            data-price="{{ $product->current_price  }}" type="number" min="1"
                                             max="{{ min(99, max(1, $product->stock)) }}"
                                             name="quantities[{{ $id }}]" value="{{ $quantity }}">
                                         <button type="button" data-qty-increase
@@ -123,7 +144,7 @@
                                 <div
                                     class="flex items-center justify-between gap-4 sm:flex-col sm:items-end sm:justify-center">
                                     <strong class="cart-line-total text-xl font-extrabold text-slate-800" data-line-total>
-                                        {{ number_format($product->price * $quantity, 2) }}৳
+                                        {{ number_format($product->current_price  * $quantity, 2) }}৳
                                     </strong>
 
                                     <button type="submit" name="remove_product" value="{{ $id }}"
