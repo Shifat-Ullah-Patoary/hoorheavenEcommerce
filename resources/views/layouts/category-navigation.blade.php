@@ -5,7 +5,8 @@
     {{-- <section class="sticky top-0 z-50 border-b border-rose-100 bg-white shadow-sm lg:static"
     aria-label="Product categories"> --}}
 
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    {{-- <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"> --}}
+        <div class="mx-auto w-full px-4 sm:px-6 lg:px-10">
 
         {{-- MOBILE HAMBURGER BUTTON --}}
         {{-- <button type="button"

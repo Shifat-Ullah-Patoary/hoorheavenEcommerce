@@ -1,4 +1,5 @@
 @extends('layouts.app')
+{{-- @section('full-width', 'true') --}}
 
 @section('content')
 
