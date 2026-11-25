@@ -68,6 +68,10 @@ class AdminController extends Controller
         return view('admin.dashboard', [
             'orderCount' => Order::count(),
             'pendingCount' => Order::where('status', 'new')->count(),
+            'shippingCount' => Order::where('status', 'shipped')->count(),
+            'confirmedCount' => Order::where('status', 'confirmed')->count(),
+            'completeCount' => Order::where('status', 'complete')->count(),
+            'cancelledCount' => Order::where('status', 'cancelled')->count(),
             'confirmedSales' => Order::where('status', 'complete')->sum('total'),
             'monthlySales' => $monthlySales,
         ]);

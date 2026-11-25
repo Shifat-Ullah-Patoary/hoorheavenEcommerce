@@ -53,14 +53,23 @@
             New orders
             <span class="mt-1 block text-sm font-normal">{{ $pendingCount }} awaiting confirmation</span>
         </a>
+          <a class="rounded-xl bg-emerald-50 p-4 font-bold text-emerald-700 hover:bg-emerald-100"
+           href="{{ route('admin.orders.confirmed') }}">Confirmed orders
+           <span class="mt-1 block text-sm font-normal">{{ $confirmedCount }} confirmed</span>
+        </a>
         <a class="rounded-xl bg-orange-50 p-4 font-bold text-orange-700 hover:bg-orange-100"
-           href="{{ route('admin.orders.shipping') }}">Shipping orders</a>
-        <a class="rounded-xl bg-emerald-50 p-4 font-bold text-emerald-700 hover:bg-emerald-100"
-           href="{{ route('admin.orders.confirmed') }}">Confirmed orders</a>
+           href="{{ route('admin.orders.shipping') }}">Shipping orders
+           <span class="mt-1 block text-sm font-normal">{{ $shippingCount }} in progress</span>
+        </a>
+      
         <a class="rounded-xl bg-cyan-50 p-4 font-bold text-cyan-700 hover:bg-cyan-100"
-           href="{{ route('admin.orders.complete') }}">Completed orders</a>
+           href="{{ route('admin.orders.complete') }}">Completed orders
+           <span class="mt-1 block text-sm font-normal">{{ $completeCount }} completed</span>
+        </a>
         <a class="rounded-xl bg-slate-100 p-4 font-bold text-slate-700 hover:bg-slate-200"
-           href="{{ route('admin.orders.cancelled') }}">Cancelled orders</a>
+           href="{{ route('admin.orders.cancelled') }}">Cancelled orders
+           <span class="mt-1 block text-sm font-normal">{{ $cancelledCount }} cancelled</span>
+        </a>
     </div>
 </section>
 
