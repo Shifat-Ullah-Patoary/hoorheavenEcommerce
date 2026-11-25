@@ -62,13 +62,13 @@ class AdminController extends Controller
         $monthlySales = collect(range(5, 0))->map(function (int $monthsAgo): array {
             $date = now()->subMonths($monthsAgo);
 
-            return ['label' => $date->format('M'), 'total' => (float) Order::where('status', 'confirmed')->whereYear('created_at', $date->year)->whereMonth('created_at', $date->month)->sum('total')];
+            return ['label' => $date->format('M'), 'total' => (float) Order::where('status', 'complete')->whereYear('created_at', $date->year)->whereMonth('created_at', $date->month)->sum('total')];
         });
 
         return view('admin.dashboard', [
             'orderCount' => Order::count(),
             'pendingCount' => Order::where('status', 'new')->count(),
-            'confirmedSales' => Order::where('status', 'confirmed')->sum('total'),
+            'confirmedSales' => Order::where('status', 'complete')->sum('total'),
             'monthlySales' => $monthlySales,
         ]);
     }
