@@ -45,6 +45,17 @@
                         href="{{ route('admin.categories') }}">
                         Categories
                     </a>
+                    <a class="rounded-lg px-4 py-3 transition hover:bg-white/10
+    {{ request()->routeIs('admin.footer.policies') ? 'bg-white/10' : '' }}"
+                        href="{{ route('admin.footer.policies') }}">
+                        Policy Settings
+                    </a>
+                    <a class="rounded-lg px-4 py-3 transition hover:bg-white/10
+                          {{ request()->routeIs('admin.categories*') ? 'bg-white/10' : '' }}"
+                        href="{{ route('admin.categories') }}">
+                        Contact Messages
+                    </a>
+
 
                     <a class="flex items-center justify-between gap-2 rounded-lg px-4 py-3 transition hover:bg-white/10
                           {{ request()->routeIs('admin.orders.new') ? 'bg-white/10' : '' }}"
@@ -54,6 +65,11 @@
                             <span class="shrink-0 rounded-full bg-rose-400 px-2 text-xs">{{ $pendingCount }}</span>
                         @endif
                     </a>
+                    <a class="rounded-lg px-4 py-3 transition hover:bg-white/10
+                          {{ request()->routeIs('admin.orders.confirmed') ? 'bg-white/10' : '' }}"
+                        href="{{ route('admin.orders.confirmed') }}">
+                        Confirmed orders
+                    </a>
 
                     <a class="rounded-lg px-4 py-3 transition hover:bg-white/10
                           {{ request()->routeIs('admin.orders.shipping') ? 'bg-white/10' : '' }}"
@@ -61,11 +77,7 @@
                         Shipping orders
                     </a>
 
-                    <a class="rounded-lg px-4 py-3 transition hover:bg-white/10
-                          {{ request()->routeIs('admin.orders.confirmed') ? 'bg-white/10' : '' }}"
-                        href="{{ route('admin.orders.confirmed') }}">
-                        Confirmed orders
-                    </a>
+
 
                     <a class="rounded-lg px-4 py-3 transition hover:bg-white/10
                           {{ request()->routeIs('admin.orders.complete') ? 'bg-white/10' : '' }}"

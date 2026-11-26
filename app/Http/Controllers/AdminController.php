@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\HeroSlide;
 use App\Models\Order;
+use App\Models\PolicyPage;
 use App\Models\Product;
 use App\Models\SiteSetting;
 use Illuminate\Database\Eloquent\Builder;
@@ -610,5 +611,176 @@ class AdminController extends Controller
             'success',
             'Order #'.$order->id.' deleted successfully.'
         );
+    }
+    //footer policy setting
+    // =====================================================
+    // POLICY SETTINGS PAGE
+    // =====================================================
+
+    // public function policiesSettings()
+    // {
+    //     $policies = PolicyPage::with('sections')
+    //         ->get()
+    //         ->keyBy('type');
+
+    //     return view('admin.footer.policies-setting', compact('policies'));
+    // }
+
+    public function policiesSettings()
+    {
+        $defaultPolicies = [
+            'privacy' => 'Privacy Policy',
+            'refund' => 'Refund Policy',
+            'terms' => 'Terms & Conditions',
+        ];
+
+        foreach ($defaultPolicies as $type => $title) {
+            PolicyPage::firstOrCreate(
+                ['type' => $type],
+                ['title' => $title, 'introduction' => null]
+            );
+        }
+
+        $policies = PolicyPage::with('sections')
+            ->whereIn('type', array_keys($defaultPolicies))
+            ->get()
+            ->keyBy('type');
+
+        return view('admin.footer.policies-setting', compact('policies'));
+    }
+
+    // public function policiesSettings()
+    // {
+    //     // Default policy pages
+    //     $defaultPolicies = [
+    //         'privacy' => 'Privacy Policy',
+    //         'refund' => 'Refund Policy',
+    //         'terms' => 'Terms & Conditions',
+    //     ];
+
+    //     // Create policy pages if they do not exist
+    //     foreach ($defaultPolicies as $type => $title) {
+    //         PolicyPage::firstOrCreate(
+    //             ['type' => $type],
+    //             [
+    //                 'title' => $title,
+    //                 'introduction' => null,
+    //             ]
+    //         );
+    //     }
+
+    //     // Load all policies with their sections
+    //     $policies = PolicyPage::with('sections')
+    //         ->whereIn('type', array_keys($defaultPolicies))
+    //         ->get()
+    //         ->keyBy('type');
+
+    //     return view('admin.footer.policies-setting', compact('policies'));
+    // }
+
+
+    // =====================================================
+    // UPDATE POLICY SETTINGS
+    // =====================================================
+
+    // =====================================================
+    // UPDATE POLICY SETTINGS
+    // =====================================================
+
+    public function updatePolicies(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'policies' => ['required', 'array'],
+
+            'policies.privacy.title' => ['required', 'string', 'max:255'],
+            'policies.privacy.introduction' => ['nullable', 'string'],
+
+            'policies.refund.title' => ['required', 'string', 'max:255'],
+            'policies.refund.introduction' => ['nullable', 'string'],
+
+            'policies.terms.title' => ['required', 'string', 'max:255'],
+            'policies.terms.introduction' => ['nullable', 'string'],
+
+            'policies.*.sections' => ['nullable', 'array'],
+            'policies.*.sections.*.id' => ['nullable', 'integer'],
+            'policies.*.sections.*.title' => ['required', 'string', 'max:255'],
+            'policies.*.sections.*.description' => ['required', 'string'],
+        ]);
+
+        DB::transaction(function () use ($validated) {
+
+            foreach (['privacy', 'refund', 'terms'] as $type) {
+
+                $data = $validated['policies'][$type];
+
+                // Find the policy page
+                $policy = PolicyPage::firstOrCreate(
+                    ['type' => $type],
+                    [
+                        'title' => $data['title'],
+                        'introduction' => $data['introduction'] ?? null,
+                    ]
+                );
+
+                // Update policy title and introduction
+                $policy->update([
+                    'title' => $data['title'],
+                    'introduction' => $data['introduction'] ?? null,
+                ]);
+
+                // Get submitted sections
+                $sections = $data['sections'] ?? [];
+
+                $keepSectionIds = [];
+
+                // Automatic sorting
+                $sortOrder = 0;
+
+                foreach ($sections as $sectionData) {
+
+                    // Existing section
+                    if (!empty($sectionData['id'])) {
+
+                        $section = $policy->sections()
+                            ->where('id', $sectionData['id'])
+                            ->firstOrFail();
+
+                        $section->update([
+                            'title' => $sectionData['title'],
+                            'description' => $sectionData['description'],
+                            'sort_order' => $sortOrder,
+                        ]);
+                    } else {
+
+                        // New section
+                        $section = $policy->sections()->create([
+                            'title' => $sectionData['title'],
+                            'description' => $sectionData['description'],
+                            'sort_order' => $sortOrder,
+                        ]);
+                    }
+
+                    $keepSectionIds[] = $section->id;
+
+                    $sortOrder++;
+                }
+
+                // Delete sections removed from the editor
+                if (!empty($keepSectionIds)) {
+
+                    $policy->sections()
+                        ->whereNotIn('id', $keepSectionIds)
+                        ->delete();
+                } else {
+
+                    // If no sections remain, delete all sections
+                    $policy->sections()->delete();
+                }
+            }
+        });
+
+        return redirect()
+            ->route('admin.footer.policies')
+            ->with('success', 'Policies updated successfully!');
     }
 }

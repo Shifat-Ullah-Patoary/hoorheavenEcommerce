@@ -6,6 +6,7 @@ use App\Mail\NewOrderMail;
 use App\Models\Category;
 use App\Models\HeroSlide;
 use App\Models\Order;
+use App\Models\PolicyPage;
 use App\Models\Product;
 use App\Models\SiteSetting;
 use Illuminate\Database\Eloquent\Builder;
@@ -397,5 +398,31 @@ class StoreController extends Controller
 
             throw ValidationException::withMessages([$field => $message]);
         }
+    }
+
+    //footer policy pages
+    public function privacyPolicy()
+    {
+        $policy = PolicyPage::with('sections')
+            ->where('type', 'privacy')
+            ->firstOrFail();
+
+        return view('policies.privacy-policy', compact('policy'));
+    }
+    public function refundPolicy()
+    {
+        $policy = PolicyPage::with('sections')
+            ->where('type', 'refund')
+            ->firstOrFail();
+
+        return view('policies.refund-policy', compact('policy'));
+    }
+    public function termsAndConditions()
+    {
+        $policy = PolicyPage::with('sections')
+            ->where('type', 'terms')
+            ->firstOrFail();
+
+        return view('policies.terms-and-conditions', compact('policy'));
     }
 }

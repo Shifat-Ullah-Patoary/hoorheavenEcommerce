@@ -45,6 +45,28 @@ Route::middleware('admin')->prefix('admin')->name('admin.')->group(function (): 
     Route::put('/categories/{category}', [AdminController::class, 'updateCategory'])->name('categories.update');
     Route::patch('/categories/{category}/status', [AdminController::class, 'toggleCategoryStatus'])->name('categories.status');
     Route::delete('/categories/{category}', [AdminController::class, 'deleteCategory'])->name('categories.delete');
+
+
+
+    // Policy Settings
+    Route::get('/footer/policies', [AdminController::class, 'policiesSettings'])
+        ->name('footer.policies');
+
+    Route::post('/footer/policies', [AdminController::class, 'updatePolicies'])
+        ->name('footer.policies.update');
 });
+
+
 Route::get('/orders/{order}/download-pdf', [OrderPdfController::class, 'download'])
     ->name('orders.pdf');
+
+Route::get('/policies/privacy', [StoreController::class, 'privacyPolicy'])
+    ->name('policy.privacy');
+
+Route::get('/policies/terms', [StoreController::class, 'termsAndConditions'])
+    ->name('policy.terms');
+
+Route::get('/policies/refund', [StoreController::class, 'refundPolicy'])
+    ->name('policy.refund');
+Route::view('/contactus', 'contactus.contactusview')
+    ->name('contact');
