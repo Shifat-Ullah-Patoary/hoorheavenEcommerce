@@ -50,46 +50,89 @@
                         href="{{ route('admin.footer.policies') }}">
                         Policy Settings
                     </a>
-                    <a class="rounded-lg px-4 py-3 transition hover:bg-white/10
-                          {{ request()->routeIs('admin.categories*') ? 'bg-white/10' : '' }}"
-                        href="{{ route('admin.categories') }}">
-                        Contact Messages
-                    </a>
+                   <a class="flex items-center justify-between gap-2 rounded-lg px-4 py-3 transition hover:bg-white/10
+    {{ request()->routeIs('admin.contact-messages.*') ? 'bg-white/10 text-white' : '' }}"
+    href="{{ route('admin.contact-messages.index') }}">
+
+    <span>Contact Messages</span>
+
+    @if(isset($unreadContactMessages) && $unreadContactMessages > 0)
+        <span class="shrink-0 rounded-full bg-rose-500 px-2 py-0.5 text-xs font-bold text-white">
+            {{ $unreadContactMessages }}
+        </span>
+    @endif
+
+</a>
 
 
                     <a class="flex items-center justify-between gap-2 rounded-lg px-4 py-3 transition hover:bg-white/10
-                          {{ request()->routeIs('admin.orders.new') ? 'bg-white/10' : '' }}"
-                        href="{{ route('admin.orders.new') }}">
-                        New orders
-                        @if (isset($pendingCount) && $pendingCount > 0)
-                            <span class="shrink-0 rounded-full bg-rose-400 px-2 text-xs">{{ $pendingCount }}</span>
-                        @endif
-                    </a>
-                    <a class="rounded-lg px-4 py-3 transition hover:bg-white/10
-                          {{ request()->routeIs('admin.orders.confirmed') ? 'bg-white/10' : '' }}"
-                        href="{{ route('admin.orders.confirmed') }}">
-                        Confirmed orders
-                    </a>
+    {{ request()->routeIs('admin.orders.new') ? 'bg-white/10' : '' }}"
+    href="{{ route('admin.orders.new') }}">
 
-                    <a class="rounded-lg px-4 py-3 transition hover:bg-white/10
-                          {{ request()->routeIs('admin.orders.shipping') ? 'bg-white/10' : '' }}"
-                        href="{{ route('admin.orders.shipping') }}">
-                        Shipping orders
-                    </a>
+    <span>New orders</span>
+
+    @if(isset($pendingCount) && $pendingCount > 0)
+        <span class="shrink-0 rounded-full bg-rose-400 px-2 py-0.5 text-xs font-bold text-white">
+            {{ $pendingCount }}
+        </span>
+    @endif
+
+</a>
+                 <a class="flex items-center justify-between gap-2 rounded-lg px-4 py-3 transition hover:bg-white/10
+    {{ request()->routeIs('admin.orders.confirmed') ? 'bg-white/10' : '' }}"
+    href="{{ route('admin.orders.confirmed') }}">
+
+    <span>Confirmed orders</span>
+
+    @if(isset($confirmedCount) && $confirmedCount > 0)
+        <span class="shrink-0 rounded-full bg-emerald-500 px-2 py-0.5 text-xs font-bold text-white">
+            {{ $confirmedCount }}
+        </span>
+    @endif
+
+</a>
+               <a class="flex items-center justify-between gap-2 rounded-lg px-4 py-3 transition hover:bg-white/10
+    {{ request()->routeIs('admin.orders.shipping') ? 'bg-white/10' : '' }}"
+    href="{{ route('admin.orders.shipping') }}">
+
+    <span>Shipping orders</span>
+
+    @if(isset($shippingCount) && $shippingCount > 0)
+        <span class="shrink-0 rounded-full bg-blue-500 px-2 py-0.5 text-xs font-bold text-white">
+            {{ $shippingCount }}
+        </span>
+    @endif
+
+</a>
 
 
+              <a class="flex items-center justify-between gap-2 rounded-lg px-4 py-3 transition hover:bg-white/10
+    {{ request()->routeIs('admin.orders.complete') ? 'bg-white/10' : '' }}"
+    href="{{ route('admin.orders.complete') }}">
 
-                    <a class="rounded-lg px-4 py-3 transition hover:bg-white/10
-                          {{ request()->routeIs('admin.orders.complete') ? 'bg-white/10' : '' }}"
-                        href="{{ route('admin.orders.complete') }}">
-                        Completed orders
-                    </a>
+    <span>Completed orders</span>
 
-                    <a class="rounded-lg px-4 py-3 transition hover:bg-white/10
-                          {{ request()->routeIs('admin.orders.cancelled') ? 'bg-white/10' : '' }}"
-                        href="{{ route('admin.orders.cancelled') }}">
-                        Cancelled orders
-                    </a>
+    @if(isset($completeCount) && $completeCount > 0)
+        <span class="shrink-0 rounded-full bg-slate-500 px-2 py-0.5 text-xs font-bold text-white">
+            {{ $completeCount }}
+        </span>
+    @endif
+
+</a>
+
+                  <a class="flex items-center justify-between gap-2 rounded-lg px-4 py-3 transition hover:bg-white/10
+    {{ request()->routeIs('admin.orders.cancelled') ? 'bg-white/10' : '' }}"
+    href="{{ route('admin.orders.cancelled') }}">
+
+    <span>Cancelled orders</span>
+
+    @if(isset($cancelledCount) && $cancelledCount > 0)
+        <span class="shrink-0 rounded-full bg-red-500 px-2 py-0.5 text-xs font-bold text-white">
+            {{ $cancelledCount }}
+        </span>
+    @endif
+
+</a>
 
                     <a class="rounded-lg px-4 py-3 transition hover:bg-white/10" href="#reports">
                         Sales reports

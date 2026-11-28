@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use App\Models\Category;
+use App\Models\ContactMessage;
+use App\Models\Order;
 use App\Models\SiteSetting;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -36,6 +38,37 @@ class AppServiceProvider extends ServiceProvider
                     ->orderBy('name')
                     ->get()
             );
+        });
+
+        // Admin unread contact message count
+        View::composer('layouts.admin', function ($view): void {
+            $view->with(
+                'unreadContactMessages',
+                ContactMessage::where('is_read', false)->count()
+            );
+        });
+
+
+        // order status counts for admin dashboard
+        // Admin order status counts
+        View::composer('layouts.admin', function ($view): void {
+
+            // Only run these queries for admin sessions
+            if (!session('is_admin')) {
+                return;
+            }
+
+            $view->with([
+                'pendingCount' => Order::where('status', 'new')->count(),
+
+                'confirmedCount' => Order::where('status', 'confirmed')->count(),
+
+                'shippingCount' => Order::where('status', 'shipped')->count(),
+
+                'completeCount' => Order::where('status', 'complete')->count(),
+
+                'cancelledCount' => Order::where('status', 'cancelled')->count(),
+            ]);
         });
     }
 }

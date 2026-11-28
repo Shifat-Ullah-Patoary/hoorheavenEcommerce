@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
+use App\Models\ContactMessage;
 use App\Models\HeroSlide;
 use App\Models\Order;
 use App\Models\PolicyPage;
@@ -782,5 +783,47 @@ class AdminController extends Controller
         return redirect()
             ->route('admin.footer.policies')
             ->with('success', 'Policies updated successfully!');
+    }
+
+
+    
+    // ================================
+    // CONTACT MESSAGES
+    // ================================
+
+    public function contactMessages()
+    {
+        $messages = ContactMessage::latest()
+            ->paginate(15);
+
+        $unreadCount = ContactMessage::where('is_read', false)->count();
+
+        return view('admin.contact-messages.index', compact(
+            'messages',
+            'unreadCount'
+        ));
+    }
+
+
+    public function showContactMessage(ContactMessage $contactMessage)
+    {
+        // Mark the message as read when admin opens it
+        if (!$contactMessage->is_read) {
+            $contactMessage->update([
+                'is_read' => true,
+            ]);
+        }
+
+        return view('admin.contact-messages.show', compact('contactMessage'));
+    }
+
+
+    public function deleteContactMessage(ContactMessage $contactMessage)
+    {
+        $contactMessage->delete();
+
+        return redirect()
+            ->route('admin.contact-messages.index')
+            ->with('success', 'Contact message deleted successfully.');
     }
 }

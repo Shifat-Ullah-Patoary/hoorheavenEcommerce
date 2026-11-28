@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ContactController;
 use App\Http\Controllers\OrderPdfController;
 use App\Http\Controllers\StoreController;
 use Illuminate\Support\Facades\Route;
@@ -54,6 +55,17 @@ Route::middleware('admin')->prefix('admin')->name('admin.')->group(function (): 
 
     Route::post('/footer/policies', [AdminController::class, 'updatePolicies'])
         ->name('footer.policies.update');
+
+
+    // Contact Messages
+    Route::get('/contact-messages', [AdminController::class, 'contactMessages'])
+        ->name('contact-messages.index');
+
+    Route::get('/contact-messages/{contactMessage}', [AdminController::class, 'showContactMessage'])
+        ->name('contact-messages.show');
+
+    Route::delete('/contact-messages/{contactMessage}', [AdminController::class, 'deleteContactMessage'])
+        ->name('contact-messages.destroy');
 });
 
 
@@ -68,5 +80,13 @@ Route::get('/policies/terms', [StoreController::class, 'termsAndConditions'])
 
 Route::get('/policies/refund', [StoreController::class, 'refundPolicy'])
     ->name('policy.refund');
-Route::view('/contactus', 'contactus.contactusview')
+
+
+
+// Contact Us page
+Route::view('/contact', 'contactus.contactusview')
     ->name('contact');
+
+// Submit contact message
+Route::post('/contact', [ContactController::class, 'store'])
+    ->name('contact.submit');
