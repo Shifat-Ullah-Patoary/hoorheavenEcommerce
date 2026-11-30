@@ -66,6 +66,21 @@ class AdminController extends Controller
 
             return ['label' => $date->format('M'), 'total' => (float) Order::where('status', 'complete')->whereYear('created_at', $date->year)->whereMonth('created_at', $date->month)->sum('total')];
         });
+        $sourceCounts = Order::query()
+            ->select('source')
+            ->selectRaw('COUNT(*) as order_count')
+            ->groupBy('source')
+            ->pluck('order_count', 'source');
+        $bestSellingProducts = DB::table('order_items')
+            ->join('orders', 'orders.id', '=', 'order_items.order_id')
+            ->whereIn('orders.status', ['confirmed', 'shipped', 'complete'])
+            ->select('order_items.product_name')
+            ->selectRaw('SUM(order_items.quantity) as units_sold')
+            ->selectRaw('SUM(order_items.price * order_items.quantity) as revenue')
+            ->groupBy('order_items.product_name')
+            ->orderByDesc('units_sold')
+            ->limit(5)
+            ->get();
 
         return view('admin.dashboard', [
             'orderCount' => Order::count(),
@@ -74,9 +89,99 @@ class AdminController extends Controller
             'confirmedCount' => Order::where('status', 'confirmed')->count(),
             'completeCount' => Order::where('status', 'complete')->count(),
             'cancelledCount' => Order::where('status', 'cancelled')->count(),
-            'confirmedSales' => Order::where('status', 'complete')->sum('total'),
+            'completedSales' => Order::where('status', 'complete')->sum('total'),
             'monthlySales' => $monthlySales,
+            'sourceCounts' => $sourceCounts,
+            'bestSellingProducts' => $bestSellingProducts,
         ]);
+    }
+
+    public function createOrder(): View
+    {
+        return view('admin.orders.create', [
+            'products' => Product::query()
+                ->where('is_active', true)
+                ->where('stock', '>', 0)
+                ->orderBy('name')
+                ->get(),
+            'deliveryCharge' => (float) (SiteSetting::query()->value('delivery_charge') ?? 0),
+        ]);
+    }
+
+    public function storeOrder(Request $request): RedirectResponse
+    {
+        // dd($request->all());
+        $data = $request->validate([
+            'customer_name' => ['required', 'string', 'max:120'],
+            'address' => ['required', 'string', 'max:500'],
+            'mobile' => ['required', 'string', 'max:30'],
+            'source' => ['required', Rule::in(['whatsapp', 'messenger', 'other'])],
+            'source_details' => ['nullable', 'required_if:source,other', 'string', 'max:120'],
+            'status' => ['required', Rule::in(['new', 'confirmed', 'shipped', 'cancelled', 'complete'])],
+            'items' => ['required', 'array', 'min:1', 'max:20'],
+            'items.*.product_id' => ['required', 'integer', 'distinct', 'exists:products,id'],
+            'items.*.quantity' => ['required', 'integer', 'min:1', 'max:99'],
+        ]);
+
+        $order = DB::transaction(function () use ($data): Order {
+            $products = Product::query()
+                ->whereIn('id', collect($data['items'])->pluck('product_id'))
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->get()
+                ->keyBy('id');
+            $orderItems = [];
+            $subtotal = 0;
+
+            foreach ($data['items'] as $index => $item) {
+                $product = $products->get((int) $item['product_id']);
+
+                if (! $product || ! $product->is_active) {
+                    throw ValidationException::withMessages([
+                        'items.'.$index.'.product_id' => 'The selected product is no longer available.',
+                    ]);
+                }
+
+                $quantity = (int) $item['quantity'];
+                if ($data['status'] !== 'cancelled' && $quantity > $product->stock) {
+                    throw ValidationException::withMessages([
+                        'items.'.$index.'.quantity' => 'Only '.$product->stock.' of '.$product->name.' left in stock.',
+                    ]);
+                }
+
+                $unitPrice = $product->current_price;
+                $subtotal += $unitPrice * $quantity;
+                $orderItems[] = [
+                    'product_id' => $product->id,
+                    'product_name' => $product->name,
+                    'price' => $unitPrice,
+                    'quantity' => $quantity,
+                ];
+            }
+
+            $deliveryCharge = (float) (SiteSetting::query()->value('delivery_charge') ?? 0);
+            $order = Order::create([
+                'customer_name' => $data['customer_name'],
+                'address' => $data['address'],
+                'mobile' => $data['mobile'],
+                'total' => $subtotal + $deliveryCharge,
+                'status' => $data['status'],
+                'source' => $data['source'],
+                'source_details' => $data['source'] === 'other' ? $data['source_details'] : null,
+            ]);
+            $order->items()->createMany($orderItems);
+
+            if ($data['status'] !== 'cancelled') {
+                foreach ($orderItems as $item) {
+                    $products->get($item['product_id'])->decrement('stock', $item['quantity']);
+                }
+            }
+
+            return $order;
+        });
+
+        return to_route('admin.orders.new')
+            ->with('success', 'Order #'.$order->id.' added.');
     }
 
     public function orders(string $status, Request $request): View
@@ -88,6 +193,7 @@ class AdminController extends Controller
             'from_date' => ['nullable', 'date_format:Y-m-d'],
             'to_date' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from_date'],
             'search' => ['nullable', 'string', 'max:255'],
+            'source' => ['nullable', Rule::in(['website', 'whatsapp', 'messenger', 'other'])],
         ]);
 
         // Get orders for the selected status and date range
@@ -98,6 +204,9 @@ class AdminController extends Controller
             })
             ->when($filters['to_date'] ?? null, function ($query, $date) {
                 $query->whereDate('created_at', '<=', $date);
+            })
+            ->when($filters['source'] ?? null, function ($query, $source) {
+                $query->where('source', $source);
             })
             // Search by customer name or order ID
             ->when($request->filled('search'), function ($query) use ($request) {
@@ -465,9 +574,60 @@ class AdminController extends Controller
     public function updateOrderStatus(Request $request, Order $order): RedirectResponse
     {
         $data = $request->validate(['status' => ['required', 'in:new,confirmed,shipped,cancelled,complete']]);
-        $order->update($data);
+        DB::transaction(function () use ($order, $data): void {
+            $this->adjustManualOrderStock($order, $data['status']);
+            $order->update($data);
+        });
 
         return back()->with('success', 'Order #'.$order->id.' marked as '.$data['status'].'.');
+    }
+
+    private function adjustManualOrderStock(Order $order, string $newStatus): void
+    {
+        $isCancelling = $order->status !== 'cancelled' && $newStatus === 'cancelled';
+        $isReopening = $order->status === 'cancelled' && $newStatus !== 'cancelled';
+
+        if ($order->source === 'website' || (! $isCancelling && ! $isReopening)) {
+            return;
+        }
+
+        $quantities = $order->items()
+            ->whereNotNull('product_id')
+            ->selectRaw('product_id, SUM(quantity) as quantity')
+            ->groupBy('product_id')
+            ->pluck('quantity', 'product_id');
+        $products = Product::query()
+            ->whereIn('id', $quantities->keys())
+            ->orderBy('id')
+            ->lockForUpdate()
+            ->get()
+            ->keyBy('id');
+
+        if ($isReopening) {
+            foreach ($quantities as $productId => $quantity) {
+                $product = $products->get($productId);
+
+                if ($product && $product->stock < (int) $quantity) {
+                    throw ValidationException::withMessages([
+                        'status' => 'There is not enough stock to reopen this order. Check '.$product->name.' inventory.',
+                    ]);
+                }
+            }
+        }
+
+        foreach ($quantities as $productId => $quantity) {
+            $product = $products->get($productId);
+
+            if (! $product) {
+                continue;
+            }
+
+            if ($isCancelling) {
+                $product->increment('stock', (int) $quantity);
+            } else {
+                $product->decrement('stock', (int) $quantity);
+            }
+        }
     }
 
     public function storeProduct(Request $request): RedirectResponse
@@ -627,6 +787,7 @@ class AdminController extends Controller
     //     return view('admin.footer.policies-setting', compact('policies'));
     // }
 
+
     public function policiesSettings()
     {
         $defaultPolicies = [
@@ -678,7 +839,6 @@ class AdminController extends Controller
 
     //     return view('admin.footer.policies-setting', compact('policies'));
     // }
-
 
     // =====================================================
     // UPDATE POLICY SETTINGS
@@ -786,7 +946,6 @@ class AdminController extends Controller
     }
 
 
-    
     // ================================
     // CONTACT MESSAGES
     // ================================
@@ -814,9 +973,9 @@ class AdminController extends Controller
             ]);
         }
 
+
         return view('admin.contact-messages.show', compact('contactMessage'));
     }
-
 
     public function deleteContactMessage(ContactMessage $contactMessage)
     {

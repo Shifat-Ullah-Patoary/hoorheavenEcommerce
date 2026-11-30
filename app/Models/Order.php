@@ -3,12 +3,21 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Order extends Model
 {
-    protected $fillable = ['user_id', 'customer_name', 'address', 'mobile', 'total', 'status'];
+    protected $fillable = [
+        'user_id',
+        'customer_name',
+        'address',
+        'mobile',
+        'total',
+        'status',
+        'source',
+        'source_details',
+    ];
 
     protected $casts = ['total' => 'decimal:2'];
 

@@ -2,8 +2,7 @@
 
 @section('admin-content')
 
-
-
+@php($sourceLabels = ['website' => 'Website', 'whatsapp' => 'WhatsApp', 'messenger' => 'Messenger', 'other' => 'Other'])
 
 {{-- PAGE HEADER + SEARCH FILTER --}}
 <form method="GET" action="{{ request()->url() }}"
@@ -27,10 +26,14 @@
             <p class="mt-2 text-xs text-slate-500">
                 Manage your customer orders.
             </p>
+            <a href="{{ route('admin.orders.create') }}"
+                class="mt-3 inline-flex rounded-lg bg-rose-500 px-3 py-2 text-xs font-bold text-white transition hover:bg-rose-600">
+                Add outside order
+            </a>
         </div>
 
         {{-- Date Filters: 4 Columns --}}
-        <div class="grid grid-cols-2 gap-3 lg:col-span-4">
+        <div class="grid grid-cols-2 gap-3 lg:col-span-3">
 
             <div>
                 <label for="from_date"
@@ -89,8 +92,21 @@
             </div>
         </div>
 
-        {{-- Total Orders: 2 Columns --}}
         <div class="lg:col-span-2">
+            <label for="source" class="mb-2 block text-xs font-bold text-slate-500">Order source</label>
+            <select id="source" name="source"
+                class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-sm text-slate-700 outline-none transition focus:border-rose-300 focus:bg-white focus:ring-4 focus:ring-rose-50">
+                <option value="">All sources</option>
+                @foreach ($sourceLabels as $sourceValue => $sourceLabel)
+                    <option value="{{ $sourceValue }}" @selected(request('source') === $sourceValue)>
+                        {{ $sourceLabel }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+
+        {{-- Total Orders: 2 Columns --}}
+        <div class="lg:col-span-1">
             <div class="flex h-[70px] items-center gap-3 rounded-xl bg-rose-50 px-4">
                 <div class="grid h-10 w-10 flex-shrink-0 place-items-center rounded-xl bg-white text-rose-500">
                     <svg class="h-5 w-5" fill="none" stroke="currentColor"
@@ -105,7 +121,7 @@
                         {{ $orders->total() }}
                     </p>
                     <p class="mt-1 text-[10px] font-bold uppercase tracking-wide text-slate-500">
-                        Total Orders
+                        Matching
                     </p>
                 </div>
             </div>
@@ -114,7 +130,7 @@
     </div>
 
     {{-- Reset Filter --}}
-    @if (request()->filled('search') || request()->filled('from_date') || request()->filled('to_date'))
+    @if (request()->filled('search') || request()->filled('from_date') || request()->filled('to_date') || request()->filled('source'))
         <div class="mt-4 flex justify-end">
             <a href="{{ request()->url() }}"
                 class="text-xs font-bold text-rose-500 transition hover:text-rose-700">
@@ -160,7 +176,13 @@
                             @endswitch">
                                 {{ $order->status }}
                             </span>
+                            <span class="rounded-full bg-orange-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-orange-700">
+                                {{ $sourceLabels[$order->source] ?? ucfirst($order->source) }}
+                            </span>
                         </div>
+                        @if ($order->source_details)
+                            <p class="mt-1 text-xs text-slate-500">{{ $order->source_details }}</p>
+                        @endif
 
                         <p class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-500">
                             <span class="inline-flex items-center gap-1">

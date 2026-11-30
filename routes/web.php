@@ -26,6 +26,8 @@ Route::get('/admin/login', [AdminController::class, 'login'])->name('admin.login
 Route::post('/admin/login', [AdminController::class, 'authenticate'])->name('admin.authenticate');
 Route::middleware('admin')->prefix('admin')->name('admin.')->group(function (): void {
     Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
+    Route::get('/orders/create', [AdminController::class, 'createOrder'])->name('orders.create');
+    Route::post('/orders', [AdminController::class, 'storeOrder'])->name('orders.store');
     Route::get('/orders/new', [AdminController::class, 'orders'])->defaults('status', 'new')->name('orders.new');
     Route::get('/orders/shipping', [AdminController::class, 'orders'])->defaults('status', 'shipped')->name('orders.shipping');
     Route::get('/orders/confirmed', [AdminController::class, 'orders'])->defaults('status', 'confirmed')->name('orders.confirmed');

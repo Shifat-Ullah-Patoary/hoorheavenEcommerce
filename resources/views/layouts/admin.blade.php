@@ -35,6 +35,12 @@
                     </a>
 
                     <a class="rounded-lg px-4 py-3 transition hover:bg-white/10
+                          {{ request()->routeIs('admin.orders.create') ? 'bg-white/10' : '' }}"
+                        href="{{ route('admin.orders.create') }}">
+                        Add outside order
+                    </a>
+
+                    <a class="rounded-lg px-4 py-3 transition hover:bg-white/10
                           {{ request()->routeIs('admin.products') ? 'bg-white/10' : '' }}"
                         href="{{ route('admin.products') }}">
                         Home page settings
