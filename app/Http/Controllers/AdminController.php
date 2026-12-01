@@ -501,6 +501,13 @@ class AdminController extends Controller
             'company_name' => ['nullable', 'string', 'max:120'],
             'hero_title' => ['nullable', 'string', 'max:180'],
             'hero_description' => ['nullable', 'string', 'max:1000'],
+            'header_description' => ['nullable', 'string', 'max:255'],
+            'footer_description' => ['nullable', 'string', 'max:1000'],
+            'social_links_present' => ['sometimes', 'accepted'],
+            'social_links' => ['nullable', 'array', 'max:20'],
+            'social_links.*' => ['array:name,url'],
+            'social_links.*.name' => ['nullable', 'required_with:social_links.*.url', 'string', 'max:80'],
+            'social_links.*.url' => ['nullable', 'required_with:social_links.*.name', 'url:http,https', 'max:2048'],
 
             // Multiple header image validation
             'hero_images' => ['nullable', 'array', 'max:10'],
@@ -520,6 +527,15 @@ class AdminController extends Controller
 
         // Get or create homepage settings
         $settings = SiteSetting::firstOrCreate([]);
+
+        if ($request->boolean('social_links_present')) {
+            $data['social_links'] = collect($data['social_links'] ?? [])
+                ->filter(fn (array $socialLink): bool => filled($socialLink['name']) && filled($socialLink['url']))
+                ->values()
+                ->all();
+        }
+
+        unset($data['social_links_present']);
 
         // Save company information
         foreach (['company_name', 'hero_title', 'hero_description', 'delivery_charge'] as $field) {

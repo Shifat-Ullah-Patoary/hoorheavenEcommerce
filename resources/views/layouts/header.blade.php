@@ -12,7 +12,7 @@
                             {{ $siteSettings?->company_name ?? 'Little Nest' }}
                         </span>
                         <span class="block text-[10px] font-bold uppercase tracking-[.2em] text-rose-400">
-                            baby shop
+                            {{ $siteSettings?->header_description ?? 'baby shop' }}
                         </span>
                     </span>
                 </a>

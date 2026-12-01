@@ -18,10 +18,9 @@
 
         {{-- PAGE HEADER --}}
         <header>
-            <p class="text-xs font-bold uppercase tracking-[.15em] text-rose-500">Home page settings</p>
+            <p class="text-xs font-bold uppercase tracking-[.15em] text-rose-500">Store settings</p>
             <h1 class="mt-1 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">Manage home page</h1>
-            <p class="mt-2 text-slate-500">Update your banner, delivery charge and products. Changes appear on your home
-                page.</p>
+            <p class="mt-2 text-slate-500">Update company details, your banner, delivery charge and products.</p>
         </header>
 
         {{-- VALIDATION ERRORS --}}
@@ -43,8 +42,8 @@
         <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
 
             <div class="border-b border-slate-100 px-6 py-5">
-                <h2 class="text-lg font-bold text-slate-900">Homepage header</h2>
-                <p class="mt-1 text-sm text-slate-500">Company details, banner images and delivery charge.</p>
+                <h2 class="text-lg font-bold text-slate-900">Company, header and footer</h2>
+                <p class="mt-1 text-sm text-slate-500">Update your company details, social links, banner images and delivery charge.</p>
             </div>
 
             <form class="sweet-confirm-form" enctype="multipart/form-data" method="post"
@@ -57,7 +56,7 @@
 
                     <div class="grid gap-5 md:grid-cols-2">
                         <div>
-                            <label for="company_name" class="{{ $label }}">Company name</label>
+                            <label for="company_name" class="{{ $label }}">Company name (header and footer)</label>
                             <input id="company_name" name="company_name" class="{{ $input }}"
                                 value="{{ old('company_name', $siteSettings?->company_name ?? 'Little Nest') }}">
                         </div>
@@ -78,9 +77,89 @@
                     </div>
 
                     <div>
-                        <label for="hero_description" class="{{ $label }}">Header description</label>
+                        <label for="header_description" class="{{ $label }}">Header company description</label>
+                        <input id="header_description" name="header_description" class="{{ $input }}"
+                            value="{{ old('header_description', $siteSettings?->header_description ?? 'baby shop') }}">
+                    </div>
+
+                    <div>
+                        <label for="hero_description" class="{{ $label }}">Homepage banner description</label>
                         <textarea id="hero_description" name="hero_description" rows="3" class="{{ $input }}">{{ old('hero_description', $siteSettings?->hero_description ?? '') }}</textarea>
                     </div>
+
+                    <div class="border-t border-slate-100 pt-6">
+                        <h3 class="text-base font-bold text-slate-900">Footer details</h3>
+                        <div class="mt-4">
+                            <label for="footer_description" class="{{ $label }}">Footer company description</label>
+                            <textarea id="footer_description" name="footer_description" rows="3" maxlength="1000"
+                                class="{{ $input }}">{{ old('footer_description', $siteSettings?->footer_description ?? "Thoughtfully selected baby essentials for your little one's comfort, care and happiness.") }}</textarea>
+                        </div>
+
+                        @php
+                            $socialLinks = old('social_links', $siteSettings?->social_links ?? []);
+                            $socialLinks = is_array($socialLinks) ? $socialLinks : [];
+                            $socialLinks = array_values(array_filter($socialLinks, 'is_array'));
+                            $socialLinks = count($socialLinks) > 0 ? $socialLinks : [['name' => '', 'url' => '']];
+                        @endphp
+
+                        <div class="mt-6">
+                            <div class="flex flex-wrap items-center justify-between gap-3">
+                                <div>
+                                    <h4 class="{{ $label }}">Social media links</h4>
+                                    <p class="{{ $hint }}">Add a platform name and its full https:// or http:// URL.</p>
+                                </div>
+                                <button type="button" id="add-social-link"
+                                    class="{{ $btnDanger }}">Add social link</button>
+                            </div>
+
+                            <input type="hidden" name="social_links_present" value="1">
+                            <div id="social-links" class="mt-4 space-y-3" data-next-index="{{ count($socialLinks) }}">
+                                @foreach ($socialLinks as $index => $socialLink)
+                                    <div class="grid gap-3 rounded-xl border border-slate-200 p-4 sm:grid-cols-[1fr_2fr_auto]"
+                                        data-social-link-row>
+                                        <div>
+                                            <label for="social-link-name-{{ $loop->index }}" class="{{ $label }}">Platform</label>
+                                            <input id="social-link-name-{{ $loop->index }}"
+                                                name="social_links[{{ $loop->index }}][name]" class="{{ $input }}"
+                                                maxlength="80" value="{{ is_scalar($socialLink['name'] ?? null) ? $socialLink['name'] : '' }}"
+                                                placeholder="e.g. Facebook">
+                                        </div>
+                                        <div>
+                                            <label for="social-link-url-{{ $loop->index }}" class="{{ $label }}">URL</label>
+                                            <input id="social-link-url-{{ $loop->index }}"
+                                                name="social_links[{{ $loop->index }}][url]" type="url" class="{{ $input }}"
+                                                maxlength="2048" value="{{ is_scalar($socialLink['url'] ?? null) ? $socialLink['url'] : '' }}"
+                                                placeholder="https://example.com/your-page">
+                                        </div>
+                                        <div class="flex items-end">
+                                            <button type="button" data-remove-social-link
+                                                class="{{ $btnDanger }}">Remove</button>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    </div>
+
+                    <template id="social-link-template">
+                        <div class="grid gap-3 rounded-xl border border-slate-200 p-4 sm:grid-cols-[1fr_2fr_auto]"
+                            data-social-link-row>
+                            <div>
+                                <label for="social-link-name-__INDEX__" class="{{ $label }}">Platform</label>
+                                <input id="social-link-name-__INDEX__" name="social_links[__INDEX__][name]"
+                                    class="{{ $input }}" maxlength="80" placeholder="e.g. Facebook">
+                            </div>
+                            <div>
+                                <label for="social-link-url-__INDEX__" class="{{ $label }}">URL</label>
+                                <input id="social-link-url-__INDEX__" name="social_links[__INDEX__][url]"
+                                    type="url" class="{{ $input }}" maxlength="2048"
+                                    placeholder="https://example.com/your-page">
+                            </div>
+                            <div class="flex items-end">
+                                <button type="button" data-remove-social-link class="{{ $btnDanger }}">Remove</button>
+                            </div>
+                        </div>
+                    </template>
 
                     {{-- Header images --}}
                     <div class="border-t border-slate-100 pt-6">
@@ -397,6 +476,39 @@
                         li.append(img, name);
                         list.appendChild(li);
                     });
+                });
+            }
+
+            const socialLinks = document.getElementById('social-links');
+            const addSocialLink = document.getElementById('add-social-link');
+            const socialLinkTemplate = document.getElementById('social-link-template');
+
+            if (socialLinks && addSocialLink && socialLinkTemplate) {
+                addSocialLink.addEventListener('click', () => {
+                    const index = Number(socialLinks.dataset.nextIndex);
+                    const row = socialLinkTemplate.content.cloneNode(true);
+
+                    row.querySelectorAll('[id], [for], [name]').forEach(element => {
+                        ['id', 'for', 'name'].forEach(attribute => {
+                            if (element.hasAttribute(attribute)) {
+                                element.setAttribute(
+                                    attribute,
+                                    element.getAttribute(attribute).replaceAll('__INDEX__', index)
+                                );
+                            }
+                        });
+                    });
+
+                    socialLinks.appendChild(row);
+                    socialLinks.dataset.nextIndex = index + 1;
+                });
+
+                socialLinks.addEventListener('click', event => {
+                    const removeButton = event.target.closest('[data-remove-social-link]');
+
+                    if (removeButton) {
+                        removeButton.closest('[data-social-link-row]').remove();
+                    }
                 });
             }
 

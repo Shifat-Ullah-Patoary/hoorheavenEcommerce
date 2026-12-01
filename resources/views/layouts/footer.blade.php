@@ -37,58 +37,20 @@
                 </a>
 
                 <p class="mt-3 max-w-xs text-sm leading-6 text-slate-500">
-                    Thoughtfully selected baby essentials for your little one's
-                    comfort, care and happiness.
+                    {{ $siteSettings?->footer_description ?? "Thoughtfully selected baby essentials for your little one's comfort, care and happiness." }}
                 </p>
 
                 {{-- Social Media --}}
                 <div class="mt-5 flex items-center gap-3">
-
-                    {{-- Facebook --}}
-                    <a href="#" target="_blank" rel="noopener noreferrer" aria-label="Facebook"
+                    @foreach ($siteSettings?->social_links ?? [] as $socialLink)
+                    <a href="{{ $socialLink['url'] }}" target="_blank" rel="noopener noreferrer"
+                        aria-label="{{ $socialLink['name'] }}" title="{{ $socialLink['name'] }}"
                         class="flex h-10 w-10 items-center justify-center rounded-full
                                bg-rose-50 text-rose-500 transition
                                hover:bg-rose-500 hover:text-white">
-
-                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
-                            <path
-                                d="M13.5 21v-8h2.7l.4-3h-3.1V8.1c0-.9.3-1.5 1.5-1.5h1.7V4c-.7-.1-1.5-.2-2.4-.2-2.5 0-4.1 1.5-4.1 4.3V10H7.5v3h2.6v8h3.4Z" />
-                        </svg>
-
+                        <span class="text-sm font-bold">{{ strtoupper(substr($socialLink['name'], 0, 1)) }}</span>
                     </a>
-
-                    {{-- Instagram --}}
-                    <a href="#" target="_blank" rel="noopener noreferrer" aria-label="Instagram"
-                        class="flex h-10 w-10 items-center justify-center rounded-full
-                               bg-rose-50 text-rose-500 transition
-                               hover:bg-rose-500 hover:text-white">
-
-                        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8"
-                            viewBox="0 0 24 24">
-
-                            <rect x="3" y="3" width="18" height="18" rx="5" />
-
-                            <circle cx="12" cy="12" r="4" />
-
-                            <circle cx="17.5" cy="6.5" r="0.8" fill="currentColor" />
-
-                        </svg>
-
-                    </a>
-
-                    {{-- WhatsApp --}}
-                    <a href="#" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"
-                        class="flex h-10 w-10 items-center justify-center rounded-full
-                               bg-rose-50 text-rose-500 transition
-                               hover:bg-rose-500 hover:text-white">
-
-                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
-                            <path
-                                d="M20.5 3.5A11 11 0 0 0 3.1 17.2L2 22l4.9-1.3A11 11 0 0 0 20.5 3.5ZM12 20a8 8 0 0 1-4.1-1.1l-.3-.2-2.9.8.8-2.8-.2-.3A8 8 0 1 1 12 20Zm4.4-6.1c-.2-.1-1.3-.7-1.5-.8-.2-.1-.4-.1-.5.1-.4l-.6.8c-.2.2-.3.3-.5.1-.2-.1-.9-.3-1.6-1-1.3-.6-1-1.3-1.1-1.5-.1-.2 0-.4.1-.6.3-.2.2-.7.7-.7 1.6s.7 1.8.8 2c.1.1 1.4 2.2 3.5 3 .5.2 1 .4 1.3.4.5.1.9.1 1.3-.1.4-.2 1.1-.5 1.2-1 .1-.5.1-.9 0-1-.1-.1-.2-.2-.4-.3Z" />
-                        </svg>
-
-                    </a>
-
+                    @endforeach
                 </div>
 
             </div>
