@@ -84,6 +84,83 @@ class ProductDetailsTest extends TestCase
         Storage::disk('public')->assertExists($product->images[1]);
     }
 
+    public function test_admin_can_replace_a_cover_and_manage_gallery_images(): void
+    {
+        Storage::fake('public');
+        $existingImages = [
+            'products/cover.jpg',
+            'products/gallery-one.jpg',
+            'products/gallery-two.jpg',
+            'products/gallery-three.jpg',
+        ];
+
+        foreach ($existingImages as $image) {
+            Storage::disk('public')->put($image, 'existing image');
+        }
+
+        $product = $this->createProduct([
+            'image_url' => $existingImages[0],
+            'images' => array_slice($existingImages, 1),
+        ]);
+
+        $this->withSession(['is_admin' => true])
+            ->from(route('admin.products'))
+            ->put(route('admin.products.update', $product), [
+                'name' => 'Updated cotton blanket',
+                'short_description' => 'A soft blanket for little ones.',
+                'description' => 'Updated product details.',
+                'price' => '21.50',
+                'stock' => 6,
+                'image' => UploadedFile::fake()->image('new-cover.png'),
+                'images' => [UploadedFile::fake()->image('new-gallery.jpg')],
+                'existing_images_present' => '1',
+                'existing_images' => [$existingImages[3], $existingImages[1]],
+            ])
+            ->assertRedirect(route('admin.products'));
+
+        $product->refresh();
+        $this->assertSame('Updated cotton blanket', $product->name);
+        $this->assertSame([$existingImages[3], $existingImages[1]], array_slice($product->images, 0, 2));
+        $this->assertCount(3, $product->images);
+        $this->assertNotSame($existingImages[0], $product->image_url);
+        Storage::disk('public')->assertExists([$product->image_url, ...$product->images]);
+        Storage::disk('public')->assertMissing([$existingImages[0], $existingImages[2]]);
+    }
+
+    public function test_gallery_limit_rejects_an_update_without_storing_the_new_cover(): void
+    {
+        Storage::fake('public');
+        $galleryImages = collect(range(1, 8))
+            ->map(fn (int $number): string => 'products/gallery-'.$number.'.jpg')
+            ->all();
+
+        foreach ($galleryImages as $image) {
+            Storage::disk('public')->put($image, 'existing image');
+        }
+
+        $product = $this->createProduct(['images' => $galleryImages]);
+        $storedImages = Storage::disk('public')->allFiles('products');
+
+        $this->withSession(['is_admin' => true])
+            ->from(route('admin.products'))
+            ->put(route('admin.products.update', $product), [
+                'name' => $product->name,
+                'short_description' => $product->short_description,
+                'description' => $product->description,
+                'price' => $product->price,
+                'stock' => $product->stock,
+                'image' => UploadedFile::fake()->image('rejected-cover.png'),
+                'images' => [UploadedFile::fake()->image('extra-gallery.jpg')],
+                'existing_images_present' => '1',
+                'existing_images' => $galleryImages,
+            ])
+            ->assertRedirect(route('admin.products'))
+            ->assertSessionHasErrors('images');
+
+        $this->assertSame($storedImages, Storage::disk('public')->allFiles('products'));
+        $this->assertSame($galleryImages, $product->fresh()->images);
+    }
+
     public function test_out_of_stock_product_cannot_be_added_to_cart_or_bought_now(): void
     {
         $product = $this->createProduct(['stock' => 0]);

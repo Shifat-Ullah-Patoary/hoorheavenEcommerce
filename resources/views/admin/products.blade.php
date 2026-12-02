@@ -161,30 +161,82 @@
                         </div>
                     </template>
 
-                    {{-- Header images --}}
-                    <div class="border-t border-slate-100 pt-6">
-                        <label for="hero_images" class="{{ $label }}">Header images</label>
-                        <p class="{{ $hint }} !mt-1">Select several at once (up to 10, 5 MB each). Saving new
-                            images replaces the current ones.</p>
-
-                        <input id="hero_images" name="hero_images[]" type="file" multiple
-                            accept="image/jpeg,image/png,image/webp"
-                            class="mt-3 block w-full rounded-lg border border-dashed border-slate-300 bg-slate-50 px-3 py-4 text-sm text-slate-600 file:mr-4 file:rounded-lg file:border-0 file:bg-rose-100 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-rose-600 hover:border-rose-300 hover:file:bg-rose-200">
-
-                        {{-- Newly selected files (filled by script) --}}
-                        <ul id="hero-file-list" class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-5"></ul>
-
-                        {{-- Current images (pass $heroSlides from the controller) --}}
-                        @if (!empty($heroSlides) && $heroSlides->isNotEmpty())
-                            <p class="mt-5 text-sm font-semibold text-slate-700">Current header images</p>
-                            <div class="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-6">
-                                @foreach ($heroSlides as $slide)
-                                    <img src="{{ asset('storage/' . $slide->image) }}" alt=""
-                                        class="h-16 w-full rounded-lg border border-slate-200 object-cover">
-                                @endforeach
+                    <section class="border-t border-slate-100 pt-6" data-hero-image-manager>
+                        <div class="flex flex-wrap items-start justify-between gap-3">
+                            <div>
+                                <h3 class="{{ $label }}">Homepage banner images</h3>
+                                <p class="{{ $hint }}">Manage the images in your homepage slider. Reorder, hide, or remove saved images, or add new ones.</p>
                             </div>
-                        @endif
-                    </div>
+                            <span id="hero-image-counter"
+                                class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
+                                {{ $heroSlides->count() }} / 10 images
+                            </span>
+                        </div>
+
+                        <input type="hidden" name="hero_images_manager_present" value="1">
+
+                        <div class="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                            <label for="hero_images" class="block text-sm font-semibold text-slate-800">Add banner images</label>
+                            <p class="mt-1 text-xs text-slate-500">JPG, PNG, or WebP. Up to 5 MB each and 10 images total.</p>
+                            <input id="hero_images" name="hero_images[]" type="file" multiple
+                                accept="image/jpeg,image/png,image/webp"
+                                class="mt-3 block w-full rounded-lg border border-dashed border-slate-300 bg-white px-3 py-4 text-sm text-slate-600 file:mr-4 file:rounded-lg file:border-0 file:bg-rose-100 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-rose-600 hover:border-rose-300 hover:file:bg-rose-200">
+                            <p class="mt-2 text-xs text-slate-500" data-hero-image-remaining></p>
+                        </div>
+
+                        <div class="mt-6">
+                            <h4 class="text-sm font-semibold text-slate-800">Saved images</h4>
+                            <p class="mt-1 text-xs text-slate-500">Use the arrows to change slide order. Hidden images stay saved but won't appear in the homepage slider.</p>
+
+                            <ul id="hero-saved-images" class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+                                @forelse ($heroSlides as $slide)
+                                    <li class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"
+                                        data-saved-hero-image>
+                                        <input type="hidden" name="existing_hero_images[]" value="{{ $slide->id }}">
+                                        <img src="{{ asset('storage/' . $slide->image) }}"
+                                            alt="Homepage banner {{ $loop->iteration }}"
+                                            class="h-28 w-full bg-slate-100 object-cover">
+                                        <div class="space-y-3 p-3">
+                                            <div class="flex items-center justify-between gap-2">
+                                                <span class="text-xs font-semibold text-slate-600" data-hero-image-number>Image {{ $loop->iteration }}</span>
+                                                <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-600">
+                                                    <input type="checkbox" name="existing_hero_images_active[]"
+                                                        value="{{ $slide->id }}" @checked($slide->is_active)
+                                                        class="rounded border-slate-300 text-rose-500 focus:ring-rose-400">
+                                                    Show on homepage
+                                                </label>
+                                            </div>
+                                            <div class="flex items-center justify-between gap-2">
+                                                <div class="flex gap-1">
+                                                    <button type="button" data-move-hero-image="up"
+                                                        class="rounded-md border border-slate-200 px-2 py-1 text-xs font-semibold text-slate-600 transition hover:border-rose-200 hover:text-rose-600"
+                                                        aria-label="Move image {{ $loop->iteration }} earlier">Up</button>
+                                                    <button type="button" data-move-hero-image="down"
+                                                        class="rounded-md border border-slate-200 px-2 py-1 text-xs font-semibold text-slate-600 transition hover:border-rose-200 hover:text-rose-600"
+                                                        aria-label="Move image {{ $loop->iteration }} later">Down</button>
+                                                </div>
+                                                <button type="button" data-remove-hero-image
+                                                    class="rounded-md px-2 py-1 text-xs font-semibold text-rose-600 transition hover:bg-rose-50">
+                                                    Remove
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </li>
+                                @empty
+                                    <li class="col-span-full rounded-xl border border-dashed border-slate-300 px-4 py-8 text-center text-sm text-slate-500"
+                                        data-no-saved-hero-images>
+                                        No homepage banner images yet. Add images above to get started.
+                                    </li>
+                                @endforelse
+                            </ul>
+                        </div>
+
+                        <div class="mt-6" data-new-hero-images-section hidden>
+                            <h4 class="text-sm font-semibold text-slate-800">New images to add</h4>
+                            <ul id="hero-file-list" class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4"></ul>
+                        </div>
+                    </section>
+
                 </div>
 
                 <div class="flex justify-end border-t border-slate-100 bg-slate-50 px-6 py-4">
@@ -429,7 +481,7 @@
                             text: data.message,
                             icon: 'success',
                             confirmButtonColor: '#f43f5e'
-                        });
+                        }).then(() => window.location.reload());
 
                     } catch (error) {
 
@@ -443,41 +495,497 @@
                     }
                 });
 
+
+/* =====================================================
+   PRODUCT IMAGE MANAGER
+===================================================== */
+
+document.querySelectorAll('[data-product-image-manager]').forEach(manager => {
+
+    const coverInput = manager.querySelector('[data-cover-input]');
+    const coverPreview = manager.querySelector('[data-cover-preview]');
+    const coverPlaceholder = manager.querySelector('[data-cover-placeholder]');
+    const coverFilename = manager.querySelector('[data-cover-filename]');
+    const removeCoverButton = manager.querySelector('[data-remove-cover]');
+    const removeCoverInput = manager.querySelector('[data-remove-cover-input]');
+
+    const galleryInput = manager.querySelector('[data-gallery-input]');
+    const existingGallery = manager.querySelector('[data-existing-gallery]');
+    const newGallery = manager.querySelector('[data-new-gallery]');
+    const galleryCounter = manager.querySelector('[data-gallery-counter]');
+    const noExistingImages = manager.querySelector('[data-no-existing-images]');
+    const noNewImages = manager.querySelector('[data-no-new-images]');
+
+    const galleryLimit = Number(manager.dataset.galleryLimit || 8);
+
+    let selectedFiles = [];
+    let coverPreviewUrl = null;
+    const originalCoverUrl = coverPreview.getAttribute('src') || '';
+    let coverWasReplaced = false;
+
+    function existingImageCount() {
+        return existingGallery.querySelectorAll('[data-existing-gallery-item]').length;
+    }
+
+    function updateGalleryCounter() {
+        const total = existingImageCount() + selectedFiles.length;
+
+        galleryCounter.textContent = `${total} / ${galleryLimit} images`;
+
+        galleryCounter.classList.toggle('bg-rose-100', total <= galleryLimit);
+        galleryCounter.classList.toggle('text-rose-700', total <= galleryLimit);
+        galleryCounter.classList.toggle('bg-red-100', total > galleryLimit);
+        galleryCounter.classList.toggle('text-red-700', total > galleryLimit);
+
+        noExistingImages.classList.toggle(
+            'hidden',
+            existingImageCount() > 0
+        );
+
+        noNewImages.classList.toggle(
+            'hidden',
+            selectedFiles.length > 0
+        );
+    }
+
+    function updateExistingGalleryOrder() {
+        const items = Array.from(existingGallery.querySelectorAll('[data-existing-gallery-item]'));
+
+        items.forEach((item, index) => {
+            const moveUpButton = item.querySelector('[data-move-gallery-image="up"]');
+            const moveDownButton = item.querySelector('[data-move-gallery-image="down"]');
+
+            moveUpButton.disabled = index === 0;
+            moveDownButton.disabled = index === items.length - 1;
+            moveUpButton.classList.toggle('opacity-40', moveUpButton.disabled);
+            moveDownButton.classList.toggle('opacity-40', moveDownButton.disabled);
+            moveUpButton.setAttribute('aria-label', `Move gallery image ${index + 1} earlier`);
+            moveDownButton.setAttribute('aria-label', `Move gallery image ${index + 1} later`);
+        });
+    }
+
+    function updateGalleryInput() {
+        const transfer = new DataTransfer();
+
+        selectedFiles.forEach(file => {
+            transfer.items.add(file);
+        });
+
+        galleryInput.files = transfer.files;
+    }
+
+    function renderNewGallery() {
+
+        newGallery.innerHTML = '';
+
+        selectedFiles.forEach((file, index) => {
+
+            const imageUrl = URL.createObjectURL(file);
+
+            const item = document.createElement('div');
+
+            item.className =
+                'group relative overflow-hidden rounded-xl border border-rose-200 bg-white';
+
+            const image = document.createElement('img');
+
+            image.src = imageUrl;
+            image.alt = file.name;
+            image.className = 'h-28 w-full object-cover';
+
+            image.onload = () => URL.revokeObjectURL(imageUrl);
+
+            const removeButton = document.createElement('button');
+
+            removeButton.type = 'button';
+            removeButton.innerHTML = '&times;';
+            removeButton.setAttribute('aria-label', 'Remove selected image');
+
+            removeButton.className =
+                'absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-red-600 text-lg font-bold text-white shadow-md transition hover:bg-red-700';
+
+            const footer = document.createElement('div');
+            const filename = document.createElement('span');
+            const moveButtons = document.createElement('div');
+
+            footer.className =
+                'flex items-center justify-between gap-2 border-t border-slate-100 px-2 py-2';
+
+            filename.className = 'min-w-0 truncate text-[11px] text-slate-500';
+            filename.textContent = file.name;
+
+            moveButtons.className = 'flex shrink-0 gap-1';
+
+            ['up', 'down'].forEach(direction => {
+                const moveButton = document.createElement('button');
+
+                moveButton.type = 'button';
+                moveButton.textContent = direction === 'up' ? 'Up' : 'Down';
+                moveButton.disabled = direction === 'up'
+                    ? index === 0
+                    : index === selectedFiles.length - 1;
+                moveButton.setAttribute(
+                    'aria-label',
+                    `Move selected image ${direction === 'up' ? 'earlier' : 'later'}`
+                );
+                moveButton.className =
+                    'rounded border border-slate-200 px-1.5 py-1 text-[10px] font-semibold text-slate-600 transition hover:border-rose-200 hover:text-rose-600 disabled:opacity-40';
+                moveButton.addEventListener('click', () => {
+                    const targetIndex = direction === 'up' ? index - 1 : index + 1;
+
+                    if (targetIndex < 0 || targetIndex >= selectedFiles.length) {
+                        return;
+                    }
+
+                    [selectedFiles[index], selectedFiles[targetIndex]] =
+                        [selectedFiles[targetIndex], selectedFiles[index]];
+                    updateGalleryInput();
+                    renderNewGallery();
+                });
+
+                moveButtons.appendChild(moveButton);
+            });
+
+            footer.append(filename, moveButtons);
+
+            removeButton.addEventListener('click', () => {
+
+                selectedFiles.splice(index, 1);
+
+                updateGalleryInput();
+                renderNewGallery();
+                updateGalleryCounter();
+            });
+
+            item.append(image, removeButton, footer);
+
+            newGallery.appendChild(item);
+        });
+
+        updateGalleryCounter();
+    }
+
+
+    /* ---------- Cover image preview ---------- */
+
+    coverInput.addEventListener('change', function () {
+
+        const file = this.files[0];
+
+        if (!file) return;
+
+        if (coverPreviewUrl) {
+            URL.revokeObjectURL(coverPreviewUrl);
+        }
+
+        coverPreviewUrl = URL.createObjectURL(file);
+
+        coverPreview.src = coverPreviewUrl;
+        coverPreview.classList.remove('hidden');
+        coverPlaceholder.classList.add('hidden');
+
+        coverFilename.textContent = file.name;
+
+        // A new cover image replaces the old one.
+        removeCoverInput.checked = false;
+        coverWasReplaced = true;
+    });
+
+
+  removeCoverButton.addEventListener('click', () => {
+
+    coverInput.value = '';
+
+    if (coverPreviewUrl) {
+        URL.revokeObjectURL(coverPreviewUrl);
+        coverPreviewUrl = null;
+    }
+
+    if (coverWasReplaced && originalCoverUrl) {
+
+        // Restore the original saved cover.
+        coverPreview.src = originalCoverUrl;
+        coverPreview.classList.remove('hidden');
+        coverPlaceholder.classList.add('hidden');
+
+        coverFilename.textContent = 'Current cover image';
+        removeCoverInput.checked = false;
+
+    } else {
+
+        coverPreview.removeAttribute('src');
+        coverPreview.classList.add('hidden');
+        coverPlaceholder.classList.remove('hidden');
+
+        coverFilename.textContent = 'No image selected';
+
+        // Only remove the saved image if there was one.
+        removeCoverInput.checked = Boolean(originalCoverUrl);
+    }
+
+    coverWasReplaced = false;
+});
+
+
+    /* ---------- Add gallery images ---------- */
+
+    galleryInput.addEventListener('change', function () {
+
+        const incomingFiles = Array.from(this.files);
+
+        const availableSlots =
+            galleryLimit - existingImageCount() - selectedFiles.length;
+
+        if (availableSlots <= 0) {
+
+            this.value = '';
+            updateGalleryInput();
+
+            Swal.fire({
+                title: 'Gallery limit reached',
+                text: `You can keep a maximum of ${galleryLimit} gallery images.`,
+                icon: 'warning',
+                confirmButtonColor: '#f43f5e'
+            });
+
+            return;
+        }
+
+        const validFiles = incomingFiles.filter(file => {
+
+            const isDuplicate = selectedFiles.some(existing =>
+                existing.name === file.name &&
+                existing.size === file.size &&
+                existing.lastModified === file.lastModified
+            );
+
+            return !isDuplicate;
+        });
+
+        const acceptedFiles = validFiles.slice(0, availableSlots);
+
+        selectedFiles.push(...acceptedFiles);
+
+        if (validFiles.length > availableSlots) {
+
+            Swal.fire({
+                title: 'Gallery limit reached',
+                text: `Only ${availableSlots} more image(s) can be added.`,
+                icon: 'warning',
+                confirmButtonColor: '#f43f5e'
+            });
+        }
+
+        this.value = '';
+        updateGalleryInput();
+        renderNewGallery();
+    });
+
+
+    /* ---------- Remove an existing saved gallery image ---------- */
+
+    existingGallery.addEventListener('click', event => {
+
+        const removeButton = event.target.closest('[data-remove-existing-image]');
+        const moveButton = event.target.closest('[data-move-gallery-image]');
+
+        if (removeButton) {
+            removeButton.closest('[data-existing-gallery-item]').remove();
+            updateExistingGalleryOrder();
+            updateGalleryCounter();
+
+            return;
+        }
+
+        if (!moveButton) {
+            return;
+        }
+
+        const items = Array.from(existingGallery.querySelectorAll('[data-existing-gallery-item]'));
+        const item = moveButton.closest('[data-existing-gallery-item]');
+        const index = items.indexOf(item);
+
+        if (moveButton.dataset.moveGalleryImage === 'up' && index > 0) {
+            existingGallery.insertBefore(item, items[index - 1]);
+        } else if (moveButton.dataset.moveGalleryImage === 'down' && index < items.length - 1) {
+            existingGallery.insertBefore(items[index + 1], item);
+        }
+
+        updateExistingGalleryOrder();
+    });
+
+
+    updateExistingGalleryOrder();
+    updateGalleryCounter();
+});
+
+
             });
 
 
-            /* ---------- Header image previews ---------- */
-            const input = document.getElementById('hero_images');
-            const list = document.getElementById('hero-file-list');
+const heroManager = document.querySelector('[data-hero-image-manager]');
+const heroInput = document.getElementById('hero_images');
+const savedHeroImages = document.getElementById('hero-saved-images');
+const newHeroImages = document.getElementById('hero-file-list');
+const newHeroImagesSection = document.querySelector('[data-new-hero-images-section]');
+const heroImageCounter = document.getElementById('hero-image-counter');
+const heroImageRemaining = document.querySelector('[data-hero-image-remaining]');
 
-            if (input && list) {
-                input.addEventListener('change', () => {
+if (heroManager && heroInput && savedHeroImages && newHeroImages && heroImageCounter && heroImageRemaining) {
+    let selectedHeroFiles = [];
 
-                    list.querySelectorAll('img').forEach(img => {
-                        URL.revokeObjectURL(img.src);
-                    });
+    function savedHeroImageItems() {
+        return Array.from(savedHeroImages.querySelectorAll('[data-saved-hero-image]'));
+    }
 
-                    list.innerHTML = '';
+    function renderSavedHeroState() {
+        const savedItems = savedHeroImageItems();
+        const existingPlaceholder = savedHeroImages.querySelector('[data-no-saved-hero-images]');
 
-                    [...input.files].forEach(file => {
-                        const li = document.createElement('li');
-                        li.className =
-                        'overflow-hidden rounded-lg border border-slate-200 bg-white';
+        if (savedItems.length === 0 && !existingPlaceholder) {
+            const placeholder = document.createElement('li');
+            placeholder.className = 'col-span-full rounded-xl border border-dashed border-slate-300 px-4 py-8 text-center text-sm text-slate-500';
+            placeholder.dataset.noSavedHeroImages = '';
+            placeholder.textContent = 'No homepage banner images yet. Add images above to get started.';
+            savedHeroImages.appendChild(placeholder);
+        } else if (savedItems.length > 0 && existingPlaceholder) {
+            existingPlaceholder.remove();
+        }
 
-                        const img = document.createElement('img');
-                        img.src = URL.createObjectURL(file);
-                        img.alt = '';
-                        img.className = 'h-20 w-full object-cover';
+        savedItems.forEach((item, index) => {
+            const moveUpButton = item.querySelector('[data-move-hero-image="up"]');
+            const moveDownButton = item.querySelector('[data-move-hero-image="down"]');
 
-                        const name = document.createElement('p');
-                        name.className = 'truncate px-2 py-1 text-xs text-slate-600';
-                        name.textContent = file.name;
+            item.querySelector('[data-hero-image-number]').textContent = `Image ${index + 1}`;
+            moveUpButton.disabled = index === 0;
+            moveDownButton.disabled = index === savedItems.length - 1;
+            moveUpButton.setAttribute('aria-label', `Move image ${index + 1} earlier`);
+            moveDownButton.setAttribute('aria-label', `Move image ${index + 1} later`);
+            moveUpButton.classList.toggle('opacity-40', moveUpButton.disabled);
+            moveDownButton.classList.toggle('opacity-40', moveDownButton.disabled);
+        });
+    }
 
-                        li.append(img, name);
-                        list.appendChild(li);
-                    });
-                });
-            }
+    function updateHeroImageCounter() {
+        const total = savedHeroImageItems().length + selectedHeroFiles.length;
+        const remaining = Math.max(0, 10 - total);
+
+        heroImageCounter.textContent = `${total} / 10 images`;
+        heroImageRemaining.textContent = remaining > 0
+            ? `${remaining} image${remaining === 1 ? '' : 's'} available.`
+            : 'Image limit reached. Remove an image before adding more.';
+        heroImageRemaining.classList.toggle('text-rose-600', remaining === 0);
+        heroImageRemaining.classList.toggle('text-slate-500', remaining > 0);
+    }
+
+    function updateHeroInputFiles() {
+        const transfer = new DataTransfer();
+
+        selectedHeroFiles.forEach(file => transfer.items.add(file));
+        heroInput.files = transfer.files;
+    }
+
+    function renderNewHeroImages() {
+        newHeroImages.innerHTML = '';
+        newHeroImagesSection.hidden = selectedHeroFiles.length === 0;
+
+        selectedHeroFiles.forEach((file, index) => {
+            const item = document.createElement('li');
+            const image = document.createElement('img');
+            const imageUrl = URL.createObjectURL(file);
+            const removeButton = document.createElement('button');
+            const filename = document.createElement('p');
+
+            item.className = 'overflow-hidden rounded-xl border border-rose-200 bg-white shadow-sm';
+            image.src = imageUrl;
+            image.alt = file.name;
+            image.className = 'h-28 w-full object-cover';
+            image.onload = () => URL.revokeObjectURL(imageUrl);
+
+            removeButton.type = 'button';
+            removeButton.dataset.removeNewHeroImage = String(index);
+            removeButton.className = 'w-full border-t border-slate-100 px-3 py-2 text-left text-xs font-semibold text-rose-600 transition hover:bg-rose-50';
+            removeButton.textContent = 'Remove selected image';
+
+            filename.className = 'truncate px-3 pt-2 text-xs text-slate-500';
+            filename.textContent = file.name;
+
+            item.append(image, filename, removeButton);
+            newHeroImages.appendChild(item);
+        });
+
+        updateHeroImageCounter();
+    }
+
+    heroInput.addEventListener('change', function () {
+        const incomingFiles = Array.from(this.files);
+        const availableSlots = Math.max(0, 10 - savedHeroImageItems().length - selectedHeroFiles.length);
+        const uniqueFiles = incomingFiles.filter(file => !selectedHeroFiles.some(selectedFile =>
+            selectedFile.name === file.name
+            && selectedFile.size === file.size
+            && selectedFile.lastModified === file.lastModified
+        ));
+
+        selectedHeroFiles.push(...uniqueFiles.slice(0, availableSlots));
+
+        if (uniqueFiles.length > availableSlots) {
+            Swal.fire({
+                title: 'Image limit reached',
+                text: `Only ${availableSlots} more image${availableSlots === 1 ? '' : 's'} can be added.`,
+                icon: 'warning',
+                confirmButtonColor: '#f43f5e'
+            });
+        }
+
+        this.value = '';
+        updateHeroInputFiles();
+        renderNewHeroImages();
+    });
+
+    newHeroImages.addEventListener('click', event => {
+        const removeButton = event.target.closest('[data-remove-new-hero-image]');
+
+        if (!removeButton) {
+            return;
+        }
+
+        selectedHeroFiles.splice(Number(removeButton.dataset.removeNewHeroImage), 1);
+        updateHeroInputFiles();
+        renderNewHeroImages();
+    });
+
+    savedHeroImages.addEventListener('click', event => {
+        const removeButton = event.target.closest('[data-remove-hero-image]');
+        const moveButton = event.target.closest('[data-move-hero-image]');
+
+        if (removeButton) {
+            removeButton.closest('[data-saved-hero-image]').remove();
+            renderSavedHeroState();
+            updateHeroImageCounter();
+            return;
+        }
+
+        if (!moveButton) {
+            return;
+        }
+
+        const items = savedHeroImageItems();
+        const item = moveButton.closest('[data-saved-hero-image]');
+        const index = items.indexOf(item);
+
+        if (moveButton.dataset.moveHeroImage === 'up' && index > 0) {
+            savedHeroImages.insertBefore(item, items[index - 1]);
+        } else if (moveButton.dataset.moveHeroImage === 'down' && index < items.length - 1) {
+            savedHeroImages.insertBefore(items[index + 1], item);
+        }
+
+        renderSavedHeroState();
+    });
+
+    renderSavedHeroState();
+    updateHeroImageCounter();
+}
+
 
             const socialLinks = document.getElementById('social-links');
             const addSocialLink = document.getElementById('add-social-link');

@@ -37,13 +37,13 @@
     ========================== --}}
     <section class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
 
-        <div class="grid grid-cols-1 gap-8 lg:grid-cols-2">
+       <div class="flex justify-center">
 
          
 
 
             {{-- CONTACT FORM --}}
-            <div class="rounded-3xl border border-rose-100 bg-white p-6 shadow-sm sm:p-8">
+           <div class="w-full max-w-2xl rounded-3xl border border-rose-100 bg-white p-6 shadow-sm sm:p-8">
 
                 <h2 class="text-2xl font-bold text-gray-800">
                     Send Us a Message
@@ -187,11 +187,11 @@
             <div class="rounded-2xl bg-gradient-to-r from-rose-100 to-emerald-50 px-6 py-8 text-center">
 
                 <h3 class="text-lg font-bold text-gray-800">
-                    Thank You for Choosing Little Nest 💕
+                    Thank You for Choosing Us 💕
                 </h3>
 
                 <p class="mt-2 text-sm text-gray-600">
-                    Your baby's happiness and comfort mean everything to us.
+                    Your happiness and comfort mean everything to us.
                 </p>
 
             </div>

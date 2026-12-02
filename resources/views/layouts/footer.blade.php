@@ -1,21 +1,4 @@
-{{-- =====================================================
-         FOOTER
-    ===================================================== --}}
-{{-- <footer class="mt-12 border-t border-rose-100/70 bg-white/60 px-6 py-10 backdrop-blur"> --}}
 
-{{-- <footer class="{{ request()->routeIs('categories.show') ? 'mt-0' : 'mt-12' }} border-t border-rose-100/70 bg-white/60 px-6 py-10 backdrop-blur">
-        <div class="mx-auto max-w-7xl text-center">
-            <p class="text-lg font-extrabold tracking-tight text-slate-800">
-                {{ $siteSettings?->company_name ?? 'Little Nest' }}
-            </p>
-            <p class="mt-1 text-sm text-slate-500">
-                Made with <span class="text-rose-400">♥</span> for little ones.
-            </p>
-            <p class="mt-4 text-xs text-slate-400">
-                &copy; {{ date('Y') }} All rights reserved.
-            </p>
-        </div>
-    </footer> --}}
 
 
 {{-- =====================================================
@@ -25,169 +8,157 @@
 <footer class="{{ request()->routeIs('categories.show') ? 'mt-0' : 'mt-12' }} border-t border-rose-100 bg-white">
 
     {{-- Main Footer --}}
-    <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
+    
+{{-- ================= MAIN FOOTER ================= --}}
+<div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8 lg:py-12">
 
-        <div class="grid grid-cols-2 gap-8 md:grid-cols-4 lg:gap-12">
+    <div class="grid grid-cols-2 gap-6 sm:gap-10 lg:gap-20">
 
-            {{-- ================= BRAND ================= --}}
-            <div class="col-span-2 md:col-span-1">
+        {{-- ================= BRAND ================= --}}
+      {{-- ================= BRAND ================= --}}
+<div class="min-w-0">
 
-                <a href="{{ route('home') }}" class="inline-block text-2xl font-extrabold tracking-tight text-slate-800">
-                    {{ $siteSettings?->company_name ?? 'Little Nest' }}
-                </a>
+    <a href="{{ route('home') }}"
+        class="inline-block text-xl font-extrabold tracking-tight text-slate-800 sm:text-2xl">
+        {{ $siteSettings?->company_name ?? 'Little Nest' }}
+    </a>
 
-                <p class="mt-3 max-w-xs text-sm leading-6 text-slate-500">
-                    {{ $siteSettings?->footer_description ?? "Thoughtfully selected baby essentials for your little one's comfort, care and happiness." }}
-                </p>
+    <p class="mt-3 max-w-sm text-sm leading-6 text-slate-500 sm:mt-4 sm:text-base sm:leading-7">
+        {{ $siteSettings?->footer_description ?? "Thoughtfully selected baby essentials for your little one's comfort, care and happiness." }}
+    </p>
 
-                {{-- Social Media --}}
-                <div class="mt-5 flex items-center gap-3">
-                    @foreach ($siteSettings?->social_links ?? [] as $socialLink)
-                    <a href="{{ $socialLink['url'] }}" target="_blank" rel="noopener noreferrer"
-                        aria-label="{{ $socialLink['name'] }}" title="{{ $socialLink['name'] }}"
-                        class="flex h-10 w-10 items-center justify-center rounded-full
-                               bg-rose-50 text-rose-500 transition
-                               hover:bg-rose-500 hover:text-white">
-                        <span class="text-sm font-bold">{{ strtoupper(substr($socialLink['name'], 0, 1)) }}</span>
-                    </a>
-                    @endforeach
-                </div>
+    {{-- Social Media --}}
+    {{-- SOCIAL MEDIA --}}
+@if (!empty($siteSettings?->social_links))
+    <div class="mt-4 flex flex-wrap items-center gap-2 sm:mt-5 sm:gap-3">
 
-            </div>
+        @foreach ($siteSettings->social_links as $socialLink)
 
+            @php
+                $platform = strtolower($socialLink['name']);
+            @endphp
 
-            {{-- ================= CUSTOMER CARE ================= --}}
+            <a href="{{ $socialLink['url'] }}"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="{{ $socialLink['name'] }}"
+                title="{{ $socialLink['name'] }}"
+                class="flex h-9 w-9 items-center justify-center rounded-full
+                       bg-rose-50 text-slate-600 transition duration-300
+                       hover:-translate-y-0.5 hover:bg-rose-500 hover:text-white
+                       sm:h-10 sm:w-10">
 
-            {{-- <ul class="mt-4 space-y-3 text-sm text-slate-500">
+                {{-- FACEBOOK --}}
+                @if (str_contains($platform, 'facebook'))
+                    <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M13.5 21v-8h2.7l.4-3h-3.1V8.1c0-.9.3-1.5 1.6-1.5h1.7V3.9c-.3 0-1.4-.1-2.6-.1-2.6 0-4.3 1.6-4.3 4.5V10H7.2v3h2.7v8h3.6Z"/>
+                    </svg>
 
-    <li>
-        <a href="{{ route('login') }}"
-            class="transition hover:text-rose-500">
-            My Account
-        </a>
-    </li>
+                {{-- INSTAGRAM --}}
+                @elseif (str_contains($platform, 'instagram'))
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor"
+                        stroke-width="1.8" viewBox="0 0 24 24">
+                        <rect x="3" y="3" width="18" height="18" rx="5"/>
+                        <circle cx="12" cy="12" r="4"/>
+                        <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
+                    </svg>
 
-    <li>
-        <a href="{{ route('cart') }}"
-            class="transition hover:text-rose-500">
-            Shopping Cart
-        </a>
-    </li>
+                {{-- WHATSAPP --}}
+                @elseif (str_contains($platform, 'whatsapp'))
+                    <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M20.5 3.5A11.8 11.8 0 0 0 2.2 18.2L.7 23.3l5.3-1.4A11.8 11.8 0 0 0 20.5 3.5ZM12 21a9 9 0 0 1-4.6-1.3l-.3-.2-3.1.8.8-3-.2-.4A9.2 9.2 0 1 1 12 21Zm5-6.8c-.3-.2-1.7-.8-2-.9-.3-.1-.5-.2-.7.1-.5l-.6.7c-.2.2-.4.2-.7.1a7.6 7.6 0 0 1-2.2-1.4 8 8 0 0 1-1.5-1.9c-.2-.3 0-.5.1-.7l.5-.6c.1-.2.1-.4 0-.6l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.3s1 2.6 1.1 2.8c.2.2 1.9 2.9 4.6 4.1.6.3 1.1.5 1.5.6.6.2 1.2.2 1.7.1.5-.1 1.7-.7 1.9-1.4.2-.7.2-1.2.1-1.4-.1-.2-.3-.3-.6-.4Z"/>
+                    </svg>
 
-    <li>
-        <a href="{{ route('checkout') }}"
-            class="transition hover:text-rose-500">
-            Checkout
-        </a>
-    </li>
+                {{-- YOUTUBE --}}
+                @elseif (str_contains($platform, 'youtube'))
+                    <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1C24 15.9 24 12 24 12s0-3.9-.5-5.8ZM9.6 15.1V8.9l5.8 3.1-5.8 3.1Z"/>
+                    </svg>
 
-</ul> --}}
+                {{-- TIKTOK --}}
+                @elseif (str_contains($platform, 'tiktok'))
+                    <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M19.6 7.1a6.4 6.4 0 0 1-4.1-3.8V3h-3.4v12.3a2.8 2.8 0 1 1-2.8-2.8c.3 0 .6 0 .9.1V9.2a6.3 6.3 0 1 0 5.3 6.2V9.2a9.8 9.8 0 0 0 4.1 1V7.1Z"/>
+                    </svg>
 
+                {{-- LINKEDIN --}}
+                @elseif (str_contains($platform, 'linkedin'))
+                    <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M5.2 3.5a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4ZM3.3 9h3.8v12H3.3V9Zm6.1 0h3.6v1.6h.1a4 4 0 0 1 3.6-2c3.8 0 4.5 2.5 4.5 5.7V21h-3.8v-6c0-1.4 0-3.2-2-3.2s-2.3 1.5-2.3 3.1V21H9.4V9Z"/>
+                    </svg>
 
-            {{-- Shopping --}}
-            {{-- <ul class="mt-4 space-y-3 text-sm text-slate-500">
+                {{-- X / TWITTER --}}
+                @elseif (str_contains($platform, 'twitter') || $platform === 'x')
+                    <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3l-5-7.1L5.7 22H2.5l7.3-8.4L1.8 2h6.5l4.5 6.5L18.9 2Zm-1.1 18h1.7L7.2 3.9H5.4L17.8 20Z"/>
+                    </svg>
 
-    <li>
-        <a href="{{ route('home') }}"
-            class="transition hover:text-rose-500">
-            Shop All Products
-        </a>
-    </li>
+                {{-- GENERIC SOCIAL LINK --}}
+                @else
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor"
+                        stroke-width="1.8" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M10 13a5 5 0 0 0 7.1 0l3-3a5 5 0 0 0-7.1-7.1l-1.7 1.7"/>
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M14 11a5 5 0 0 0-7.1 0l-3 3A5 5 0 0 0 11 21.1l1.7-1.7"/>
+                    </svg>
+                @endif
 
-    <li>
-        <a href="{{ route('home') }}"
-            class="transition hover:text-rose-500">
-            Browse Products
-        </a>
-    </li>
+            </a>
 
-    <li>
-        <a href="{{ route('cart') }}"
-            class="transition hover:text-rose-500">
-            View Cart
-        </a>
-    </li>
-
-</ul> --}}
-
-            {{-- ================= POLICIES ================= --}}
-            <div>
-
-                <h3 class="text-sm font-bold text-slate-800">
-                    Policies
-                </h3>
-
-                <ul class="mt-4 space-y-3 text-sm text-slate-500">
-
-                    <li>
-                        <a href="{{ route('policy.privacy') }}" class="transition hover:text-rose-500">
-                            Privacy Policy
-                        </a>
-                    </li>
-
-                    <li>
-                        <a href="{{ route('policy.terms') }}" class="transition hover:text-rose-500">
-                            Terms & Conditions
-                        </a>
-                    </li>
-
-                    <li>
-                        <a href="{{ route('policy.refund') }}" class="transition hover:text-rose-500">
-                            Refund Policy
-                        </a>
-                    </li>
-                    <a href="{{ route('contact') }}" class="transition hover:text-rose-500">
-                        Contact Us
-                    </a>
-
-                </ul>
-
-            </div>
-
-        </div>
-
-
-        {{-- ================= PAYMENT INFORMATION ================= --}}
-        {{-- <div class="mt-10 border-t border-rose-100 pt-6">
-
-            <div class="flex flex-col items-center justify-between gap-4 sm:flex-row">
-
-              
-                <div class="text-center sm:text-left">
-
-                    <p class="text-xs font-semibold text-slate-600">
-                        Payment Methods
-                    </p>
-
-                    <div class="mt-2 flex flex-wrap items-center justify-center gap-2 sm:justify-start">
-
-                        <span class="rounded-md border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600">
-                            Cash on Delivery
-                        </span>
-
-                        <span class="rounded-md border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600">
-                            bKash
-                        </span>
-
-                        <span class="rounded-md border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600">
-                            Nagad
-                        </span>
-
-                    </div>
-
-                </div>
-
-
-         
-                <p class="text-center text-xs text-slate-400 sm:text-right">
-                    Shopping made easy for your little ones.
-                </p>
-
-            </div>
-
-        </div> --}}
+        @endforeach
 
     </div>
+@endif
+</div>
+
+
+        {{-- ================= POLICIES ================= --}}
+       {{-- ================= POLICIES ================= --}}
+<div class="min-w-0">
+
+    <h3 class="text-base font-bold text-slate-800 sm:text-lg">
+        Policies
+    </h3>
+
+    <ul class="mt-4 space-y-3 sm:mt-5 sm:space-y-4">
+
+        <li>
+            <a href="{{ route('policy.privacy') }}"
+                class="text-sm font-medium text-slate-500 transition hover:text-rose-500 sm:text-base">
+                Privacy Policy
+            </a>
+        </li>
+
+        <li>
+            <a href="{{ route('policy.terms') }}"
+                class="text-sm font-medium text-slate-500 transition hover:text-rose-500 sm:text-base">
+                Terms & Conditions
+            </a>
+        </li>
+
+        <li>
+            <a href="{{ route('policy.refund') }}"
+                class="text-sm font-medium text-slate-500 transition hover:text-rose-500 sm:text-base">
+                Refund Policy
+            </a>
+        </li>
+
+        <li>
+            <a href="{{ route('contact') }}"
+                class="text-sm font-medium text-slate-500 transition hover:text-rose-500 sm:text-base">
+                Contact Us
+            </a>
+        </li>
+
+    </ul>
+
+</div>
+
+    </div>
+
+</div>
+
 
 
     {{-- ================= BOTTOM COPYRIGHT ================= --}}
@@ -210,7 +181,8 @@
             </p>
 
             <p class="text-xs text-slate-500">
-                Made with <span class="text-rose-400">♥</span> for little ones.
+                {{-- Made with <span class="text-rose-400">♥</span> for little ones. --}}
+                 Built with care. Driven by quality.
             </p>
 
         </div>

@@ -256,7 +256,7 @@ class AdminController extends Controller
                 ->orderBy('name')
                 ->get(),
             'siteSettings' => SiteSetting::first(),
-            'heroSlides' => HeroSlide::where('is_active', true)->orderBy('sort_order')->get(),
+            'heroSlides' => HeroSlide::orderBy('sort_order')->get(),
         ]);
     }
 
@@ -509,11 +509,15 @@ class AdminController extends Controller
             'social_links.*.name' => ['nullable', 'required_with:social_links.*.url', 'string', 'max:80'],
             'social_links.*.url' => ['nullable', 'required_with:social_links.*.name', 'url:http,https', 'max:2048'],
 
-            // Multiple header image validation
+            'hero_images_manager_present' => ['sometimes', 'accepted'],
+            'existing_hero_images' => ['sometimes', 'array', 'max:10'],
+            'existing_hero_images.*' => ['integer', 'distinct', 'exists:hero_slides,id'],
+            'existing_hero_images_active' => ['sometimes', 'array', 'max:10'],
+            'existing_hero_images_active.*' => ['integer', 'distinct', 'exists:hero_slides,id'],
             'hero_images' => ['nullable', 'array', 'max:10'],
             'hero_images.*' => [
                 'image',
-                'mimes:jpg,jpeg,png,webp,gif',
+                'mimes:jpg,jpeg,png,webp',
                 'max:5120',
             ],
 
@@ -524,6 +528,22 @@ class AdminController extends Controller
                 'max:99999999.99',
             ],
         ]);
+
+        $managingHeroImages = $request->boolean('hero_images_manager_present');
+        $retainedHeroImageIds = array_map('intval', $data['existing_hero_images'] ?? []);
+        $activeHeroImageIds = array_map('intval', $data['existing_hero_images_active'] ?? []);
+
+        if ($managingHeroImages && count($retainedHeroImageIds) + count($request->file('hero_images', [])) > 10) {
+            throw ValidationException::withMessages([
+                'hero_images' => 'You can keep a maximum of 10 homepage images. Remove an image before adding another.',
+            ]);
+        }
+
+        if ($managingHeroImages && array_diff($activeHeroImageIds, $retainedHeroImageIds) !== []) {
+            throw ValidationException::withMessages([
+                'existing_hero_images_active' => 'Only saved images kept in the manager can be shown on the homepage.',
+            ]);
+        }
 
         // Get or create homepage settings
         $settings = SiteSetting::firstOrCreate([]);
@@ -536,6 +556,12 @@ class AdminController extends Controller
         }
 
         unset($data['social_links_present']);
+        unset(
+            $data['hero_images_manager_present'],
+            $data['existing_hero_images'],
+            $data['existing_hero_images_active'],
+            $data['hero_images']
+        );
 
         // Save company information
         foreach (['company_name', 'hero_title', 'hero_description', 'delivery_charge'] as $field) {
@@ -544,38 +570,47 @@ class AdminController extends Controller
             }
         }
 
-        unset($data['hero_images']);
         $settings->update($data);
 
-        // Save multiple header images
-        $images = $request->file('hero_images', []);
+        if ($managingHeroImages) {
+            $removedImagePaths = [];
+            $heroSlides = HeroSlide::query()->get()->keyBy('id');
 
-        $nextOrder = (HeroSlide::max('sort_order') ?? -1) + 1;
+            foreach ($heroSlides as $slide) {
+                if (! in_array($slide->id, $retainedHeroImageIds, true)) {
+                    $removedImagePaths[] = $slide->image;
+                    $slide->delete();
+                }
+            }
 
-        // foreach ($images as $image) {
-        //     HeroSlide::create([
-        //         'image' => $image->store('hero', 'public'),
-        //         'sort_order' => $nextOrder++,
-        //         'is_active' => true,
-        //     ]);
-        // }
+            foreach ($retainedHeroImageIds as $sortOrder => $slideId) {
+                $heroSlides->get($slideId)->update([
+                    'sort_order' => $sortOrder,
+                    'is_active' => in_array($slideId, $activeHeroImageIds, true),
+                ]);
+            }
 
-        // Replace previous header images when new images are uploaded
-        if ($request->hasFile('hero_images')) {
+            foreach ($request->file('hero_images', []) as $index => $image) {
+                HeroSlide::create([
+                    'image' => $image->store('hero', 'public'),
+                    'sort_order' => count($retainedHeroImageIds) + $index,
+                    'is_active' => true,
+                ]);
+            }
 
-            // Delete previous image files from storage
+            foreach ($removedImagePaths as $path) {
+                $this->deleteStoredImage($path);
+            }
+        } elseif ($request->hasFile('hero_images')) {
             $oldSlides = HeroSlide::all();
 
             foreach ($oldSlides as $slide) {
                 $this->deleteStoredImage($slide->image);
             }
 
-            // Delete previous database records
             HeroSlide::query()->delete();
 
-            // Upload and save new images
             foreach ($request->file('hero_images') as $index => $image) {
-
                 HeroSlide::create([
                     'image' => $image->store('hero', 'public'),
                     'sort_order' => $index,
@@ -649,6 +684,11 @@ class AdminController extends Controller
     public function storeProduct(Request $request): RedirectResponse
     {
         $data = $this->validateProduct($request);
+
+        if ($request->hasFile('image')) {
+            $data['image_url'] = $request->file('image')->store('products', 'public');
+        }
+
         $data['images'] = $this->storeProductImages($request);
 
         Product::create($data);
@@ -659,21 +699,59 @@ class AdminController extends Controller
     public function updateProduct(Request $request, Product $product): RedirectResponse|JsonResponse
     {
         $data = $this->validateProduct($request, $product);
-        $previousCoverImage = $request->hasFile('image') ? $product->image_url : null;
-        $previousGalleryImages = [];
 
-        if ($request->hasFile('images')) {
-            $previousGalleryImages = $product->images ?? [];
-            $data['images'] = $this->storeProductImages($request);
+        // Keep only saved gallery images that actually belong to this product.
+        $oldGalleryImages = $product->images ?? [];
+
+        if ($request->boolean('existing_images_present')) {
+            $requestedImages = $request->input('existing_images', []);
+
+            $keptGalleryImages = collect($requestedImages)
+                ->filter(fn ($image) => in_array($image, $oldGalleryImages, true))
+                ->unique()
+                ->values()
+                ->all();
+        } else {
+            // If the image manager marker is missing, preserve the existing gallery.
+            $keptGalleryImages = $oldGalleryImages;
         }
+
+        $newImageFiles = $request->file('images', []);
+        $totalGalleryImages = count($keptGalleryImages) + count($newImageFiles);
+
+        if ($totalGalleryImages > 8) {
+            throw ValidationException::withMessages([
+                'images' => 'A product can have a maximum of 8 gallery images.',
+            ]);
+        }
+
+        $previousCoverImage = null;
+
+        if ($request->hasFile('image')) {
+            $previousCoverImage = $product->image_url;
+            $data['image_url'] = $request->file('image')->store('products', 'public');
+        } elseif ($request->boolean('remove_cover')) {
+            $previousCoverImage = $product->image_url;
+            $data['image_url'] = null;
+        }
+
+        // Store newly uploaded images without deleting the images being kept.
+        $newGalleryImages = $this->storeProductImages($request);
+
+        $data['images'] = array_merge($keptGalleryImages, $newGalleryImages);
+
+        // Find images that the admin removed.
+        $removedGalleryImages = array_diff(
+            $oldGalleryImages,
+            $keptGalleryImages
+        );
 
         $product->update($data);
 
-        // Delete previous images after the product has been updated.
+        // Delete replaced or removed files only after updating the product.
         $this->deleteStoredImage($previousCoverImage);
-        $this->deleteProductImages($previousGalleryImages);
+        $this->deleteProductImages($removedGalleryImages);
 
-        // AJAX request: return JSON instead of redirecting.
         if ($request->expectsJson()) {
             return response()->json([
                 'success' => true,
@@ -715,6 +793,11 @@ class AdminController extends Controller
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:5120'],
             'images' => ['nullable', 'array', 'max:8'],
             'images.*' => ['image', 'mimes:jpg,jpeg,png,webp,gif', 'max:5120'],
+
+            'existing_images_present' => ['sometimes', 'accepted'],
+            'existing_images' => ['nullable', 'array', 'max:8'],
+            'existing_images.*' => ['string', 'max:2048'],
+            'remove_cover' => ['sometimes', 'boolean'],
         ]);
 
         if (! empty($data['category_id'])) {
@@ -732,11 +815,13 @@ class AdminController extends Controller
             }
         }
 
-        unset($data['image'], $data['images']);
-
-        if ($request->hasFile('image')) {
-            $data['image_url'] = $request->file('image')->store('products', 'public');
-        }
+        unset(
+            $data['image'],
+            $data['images'],
+            $data['existing_images'],
+            $data['existing_images_present'],
+            $data['remove_cover']
+        );
 
         return $data;
     }
@@ -789,7 +874,7 @@ class AdminController extends Controller
             'Order #'.$order->id.' deleted successfully.'
         );
     }
-    //footer policy setting
+    // footer policy setting
     // =====================================================
     // POLICY SETTINGS PAGE
     // =====================================================
@@ -802,7 +887,6 @@ class AdminController extends Controller
 
     //     return view('admin.footer.policies-setting', compact('policies'));
     // }
-
 
     public function policiesSettings()
     {
@@ -916,7 +1000,7 @@ class AdminController extends Controller
                 foreach ($sections as $sectionData) {
 
                     // Existing section
-                    if (!empty($sectionData['id'])) {
+                    if (! empty($sectionData['id'])) {
 
                         $section = $policy->sections()
                             ->where('id', $sectionData['id'])
@@ -943,7 +1027,7 @@ class AdminController extends Controller
                 }
 
                 // Delete sections removed from the editor
-                if (!empty($keepSectionIds)) {
+                if (! empty($keepSectionIds)) {
 
                     $policy->sections()
                         ->whereNotIn('id', $keepSectionIds)
@@ -960,7 +1044,6 @@ class AdminController extends Controller
             ->route('admin.footer.policies')
             ->with('success', 'Policies updated successfully!');
     }
-
 
     // ================================
     // CONTACT MESSAGES
@@ -979,16 +1062,14 @@ class AdminController extends Controller
         ));
     }
 
-
     public function showContactMessage(ContactMessage $contactMessage)
     {
         // Mark the message as read when admin opens it
-        if (!$contactMessage->is_read) {
+        if (! $contactMessage->is_read) {
             $contactMessage->update([
                 'is_read' => true,
             ]);
         }
-
 
         return view('admin.contact-messages.show', compact('contactMessage'));
     }

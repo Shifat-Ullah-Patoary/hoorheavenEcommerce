@@ -2,8 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Models\HeroSlide;
 use App\Models\SiteSetting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class SiteSettingsTest extends TestCase
@@ -53,6 +56,113 @@ class SiteSettingsTest extends TestCase
             ->assertRedirect(route('admin.products'));
 
         $this->assertSame([], SiteSetting::firstOrFail()->social_links);
+    }
+
+    public function test_admin_can_manage_homepage_banner_images(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('hero/first.jpg', 'first image');
+        Storage::disk('public')->put('hero/second.jpg', 'second image');
+        Storage::disk('public')->put('hero/third.jpg', 'third image');
+
+        $firstSlide = HeroSlide::create([
+            'image' => 'hero/first.jpg',
+            'sort_order' => 0,
+            'is_active' => true,
+        ]);
+        $secondSlide = HeroSlide::create([
+            'image' => 'hero/second.jpg',
+            'sort_order' => 1,
+            'is_active' => true,
+        ]);
+        $thirdSlide = HeroSlide::create([
+            'image' => 'hero/third.jpg',
+            'sort_order' => 2,
+            'is_active' => true,
+        ]);
+
+        $this->withSession(['is_admin' => true])
+            ->from(route('admin.products'))
+            ->put(route('admin.settings.update'), [
+                'hero_images_manager_present' => '1',
+                'existing_hero_images' => [$thirdSlide->id, $firstSlide->id],
+                'existing_hero_images_active' => [$firstSlide->id],
+                'hero_images' => [UploadedFile::fake()->image('new-banner.webp')],
+            ])
+            ->assertRedirect(route('admin.products'));
+
+        $this->assertDatabaseHas('hero_slides', [
+            'id' => $thirdSlide->id,
+            'sort_order' => 0,
+            'is_active' => false,
+        ]);
+        $this->assertDatabaseHas('hero_slides', [
+            'id' => $firstSlide->id,
+            'sort_order' => 1,
+            'is_active' => true,
+        ]);
+        $this->assertDatabaseMissing('hero_slides', ['id' => $secondSlide->id]);
+        $this->assertDatabaseCount('hero_slides', 3);
+
+        $newSlide = HeroSlide::where('sort_order', 2)->firstOrFail();
+        $this->assertDatabaseHas('hero_slides', [
+            'id' => $newSlide->id,
+            'is_active' => true,
+        ]);
+        Storage::disk('public')->assertExists(['hero/first.jpg', 'hero/third.jpg', $newSlide->image]);
+        Storage::disk('public')->assertMissing('hero/second.jpg');
+    }
+
+    public function test_homepage_banner_manager_rejects_more_than_ten_images_without_changes(): void
+    {
+        Storage::fake('public');
+        $slides = collect(range(1, 10))->map(fn (int $number): HeroSlide => HeroSlide::create([
+            'image' => 'hero/slide-'.$number.'.jpg',
+            'sort_order' => $number - 1,
+            'is_active' => true,
+        ]));
+        $storedHeroFiles = Storage::disk('public')->allFiles('hero');
+
+        $this->withSession(['is_admin' => true])
+            ->from(route('admin.products'))
+            ->put(route('admin.settings.update'), [
+                'hero_images_manager_present' => '1',
+                'existing_hero_images' => $slides->pluck('id')->all(),
+                'existing_hero_images_active' => $slides->pluck('id')->all(),
+                'hero_images' => [UploadedFile::fake()->image('extra-banner.jpg')],
+            ])
+            ->assertRedirect(route('admin.products'))
+            ->assertSessionHasErrors('hero_images');
+
+        $this->assertDatabaseCount('hero_slides', 10);
+        $this->assertSame($storedHeroFiles, Storage::disk('public')->allFiles('hero'));
+    }
+
+    public function test_homepage_banner_manager_rejects_showing_an_image_marked_for_removal(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('hero/banner.jpg', 'banner image');
+        $slide = HeroSlide::create([
+            'image' => 'hero/banner.jpg',
+            'sort_order' => 0,
+            'is_active' => true,
+        ]);
+
+        $this->withSession(['is_admin' => true])
+            ->from(route('admin.products'))
+            ->put(route('admin.settings.update'), [
+                'hero_images_manager_present' => '1',
+                'existing_hero_images' => [],
+                'existing_hero_images_active' => [$slide->id],
+            ])
+            ->assertRedirect(route('admin.products'))
+            ->assertSessionHasErrors('existing_hero_images_active');
+
+        $this->assertDatabaseHas('hero_slides', [
+            'id' => $slide->id,
+            'is_active' => true,
+        ]);
+        Storage::disk('public')->assertExists('hero/banner.jpg');
     }
 
     public function test_social_links_reject_unsafe_urls_and_unexpected_fields(): void
@@ -128,6 +238,8 @@ class SiteSettingsTest extends TestCase
             ->assertSee('Header company description')
             ->assertSee('Footer company description')
             ->assertSee('Add social link')
+            ->assertSee('Homepage banner images')
+            ->assertSee('No homepage banner images yet.')
             ->assertSee('name="social_links[0][name]"', false)
             ->assertSee('value="Instagram"', false)
             ->assertSee('value="https://instagram.com/nest"', false);
