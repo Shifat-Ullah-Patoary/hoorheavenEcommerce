@@ -76,14 +76,14 @@
         <div class="mb-3 flex items-center gap-3">
             <span class="h-1 w-10 rounded-full bg-rose-400"></span>
             <p class="text-xs font-extrabold uppercase tracking-[.18em] text-rose-500">
-                Our collection
+                 Discover More
             </p>
         </div>
-        <h2 class="text-4xl font-extrabold tracking-tighter text-slate-800 sm:text-5xl">
-            Shop the nest
+        <h2 class="text-2xl font-extrabold tracking-tighter text-slate-800 sm:text-5xl">
+              Explore Our Collection
         </h2>
         <p class="mt-3 max-w-md text-slate-500">
-            Hand-picked pieces for tiny hands and tired parents.
+             Discover quality products thoughtfully selected to meet your everyday needs.
         </p>
     </div>
 

@@ -499,6 +499,8 @@ class AdminController extends Controller
     {
         $data = $request->validate([
             'company_name' => ['nullable', 'string', 'max:120'],
+            'logo' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:2048'],
+            'remove_logo' => ['sometimes', 'boolean'],
             'hero_title' => ['nullable', 'string', 'max:180'],
             'hero_description' => ['nullable', 'string', 'max:1000'],
             'header_description' => ['nullable', 'string', 'max:255'],
@@ -529,6 +531,8 @@ class AdminController extends Controller
             ],
         ]);
 
+      
+
         $managingHeroImages = $request->boolean('hero_images_manager_present');
         $retainedHeroImageIds = array_map('intval', $data['existing_hero_images'] ?? []);
         $activeHeroImageIds = array_map('intval', $data['existing_hero_images_active'] ?? []);
@@ -547,6 +551,29 @@ class AdminController extends Controller
 
         // Get or create homepage settings
         $settings = SiteSetting::firstOrCreate([]);
+
+        // Handle logo removal
+        if ($request->boolean('remove_logo')) {
+
+            if ($settings->logo) {
+                Storage::disk('public')->delete($settings->logo);
+            }
+
+            $data['logo'] = null;
+        }
+
+        // Handle new logo upload
+        if ($request->hasFile('logo')) {
+
+            if ($settings->logo) {
+                Storage::disk('public')->delete($settings->logo);
+            }
+
+            $data['logo'] = $request->file('logo')
+                ->store('site/logo', 'public');
+        }
+
+        unset($data['remove_logo']);
 
         if ($request->boolean('social_links_present')) {
             $data['social_links'] = collect($data['social_links'] ?? [])

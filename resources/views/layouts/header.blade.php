@@ -3,19 +3,38 @@
 
             {{-- Brand --}}
             <div class="flex items-center justify-between lg:contents">
-                <a href="{{ route('home') }}" class="group flex items-center gap-2.5">
-                    <span class="grid h-10 w-10 place-items-center rounded-full bg-gradient-to-br from-rose-300 to-rose-400 text-lg font-extrabold text-white shadow-sm transition group-hover:scale-105">
-                        ♡
-                    </span>
-                    <span class="leading-tight">
-                        <span class="block text-xl font-extrabold tracking-tight text-slate-800">
-                            {{ $siteSettings?->company_name ?? 'Little Nest' }}
-                        </span>
-                        <span class="block text-[10px] font-bold uppercase tracking-[.2em] text-rose-400">
-                            {{ $siteSettings?->header_description ?? 'baby shop' }}
-                        </span>
-                    </span>
-                </a>
+             {{-- Brand --}}
+  <a href="{{ route('home') }}" class="group flex items-center gap-2.5">
+
+        {{-- Logo or default icon --}}
+        @if($siteSettings?->logo)
+
+            <img
+                src="{{ asset('storage/' . $siteSettings->logo) }}"
+               alt="{{ ($siteSettings?->company_name ?? 'company Name') . ' Logo' }}"
+                class="h-11 w-auto max-w-[120px] shrink-0 object-contain"
+            >
+
+        @else
+
+            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gradient-to-br from-rose-300 to-rose-400 text-lg font-extrabold text-white shadow-sm transition group-hover:scale-105">
+                ♡
+            </span>
+
+        @endif
+
+        {{-- Company name and description (always visible) --}}
+        <span class="leading-tight">
+            <span class="block text-xl font-extrabold tracking-tight text-slate-800">
+                {{ $siteSettings?->company_name ?? 'Company Name' }}
+            </span>
+
+            <span class="block text-[10px] font-bold uppercase tracking-[.2em] text-rose-400">
+                {{ $siteSettings?->header_description }}
+            </span>
+        </span>
+
+    </a>
 
                 {{-- category menu button --}}
                 @if (request()->routeIs('home', 'categories.show'))
