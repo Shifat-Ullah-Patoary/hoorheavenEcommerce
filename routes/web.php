@@ -6,6 +6,7 @@ use App\Http\Controllers\ContactController;
 use App\Http\Controllers\OrderPdfController;
 use App\Http\Controllers\StoreController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Admin\ReportController;
 
 Route::get('/', [StoreController::class, 'home'])->name('home');
 Route::get('/category/{category:slug}', [StoreController::class, 'showCategory'])->name('categories.show');
@@ -68,6 +69,33 @@ Route::middleware('admin')->prefix('admin')->name('admin.')->group(function (): 
 
     Route::delete('/contact-messages/{contactMessage}', [AdminController::class, 'deleteContactMessage'])
         ->name('contact-messages.destroy');
+
+    // Reports
+    Route::get('/reports', [ReportController::class, 'index'])
+        ->name('reports.index');
+
+    Route::get('/reports/sales', [ReportController::class, 'sales'])
+        ->name('reports.sales');
+
+    // Order Report
+    Route::get('/reports/orders', [ReportController::class, 'orders'])
+        ->name('reports.orders');
+
+    // Product & Inventory Report
+    Route::get('/reports/products', [ReportController::class, 'products'])
+        ->name('reports.products');
+
+    // Category Report
+    Route::get('/reports/categories', [ReportController::class, 'categories'])
+        ->name('reports.categories');
+
+    // Customer Report
+    Route::get('/reports/customers', [ReportController::class, 'customers'])
+        ->name('reports.customers');
+
+    // Financial Report
+    Route::get('/reports/financial', [ReportController::class, 'financial'])
+        ->name('reports.financial');
 });
 
 

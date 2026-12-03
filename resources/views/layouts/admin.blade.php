@@ -140,9 +140,16 @@
 
 </a>
 
-                    <a class="rounded-lg px-4 py-3 transition hover:bg-white/10" href="#reports">
-                        Sales reports
-                    </a>
+                    <a class="rounded-lg px-4 py-3 transition hover:bg-white/10
+    {{ request()->routeIs('admin.reports.*') ? 'bg-white/10 text-white' : '' }}"
+    href="{{ route('admin.reports.index') }}">
+
+    <span class="flex items-center gap-3">
+        <i class="fa-solid fa-chart-pie"></i>
+        Reports
+    </span>
+
+</a>
                 </nav>
 
                 <form class="mt-8 border-t border-white/10 pt-5" method="post" action="{{ route('admin.logout') }}">
