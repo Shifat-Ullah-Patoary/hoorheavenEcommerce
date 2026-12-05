@@ -15,7 +15,9 @@ class OrderPdfController extends Controller
             fn ($item) => $item->price * $item->quantity
         );
 
-        $deliveryCharge = $order->total - $subtotal;
+        $deliveryCharge = $order->delivery_charge !== null
+            ? (float) $order->delivery_charge
+            : (float) $order->total - $subtotal;
 
         $pdf = Pdf::loadView('pdf.order-confirmation', compact(
             'order',

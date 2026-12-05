@@ -17,6 +17,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -102,7 +103,7 @@ class StoreController extends Controller
 
         $category->load([
             'parent',
-            'children' => fn(HasMany $query) => $query->where('is_active', true),
+            'children' => fn (HasMany $query) => $query->where('is_active', true),
         ]);
 
         if ($category->parent && ! $category->parent->is_active) {
@@ -113,7 +114,7 @@ class StoreController extends Controller
         $categories = Category::whereNull('parent_id')
             ->where('is_active', true)
             ->with([
-                'children' => fn(HasMany $query) => $query
+                'children' => fn (HasMany $query) => $query
                     ->where('is_active', true)
                     ->orderBy('name'),
             ])
@@ -134,11 +135,10 @@ class StoreController extends Controller
             'category' => $category,
             'categories' => $categories,
             'products' => $products,
-            'title' => $category->name . ' | Little Nest',
+            'title' => $category->name.' | Little Nest',
             'siteSettings' => SiteSetting::first(),
         ]);
     }
-
 
     public function showProduct(Product $product): View
     {
@@ -202,7 +202,7 @@ class StoreController extends Controller
         $products = Product::whereIn('id', array_keys($cart))->get()->keyBy('id');
         // $subtotal = collect($cart)->sum(fn ($quantity, $id) => $products->get($id)?->price * $quantity);
         $subtotal = collect($cart)->sum(
-            fn($quantity, $id) => ($products->get($id)?->current_price ?? 0) * $quantity
+            fn ($quantity, $id) => ($products->get($id)?->current_price ?? 0) * $quantity
         );
         $deliveryCharge = (float) (SiteSetting::first()?->delivery_charge ?? 0);
         $total = $subtotal + $deliveryCharge;
@@ -271,7 +271,9 @@ class StoreController extends Controller
                 fn ($item) => $item->price * $item->quantity
             );
 
-            $deliveryCharge = $placedOrder->total - $subtotal;
+            $deliveryCharge = $placedOrder->delivery_charge !== null
+                ? (float) $placedOrder->delivery_charge
+                : (float) $placedOrder->total - $subtotal;
             $pdfUrl = route('orders.pdf', ['order' => $placedOrder->id]);
 
             return view('checkout', [
@@ -303,27 +305,76 @@ class StoreController extends Controller
 
         $products = Product::whereIn('id', array_keys($cart))->get()->keyBy('id');
         $subtotal = collect($cart)->sum(
-            fn ($qty, $id) => ($products->get($id)?->current_price  ?? 0) * $qty
+            fn ($qty, $id) => ($products->get($id)?->current_price ?? 0) * $qty
         );
-        $deliveryCharge = (float) (SiteSetting::first()?->delivery_charge ?? 0);
+        $siteSettings = SiteSetting::first();
+        $deliveryOptionMode = (int) ($siteSettings?->delivery_option_mode ?? 1);
+        $deliveryOptions = $deliveryOptionMode === 2
+            ? [
+                'option_1' => [
+                    'name' => $siteSettings?->delivery_option_1_name ?: 'Delivery option 1',
+                    'charge' => (float) ($siteSettings?->delivery_option_1_charge ?? $siteSettings?->delivery_charge ?? 0),
+                ],
+                'option_2' => [
+                    'name' => $siteSettings?->delivery_option_2_name ?: 'Delivery option 2',
+                    'charge' => (float) ($siteSettings?->delivery_option_2_charge ?? 0),
+                ],
+            ]
+            : [
+                'option_1' => [
+                    'name' => $siteSettings?->delivery_option_1_name ?: 'Standard Delivery',
+                    'charge' => (float) ($siteSettings?->delivery_option_1_charge ?? $siteSettings?->delivery_charge ?? 0),
+                ],
+            ];
+        $deliveryCharge = $deliveryOptionMode === 2
+            ? 0
+            : (float) $deliveryOptions['option_1']['charge'];
         $total = $subtotal + $deliveryCharge;
 
-        return view('checkout', compact('cart', 'products', 'subtotal', 'deliveryCharge', 'total'));
+        return view('checkout', compact(
+            'cart',
+            'products',
+            'subtotal',
+            'deliveryCharge',
+            'total',
+            'deliveryOptionMode',
+            'deliveryOptions'
+        ));
     }
 
     public function placeOrder(Request $request): RedirectResponse
     {
+        $siteSettings = SiteSetting::first();
+        $deliveryOptionMode = (int) ($siteSettings?->delivery_option_mode ?? 1);
+        $availableDeliveryOptions = $deliveryOptionMode === 2
+            ? ['option_1', 'option_2']
+            : ['option_1'];
+
         $data = $request->validate([
             'customer_name' => ['required', 'string', 'max:120'],
             'address' => ['required', 'string', 'max:500'],
             'mobile' => ['required', 'string', 'max:30'],
+            'delivery_option' => [
+                $deliveryOptionMode === 2 ? 'required' : 'nullable',
+                'string',
+                Rule::in($availableDeliveryOptions),
+            ],
         ]);
 
         $cart = $request->session()->get('cart', []);
         abort_if(empty($cart), 422, 'Your cart is empty.');
-        $deliveryCharge = (float) (SiteSetting::first()?->delivery_charge ?? 0);
 
-        $order = DB::transaction(function () use ($data, $cart, $deliveryCharge): Order {
+        $deliveryOptionKey = $deliveryOptionMode === 2
+            ? $data['delivery_option']
+            : 'option_1';
+        $deliveryOptionName = $deliveryOptionKey === 'option_2'
+            ? ($siteSettings?->delivery_option_2_name ?: 'Delivery option 2')
+            : ($siteSettings?->delivery_option_1_name ?: 'Standard Delivery');
+        $deliveryCharge = $deliveryOptionKey === 'option_2'
+            ? (float) ($siteSettings?->delivery_option_2_charge ?? 0)
+            : (float) ($siteSettings?->delivery_option_1_charge ?? $siteSettings?->delivery_charge ?? 0);
+
+        $order = DB::transaction(function () use ($data, $cart, $deliveryOptionName, $deliveryCharge): Order {
             $products = Product::whereIn('id', array_keys($cart))
                 ->lockForUpdate()
                 ->get()
@@ -340,11 +391,11 @@ class StoreController extends Controller
 
                 $quantity = (int) $quantity;
                 $this->ensureStockAvailable($product, $quantity, 'cart');
-                $subtotal += $product->current_price  * $quantity;
+                $subtotal += $product->current_price * $quantity;
                 $items[] = [
                     'product_id' => $product->id,
                     'product_name' => $product->name,
-                    'price' => $product->current_price ,
+                    'price' => $product->current_price,
                     'quantity' => $quantity,
                 ];
             }
@@ -352,6 +403,8 @@ class StoreController extends Controller
                 ...$data,
                 'user_id' => Auth::id(),
                 'total' => $subtotal + $deliveryCharge,
+                'delivery_option_name' => $deliveryOptionName,
+                'delivery_charge' => $deliveryCharge,
             ]);
             $order->items()->createMany($items);
 
@@ -400,7 +453,7 @@ class StoreController extends Controller
         }
     }
 
-    //footer policy pages
+    // footer policy pages
     public function privacyPolicy()
     {
         $policy = PolicyPage::with('sections')
@@ -409,6 +462,7 @@ class StoreController extends Controller
 
         return view('policies.privacy-policy', compact('policy'));
     }
+
     public function refundPolicy()
     {
         $policy = PolicyPage::with('sections')
@@ -417,6 +471,7 @@ class StoreController extends Controller
 
         return view('policies.refund-policy', compact('policy'));
     }
+
     public function termsAndConditions()
     {
         $policy = PolicyPage::with('sections')

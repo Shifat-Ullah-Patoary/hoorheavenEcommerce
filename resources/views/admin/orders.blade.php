@@ -220,6 +220,22 @@
                 </div>
 
                 <div class="flex-shrink-0 text-left sm:text-right">
+                    @php($orderSubtotal = $order->items->sum(fn ($item) => $item->price * $item->quantity))
+                    @php($orderDeliveryCharge = $order->delivery_charge !== null
+                        ? (float) $order->delivery_charge
+                        : (float) $order->total - $orderSubtotal)
+                    <p class="text-xs text-slate-500">
+                        Subtotal {{ number_format($orderSubtotal, 2) }} ৳
+                    </p>
+                    @if ($order->delivery_option_name)
+                        <p class="mt-1 text-xs font-semibold text-slate-600">
+                            {{ $order->delivery_option_name }} · {{ number_format($orderDeliveryCharge, 2) }} ৳
+                        </p>
+                    @else
+                        <p class="mt-1 text-xs text-slate-500">
+                            Delivery {{ number_format($orderDeliveryCharge, 2) }} ৳
+                        </p>
+                    @endif
                     <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total</p>
                     <strong class="block text-2xl font-extrabold text-slate-800">
                         {{ number_format($order->total, 2) }} ৳

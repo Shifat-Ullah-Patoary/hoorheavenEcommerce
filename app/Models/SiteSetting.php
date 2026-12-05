@@ -13,6 +13,11 @@ class SiteSetting extends Model
         'hero_description',
         'hero_image',
         'delivery_charge',
+        'delivery_option_mode',
+        'delivery_option_1_name',
+        'delivery_option_1_charge',
+        'delivery_option_2_name',
+        'delivery_option_2_charge',
         'header_description',
         'footer_description',
         'social_links',
@@ -20,6 +25,9 @@ class SiteSetting extends Model
 
     protected $casts = [
         'delivery_charge' => 'decimal:2',
+        'delivery_option_mode' => 'integer',
+        'delivery_option_1_charge' => 'decimal:2',
+        'delivery_option_2_charge' => 'decimal:2',
         'social_links' => 'array',
     ];
 }

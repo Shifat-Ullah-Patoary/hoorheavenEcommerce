@@ -98,19 +98,46 @@ class AdminController extends Controller
 
     public function createOrder(): View
     {
+        $siteSettings = SiteSetting::first();
+        $deliveryOptionMode = (int) ($siteSettings?->delivery_option_mode ?? 1);
+        $deliveryOptions = $deliveryOptionMode === 2
+            ? [
+                'option_1' => [
+                    'name' => $siteSettings?->delivery_option_1_name ?: 'Delivery option 1',
+                    'charge' => (float) ($siteSettings?->delivery_option_1_charge ?? $siteSettings?->delivery_charge ?? 0),
+                ],
+                'option_2' => [
+                    'name' => $siteSettings?->delivery_option_2_name ?: 'Delivery option 2',
+                    'charge' => (float) ($siteSettings?->delivery_option_2_charge ?? 0),
+                ],
+            ]
+            : [
+                'option_1' => [
+                    'name' => $siteSettings?->delivery_option_1_name ?: 'Standard Delivery',
+                    'charge' => (float) ($siteSettings?->delivery_option_1_charge ?? $siteSettings?->delivery_charge ?? 0),
+                ],
+            ];
+
         return view('admin.orders.create', [
             'products' => Product::query()
                 ->where('is_active', true)
                 ->where('stock', '>', 0)
                 ->orderBy('name')
                 ->get(),
-            'deliveryCharge' => (float) (SiteSetting::query()->value('delivery_charge') ?? 0),
+            'deliveryOptionMode' => $deliveryOptionMode,
+            'deliveryOptions' => $deliveryOptions,
+            'deliveryCharge' => $deliveryOptionMode === 2 ? 0 : (float) $deliveryOptions['option_1']['charge'],
         ]);
     }
 
     public function storeOrder(Request $request): RedirectResponse
     {
-        // dd($request->all());
+        $siteSettings = SiteSetting::first();
+        $deliveryOptionMode = (int) ($siteSettings?->delivery_option_mode ?? 1);
+        $availableDeliveryOptions = $deliveryOptionMode === 2
+            ? ['option_1', 'option_2']
+            : ['option_1'];
+
         $data = $request->validate([
             'customer_name' => ['required', 'string', 'max:120'],
             'address' => ['required', 'string', 'max:500'],
@@ -118,12 +145,27 @@ class AdminController extends Controller
             'source' => ['required', Rule::in(['whatsapp', 'messenger', 'other'])],
             'source_details' => ['nullable', 'required_if:source,other', 'string', 'max:120'],
             'status' => ['required', Rule::in(['new', 'confirmed', 'shipped', 'cancelled', 'complete'])],
+            'delivery_option' => [
+                $deliveryOptionMode === 2 ? 'required' : 'nullable',
+                'string',
+                Rule::in($availableDeliveryOptions),
+            ],
             'items' => ['required', 'array', 'min:1', 'max:20'],
             'items.*.product_id' => ['required', 'integer', 'distinct', 'exists:products,id'],
             'items.*.quantity' => ['required', 'integer', 'min:1', 'max:99'],
         ]);
 
-        $order = DB::transaction(function () use ($data): Order {
+        $deliveryOptionKey = $deliveryOptionMode === 2
+            ? $data['delivery_option']
+            : 'option_1';
+        $deliveryOptionName = $deliveryOptionKey === 'option_2'
+            ? ($siteSettings?->delivery_option_2_name ?: 'Delivery option 2')
+            : ($siteSettings?->delivery_option_1_name ?: 'Standard Delivery');
+        $deliveryCharge = $deliveryOptionKey === 'option_2'
+            ? (float) ($siteSettings?->delivery_option_2_charge ?? 0)
+            : (float) ($siteSettings?->delivery_option_1_charge ?? $siteSettings?->delivery_charge ?? 0);
+
+        $order = DB::transaction(function () use ($data, $deliveryOptionName, $deliveryCharge): Order {
             $products = Product::query()
                 ->whereIn('id', collect($data['items'])->pluck('product_id'))
                 ->orderBy('id')
@@ -159,12 +201,13 @@ class AdminController extends Controller
                 ];
             }
 
-            $deliveryCharge = (float) (SiteSetting::query()->value('delivery_charge') ?? 0);
             $order = Order::create([
                 'customer_name' => $data['customer_name'],
                 'address' => $data['address'],
                 'mobile' => $data['mobile'],
                 'total' => $subtotal + $deliveryCharge,
+                'delivery_option_name' => $deliveryOptionName,
+                'delivery_charge' => $deliveryCharge,
                 'status' => $data['status'],
                 'source' => $data['source'],
                 'source_details' => $data['source'] === 'other' ? $data['source_details'] : null,
@@ -529,9 +572,12 @@ class AdminController extends Controller
                 'min:0',
                 'max:99999999.99',
             ],
+            'delivery_option_mode' => ['sometimes', 'integer', 'in:1,2'],
+            'delivery_option_1_name' => ['sometimes', 'required', 'string', 'max:120'],
+            'delivery_option_1_charge' => ['sometimes', 'required', 'numeric', 'min:0', 'max:99999999.99'],
+            'delivery_option_2_name' => ['required_if:delivery_option_mode,2', 'nullable', 'string', 'max:120'],
+            'delivery_option_2_charge' => ['required_if:delivery_option_mode,2', 'nullable', 'numeric', 'min:0', 'max:99999999.99'],
         ]);
-
-      
 
         $managingHeroImages = $request->boolean('hero_images_manager_present');
         $retainedHeroImageIds = array_map('intval', $data['existing_hero_images'] ?? []);
@@ -551,6 +597,16 @@ class AdminController extends Controller
 
         // Get or create homepage settings
         $settings = SiteSetting::firstOrCreate([]);
+        $deliveryOptionMode = (int) ($data['delivery_option_mode'] ?? $settings->delivery_option_mode ?? 1);
+
+        $data['delivery_option_mode'] = $deliveryOptionMode;
+        $data['delivery_option_1_name'] = trim((string) ($data['delivery_option_1_name'] ?? $settings->delivery_option_1_name ?? 'Standard Delivery'));
+        $data['delivery_option_1_charge'] = $data['delivery_option_1_charge'] ?? $data['delivery_charge'] ?? $settings->delivery_option_1_charge ?? 0;
+        $data['delivery_charge'] = $data['delivery_option_1_charge'];
+
+        if ($deliveryOptionMode === 1) {
+            unset($data['delivery_option_2_name'], $data['delivery_option_2_charge']);
+        }
 
         // Handle logo removal
         if ($request->boolean('remove_logo')) {
@@ -591,7 +647,7 @@ class AdminController extends Controller
         );
 
         // Save company information
-        foreach (['company_name', 'hero_title', 'hero_description', 'delivery_charge'] as $field) {
+        foreach (['company_name', 'hero_title', 'hero_description', 'delivery_option_mode', 'delivery_option_1_name', 'delivery_option_1_charge', 'delivery_option_2_name', 'delivery_option_2_charge'] as $field) {
             if (! $request->filled($field)) {
                 unset($data[$field]);
             }

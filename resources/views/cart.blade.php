@@ -160,6 +160,23 @@
                             </div>
                         @endif
                     @endforeach
+     {{-- Actions --}}
+                    <div
+                        class="flex flex-col gap-3 border-t border-rose-100 bg-slate-50/40 px-6 py-5 sm:flex-row sm:justify-end">
+                        <button type="submit"
+                            class="inline-flex items-center justify-center gap-2 rounded-full border border-slate-300 bg-white px-6 py-3 font-semibold text-slate-700 transition hover:border-slate-400 hover:bg-slate-50">
+                            Update cart
+                        </button>
+                        <button type="submit" name="proceed_to_checkout" value="1"
+                            class="inline-flex items-center justify-center gap-2 rounded-full bg-rose-400 px-7 py-3 font-bold text-white shadow-lg shadow-rose-200 transition hover:-translate-y-0.5 hover:bg-rose-500 hover:shadow-rose-300">
+                            Proceed to checkout <span aria-hidden="true">→</span>
+                        </button>
+                        {{-- <a href="{{ route('checkout') }}"
+                       class="inline-flex items-center justify-center gap-2 rounded-full bg-rose-400 px-7 py-3 font-bold text-white shadow-lg shadow-rose-200 transition hover:-translate-y-0.5 hover:bg-rose-500 hover:shadow-rose-300">
+                        Proceed to checkout <span aria-hidden="true">→</span>
+                    </a> --}}
+                    </div>
+                    
                 </div>
 
                 {{-- =====================================================
@@ -167,11 +184,11 @@
             ===================================================== --}}
                 <div class="mt-8 overflow-hidden rounded-3xl border border-rose-100 bg-white shadow-sm">
 
-                    <div class="border-b border-rose-100 bg-gradient-to-r from-rose-50/60 to-emerald-50/40 px-6 py-5">
+                    {{-- <div class="border-b border-rose-100 bg-gradient-to-r from-rose-50/60 to-emerald-50/40 px-6 py-5">
                         <h2 class="text-lg font-bold text-slate-800">Order Summary</h2>
-                    </div>
+                    </div> --}}
 
-                    <div class="space-y-3 px-6 py-6 text-sm">
+                    {{-- <div class="space-y-3 px-6 py-6 text-sm">
                         <div class="flex justify-between text-slate-600">
                             <span>Subtotal</span>
                             <span class="font-semibold text-slate-800" data-cart-subtotal>
@@ -192,24 +209,24 @@
                                 {{ number_format($total, 2) }}৳
                             </span>
                         </div>
-                    </div>
+                    </div> --}}
 
                     {{-- Actions --}}
-                    <div
-                        class="flex flex-col gap-3 border-t border-rose-100 bg-slate-50/40 px-6 py-5 sm:flex-row sm:justify-end">
-                        <button type="submit"
+                    {{-- <div --}}
+                        {{-- class="flex flex-col gap-3 border-t border-rose-100 bg-slate-50/40 px-6 py-5 sm:flex-row sm:justify-end"> --}}
+                        {{-- <button type="submit"
                             class="inline-flex items-center justify-center gap-2 rounded-full border border-slate-300 bg-white px-6 py-3 font-semibold text-slate-700 transition hover:border-slate-400 hover:bg-slate-50">
                             Update cart
                         </button>
                         <button type="submit" name="proceed_to_checkout" value="1"
                             class="inline-flex items-center justify-center gap-2 rounded-full bg-rose-400 px-7 py-3 font-bold text-white shadow-lg shadow-rose-200 transition hover:-translate-y-0.5 hover:bg-rose-500 hover:shadow-rose-300">
                             Proceed to checkout <span aria-hidden="true">→</span>
-                        </button>
+                        </button> --}}
                         {{-- <a href="{{ route('checkout') }}"
                        class="inline-flex items-center justify-center gap-2 rounded-full bg-rose-400 px-7 py-3 font-bold text-white shadow-lg shadow-rose-200 transition hover:-translate-y-0.5 hover:bg-rose-500 hover:shadow-rose-300">
                         Proceed to checkout <span aria-hidden="true">→</span>
                     </a> --}}
-                    </div>
+                    {{-- </div> --}}
                 </div>
 
             </form>

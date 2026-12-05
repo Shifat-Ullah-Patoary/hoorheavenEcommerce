@@ -31,7 +31,9 @@
             $errorTab = $has(['social_links', 'footer_description'])
                 ? 'footer'
                 : ($has([
-                    'company_name', 'delivery_charge', 'logo', 'remove_logo', 'hero_title',
+                    'company_name', 'delivery_charge', 'delivery_option_mode', 'delivery_option_1_name',
+                    'delivery_option_1_charge', 'delivery_option_2_name', 'delivery_option_2_charge',
+                    'logo', 'remove_logo', 'hero_title',
                     'header_description', 'hero_description', 'hero_images', 'existing_hero_images',
                 ])
                     ? 'header'
@@ -43,6 +45,7 @@
         $socialLinks = is_array($socialLinks) ? $socialLinks : [];
         $socialLinks = array_values(array_filter($socialLinks, 'is_array'));
         $socialLinks = count($socialLinks) > 0 ? $socialLinks : [['name' => '', 'url' => '']];
+        $deliveryOptionMode = (int) old('delivery_option_mode', $siteSettings?->delivery_option_mode ?? 1);
     @endphp
 
     <div class="space-y-6" data-tabs data-error-tab="{{ $errorTab }}">
@@ -120,12 +123,51 @@
                                 value="{{ old('company_name', $siteSettings?->company_name ?? 'Company Name') }}">
                         </div>
 
+                        <fieldset class="md:col-span-2 rounded-xl border border-slate-200 p-4">
+                            <legend class="px-2 text-sm font-bold text-slate-700">Number of delivery options</legend>
+                            <div class="grid gap-3 sm:grid-cols-2">
+                                <label class="flex cursor-pointer items-center gap-3 rounded-lg border border-slate-200 p-3">
+                                    <input type="radio" name="delivery_option_mode" value="1"
+                                        @checked($deliveryOptionMode === 1) data-delivery-option-mode>
+                                    <span class="text-sm font-semibold text-slate-700">1 Delivery Option</span>
+                                </label>
+                                <label class="flex cursor-pointer items-center gap-3 rounded-lg border border-slate-200 p-3">
+                                    <input type="radio" name="delivery_option_mode" value="2"
+                                        @checked($deliveryOptionMode === 2) data-delivery-option-mode>
+                                    <span class="text-sm font-semibold text-slate-700">2 Delivery Options</span>
+                                </label>
+                            </div>
+                        </fieldset>
+                    </div>
+
+                    <div class="grid gap-5 md:grid-cols-2" data-delivery-option-one>
                         <div>
-                            <label for="delivery_charge" class="{{ $label }}">Delivery charge (৳)</label>
-                            <input id="delivery_charge" name="delivery_charge" type="number" min="0"
-                                step="0.01" class="{{ $input }}"
-                                value="{{ old('delivery_charge', $siteSettings?->delivery_charge ?? 0) }}">
-                            <p class="{{ $hint }}">Added to every order.</p>
+                            <label for="delivery_option_1_name" class="{{ $label }}">Delivery option 1 name</label>
+                            <input id="delivery_option_1_name" name="delivery_option_1_name" class="{{ $input }}"
+                                maxlength="120" required
+                                value="{{ old('delivery_option_1_name', $siteSettings?->delivery_option_1_name ?? 'Standard Delivery') }}">
+                        </div>
+                        <div>
+                            <label for="delivery_option_1_charge" class="{{ $label }}">Delivery option 1 charge (৳)</label>
+                            <input id="delivery_option_1_charge" name="delivery_option_1_charge" type="number" min="0"
+                                step="0.01" max="99999999.99" required class="{{ $input }}"
+                                value="{{ old('delivery_option_1_charge', $siteSettings?->delivery_option_1_charge ?? $siteSettings?->delivery_charge ?? 0) }}">
+                        </div>
+                    </div>
+
+                    <div class="grid gap-5 md:grid-cols-2" data-delivery-option-two
+                        @if ($deliveryOptionMode !== 2) hidden @endif>
+                        <div>
+                            <label for="delivery_option_2_name" class="{{ $label }}">Delivery option 2 name</label>
+                            <input id="delivery_option_2_name" name="delivery_option_2_name" class="{{ $input }}"
+                                maxlength="120" @if ($deliveryOptionMode === 2) required @endif
+                                value="{{ old('delivery_option_2_name', $siteSettings?->delivery_option_2_name ?? '') }}">
+                        </div>
+                        <div>
+                            <label for="delivery_option_2_charge" class="{{ $label }}">Delivery option 2 charge (৳)</label>
+                            <input id="delivery_option_2_charge" name="delivery_option_2_charge" type="number" min="0"
+                                step="0.01" max="99999999.99" @if ($deliveryOptionMode === 2) required @endif class="{{ $input }}"
+                                value="{{ old('delivery_option_2_charge', $siteSettings?->delivery_option_2_charge ?? 0) }}">
                         </div>
                     </div>
 
@@ -321,8 +363,7 @@
                                 <p class="{{ $hint }}">Add a platform name and its full https:// or http:// URL.
                                 </p>
                             </div>
-                            <button type="button" id="add-social-link" class="{{ $btnDanger }}">Add social
-                                link</button>
+                            <button type="button" id="add-social-link" class="{{ $btnDanger }}">Add social link</button>
                         </div>
 
                         <input type="hidden" name="social_links_present" value="1">
@@ -611,6 +652,35 @@
                     }, true);
                 }
             }
+
+
+            /* =====================================================
+               DELIVERY OPTIONS
+            ===================================================== */
+            const deliveryModeInputs = Array.from(document.querySelectorAll('[data-delivery-option-mode]'));
+            const deliveryOptionTwo = document.querySelector('[data-delivery-option-two]');
+            const deliveryOptionTwoName = document.getElementById('delivery_option_2_name');
+            const deliveryOptionTwoCharge = document.getElementById('delivery_option_2_charge');
+
+            function updateDeliveryOptionVisibility() {
+                const selectedMode = deliveryModeInputs.find(input => input.checked);
+                const showTwoOptions = selectedMode?.value === '2';
+
+                if (deliveryOptionTwo) {
+                    deliveryOptionTwo.hidden = !showTwoOptions;
+                }
+
+                if (deliveryOptionTwoName) {
+                    deliveryOptionTwoName.required = showTwoOptions;
+                }
+
+                if (deliveryOptionTwoCharge) {
+                    deliveryOptionTwoCharge.required = showTwoOptions;
+                }
+            }
+
+            deliveryModeInputs.forEach(input => input.addEventListener('change', updateDeliveryOptionVisibility));
+            updateDeliveryOptionVisibility();
 
 
             /* =====================================================

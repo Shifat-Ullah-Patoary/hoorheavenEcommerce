@@ -14,12 +14,17 @@ class Order extends Model
         'address',
         'mobile',
         'total',
+        'delivery_option_name',
+        'delivery_charge',
         'status',
         'source',
         'source_details',
     ];
 
-    protected $casts = ['total' => 'decimal:2'];
+    protected $casts = [
+        'total' => 'decimal:2',
+        'delivery_charge' => 'decimal:2',
+    ];
 
     public function items(): HasMany
     {

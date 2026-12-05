@@ -63,6 +63,15 @@
                     </span>
                 </div>
 
+                @if ($placedOrder->delivery_option_name)
+                    <div class="flex justify-between gap-4">
+                        <span class="text-slate-500">Delivery option</span>
+                        <span class="text-right font-semibold text-slate-800">
+                            {{ $placedOrder->delivery_option_name }}
+                        </span>
+                    </div>
+                @endif
+
             </div>
         </div>
 
@@ -174,6 +183,7 @@
 
             {{-- FORM --}}
             <form id="checkout-form" method="post" action="{{ route('checkout.place') }}"
+                data-subtotal="{{ $subtotal }}"
                 class="lg:col-span-3 rounded-3xl border border-rose-100 bg-white p-7 shadow-sm sm:p-8">
 
                 @csrf
@@ -232,6 +242,122 @@
                     @enderror
                 </label>
 
+             
+
+<fieldset class="mb-6">
+    <legend class="mb-3 text-sm font-bold text-slate-700">
+        Choose your delivery option
+    </legend>
+
+    {{-- SINGLE DELIVERY OPTION MODE --}}
+    @if (($deliveryOptionMode ?? 1) === 1)
+
+        @php
+            $singleOption = $deliveryOptions['option_1'];
+        @endphp
+
+        <input
+            type="hidden"
+            name="delivery_option"
+            value="option_1"
+        >
+
+        <div class="delivery-single-card rounded-2xl border-2 border-rose-500 bg-rose-50 p-4 shadow-sm">
+
+            <div class="flex items-center justify-between gap-4">
+
+                <div>
+                    <p class="font-bold text-slate-800">
+                        {{ $singleOption['name'] }}
+                    </p>
+
+                    <p class="mt-1 text-xs text-slate-500">
+                        Delivery charge
+                    </p>
+                </div>
+
+                <span class="text-lg font-extrabold text-rose-600">
+                    {{ number_format($singleOption['charge'], 2) }}৳
+                </span>
+
+            </div>
+
+        </div>
+
+    {{-- TWO DELIVERY OPTION MODE --}}
+    @else
+
+        @php
+            $selectedDeliveryOption = old('delivery_option', 'option_1');
+        @endphp
+
+        <div class="grid gap-3 sm:grid-cols-2">
+
+            @foreach ($deliveryOptions as $optionKey => $option)
+
+                <label class="block cursor-pointer">
+
+                    <input
+                        type="radio"
+                        name="delivery_option"
+                        value="{{ $optionKey }}"
+                        class="delivery-option-radio sr-only"
+                        data-delivery-charge="{{ $option['charge'] }}"
+                        required
+                        @checked($selectedDeliveryOption === $optionKey)
+                    >
+
+                    <div class="delivery-option-card h-full rounded-2xl border-2 border-slate-200 bg-white p-4 transition-all duration-200">
+
+                        {{-- OPTION NAME AND CHECKMARK --}}
+                        <div class="mb-3 flex items-center justify-between gap-3">
+
+                            <span class="font-bold text-slate-800">
+                                {{ $option['name'] }}
+                            </span>
+
+                            <span class="delivery-check flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 border-slate-300 text-transparent transition-all">
+                                ✓
+                            </span>
+
+                        </div>
+
+                        {{-- DELIVERY CHARGE --}}
+                        <p class="text-xs text-slate-500">
+                            Delivery charge
+                        </p>
+
+                        <div class="mt-2 flex items-center justify-between gap-2">
+
+                            <span class="text-xl font-extrabold text-rose-600">
+                                {{ number_format($option['charge'], 2) }}৳
+                            </span>
+
+                            <span class="delivery-status rounded-full bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-500">
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </label>
+
+            @endforeach
+
+        </div>
+
+        @error('delivery_option')
+            <span class="mt-2 block text-xs font-semibold text-rose-500">
+                {{ $message }}
+            </span>
+        @enderror
+
+    @endif
+
+</fieldset>
+
+
+
                 {{-- Submit --}}
                 <button type="submit"
                     class="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full bg-rose-400 px-7 py-3.5 font-bold text-white shadow-lg shadow-rose-200 transition hover:-translate-y-0.5 hover:bg-rose-500 hover:shadow-rose-300 focus:outline-none focus:ring-2 focus:ring-rose-300 focus:ring-offset-2 sm:w-auto">
@@ -261,14 +387,14 @@
                         </div>
                         <div class="flex justify-between text-slate-600">
                             <span>Delivery charge</span>
-                            <span class="font-semibold text-slate-800">
+                            <span id="checkout-delivery-charge" class="font-semibold text-slate-800">
                                 {{ number_format($deliveryCharge, 2) }}৳
                             </span>
                         </div>
 
                         <div class="mt-4 flex items-center justify-between border-t border-rose-100 pt-4">
                             <span class="text-base font-semibold text-slate-800">Total</span>
-                            <span class="text-2xl font-extrabold text-rose-500">
+                            <span id="checkout-grand-total" class="text-2xl font-extrabold text-rose-500">
                                 {{ number_format($total ?? 0, 2) }}৳
                             </span>
                         </div>
@@ -298,6 +424,37 @@
 
 @endsection
 
+<style>
+    /* Selected delivery card */
+    .delivery-option-radio:checked + .delivery-option-card {
+        border-color: #f43f5e;
+        background-color: #fff1f2;
+        box-shadow: 0 0 0 3px #ffe4e6;
+    }
+
+    /* Selected checkmark */
+    .delivery-option-radio:checked + .delivery-option-card .delivery-check {
+        border-color: #f43f5e;
+        background-color: #f43f5e;
+        color: #ffffff;
+    }
+
+    /* Selected label */
+    .delivery-option-radio:checked + .delivery-option-card .delivery-status {
+        background-color: #f43f5e;
+        color: #ffffff;
+    }
+
+    .delivery-option-radio:checked + .delivery-option-card .delivery-status::after {
+        content: "Selected";
+    }
+
+    .delivery-option-radio:not(:checked) + .delivery-option-card .delivery-status::after {
+        content: "Select option";
+    }
+</style>
+
+
 @push('scripts')
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
@@ -307,10 +464,43 @@
             const hasGsap = typeof gsap !== 'undefined';
 
             /* ============================================================
-               SWEETALERT CONFIRMATION — only on the actual form
+               DELIVERY OPTION LIVE TOTAL
             ============================================================ */
             const checkoutForm = document.getElementById('checkout-form');
+            const deliveryChargeElement = document.getElementById('checkout-delivery-charge');
+            const grandTotalElement = document.getElementById('checkout-grand-total');
+            const deliveryInputs = checkoutForm
+                ? Array.from(checkoutForm.querySelectorAll('input[name="delivery_option"][data-delivery-charge]'))
+                : [];
+            const subtotal = checkoutForm ? Number(checkoutForm.dataset.subtotal || 0) : 0;
+            const formatBdt = value => `${Number(value).toLocaleString('en-BD', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            })}৳`;
 
+            function updateCheckoutTotal(deliveryCharge) {
+                if (deliveryChargeElement) {
+                    deliveryChargeElement.textContent = formatBdt(deliveryCharge);
+                }
+                if (grandTotalElement) {
+                    grandTotalElement.textContent = formatBdt(subtotal + deliveryCharge);
+                }
+            }
+
+            deliveryInputs.forEach(input => {
+                input.addEventListener('change', () => {
+                    updateCheckoutTotal(Number(input.dataset.deliveryCharge || 0));
+                });
+            });
+
+            const initiallySelectedDelivery = deliveryInputs.find(input => input.checked);
+            if (initiallySelectedDelivery) {
+                updateCheckoutTotal(Number(initiallySelectedDelivery.dataset.deliveryCharge || 0));
+            }
+
+            /* ============================================================
+               SWEETALERT CONFIRMATION — only on the actual form
+            ============================================================ */
             if (checkoutForm && typeof Swal !== 'undefined') {
                 checkoutForm.addEventListener('submit', function(e) {
                     e.preventDefault();

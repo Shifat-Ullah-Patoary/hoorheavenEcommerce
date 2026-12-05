@@ -4,12 +4,136 @@ namespace Tests\Feature;
 
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\SiteSetting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class AdminOrderManagementTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_admin_manual_order_automatically_uses_one_delivery_option(): void
+    {
+        SiteSetting::create([
+            'delivery_option_mode' => 1,
+            'delivery_option_1_name' => 'Dhaka City',
+            'delivery_option_1_charge' => '80.00',
+        ]);
+        $product = $this->createProduct();
+
+        $this->withSession(['is_admin' => true])
+            ->post(route('admin.orders.store'), [
+                'customer_name' => 'Website Customer',
+                'address' => 'Dhaka',
+                'mobile' => '01700000000',
+                'source' => 'whatsapp',
+                'status' => 'new',
+                'delivery_option' => 'option_1',
+                'delivery_charge' => '999.00',
+                'items' => [
+                    ['product_id' => $product->id, 'quantity' => 1],
+                ],
+            ])
+            ->assertRedirect(route('admin.orders.new'));
+
+        $this->assertDatabaseHas('orders', [
+            'delivery_option_name' => 'Dhaka City',
+            'delivery_charge' => '80.00',
+            'total' => '100.00',
+        ]);
+    }
+
+    public function test_legacy_order_displays_a_safe_delivery_fallback(): void
+    {
+        $product = $this->createProduct();
+        $order = Order::create([
+            'customer_name' => 'Legacy Customer',
+            'address' => 'Dhaka',
+            'mobile' => '01700000000',
+            'total' => '20.00',
+            'status' => 'new',
+            'source' => 'website',
+        ]);
+        $order->items()->create([
+            'product_id' => $product->id,
+            'product_name' => $product->name,
+            'price' => '20.00',
+            'quantity' => 1,
+        ]);
+
+        $this->withSession(['is_admin' => true])
+            ->get(route('admin.orders.new'))
+            ->assertOk()
+            ->assertSee('Delivery 0.00');
+    }
+
+    public function test_admin_manual_order_uses_the_selected_two_option_charge(): void
+    {
+        SiteSetting::create([
+            'delivery_option_mode' => 2,
+            'delivery_option_1_name' => 'Inside Dhaka',
+            'delivery_option_1_charge' => '80.00',
+            'delivery_option_2_name' => 'Outside Dhaka',
+            'delivery_option_2_charge' => '130.00',
+        ]);
+        $product = $this->createProduct(['stock' => 8]);
+
+        $this->withSession(['is_admin' => true])
+            ->post(route('admin.orders.store'), [
+                'customer_name' => 'Outside Customer',
+                'address' => 'Comilla',
+                'mobile' => '01700000000',
+                'source' => 'whatsapp',
+                'status' => 'new',
+                'delivery_option' => 'option_2',
+                'delivery_charge' => '1.00',
+                'items' => [
+                    ['product_id' => $product->id, 'quantity' => 2],
+                ],
+            ])
+            ->assertRedirect(route('admin.orders.new'));
+
+        $order = Order::firstOrFail();
+
+        $this->assertDatabaseHas('orders', [
+            'id' => $order->id,
+            'delivery_option_name' => 'Outside Dhaka',
+            'delivery_charge' => '130.00',
+            'total' => '170.00',
+        ]);
+        $this->assertSame(6, $product->fresh()->stock);
+    }
+
+    public function test_admin_manual_order_rejects_an_unavailable_delivery_option(): void
+    {
+        SiteSetting::create([
+            'delivery_option_mode' => 2,
+            'delivery_option_1_name' => 'Inside Dhaka',
+            'delivery_option_1_charge' => '80.00',
+            'delivery_option_2_name' => 'Outside Dhaka',
+            'delivery_option_2_charge' => '130.00',
+        ]);
+        $product = $this->createProduct();
+
+        $this->withSession(['is_admin' => true])
+            ->from(route('admin.orders.create'))
+            ->post(route('admin.orders.store'), [
+                'customer_name' => 'Outside Customer',
+                'address' => 'Dhaka',
+                'mobile' => '01700000000',
+                'source' => 'whatsapp',
+                'status' => 'new',
+                'delivery_option' => 'option_3',
+                'items' => [
+                    ['product_id' => $product->id, 'quantity' => 1],
+                ],
+            ])
+            ->assertRedirect(route('admin.orders.create'))
+            ->assertSessionHasErrors('delivery_option');
+
+        $this->assertDatabaseCount('orders', 0);
+        $this->assertSame(5, $product->fresh()->stock);
+    }
 
     public function test_admin_can_create_an_outside_order_and_reduce_product_stock(): void
     {
@@ -68,7 +192,7 @@ class AdminOrderManagementTest extends TestCase
                 'customer_name' => 'Phone Customer',
                 'address' => 'Dhaka',
                 'mobile' => '01700000000',
-                'source' => 'phone',
+                'source' => 'whatsapp',
                 'status' => 'new',
                 'items' => [
                     ['product_id' => $product->id, 'quantity' => 2],
@@ -112,7 +236,7 @@ class AdminOrderManagementTest extends TestCase
                 'customer_name' => 'Phone Customer',
                 'address' => 'Dhaka',
                 'mobile' => '01700000000',
-                'source' => 'phone',
+                'source' => 'whatsapp',
                 'status' => 'new',
                 'items' => [
                     ['product_id' => $product->id, 'quantity' => 2],

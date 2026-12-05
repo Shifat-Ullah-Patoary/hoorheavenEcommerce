@@ -262,6 +262,7 @@
                                         @foreach ($products as $product)
                                             <option
                                                 value="{{ $product->id }}"
+                                                data-price="{{ $product->current_price }}"
                                                 @selected((string) ($item['product_id'] ?? '') === (string) $product->id)
                                             >
                                                 {{ $product->name }}
@@ -356,7 +357,7 @@
                                     </option>
 
                                     @foreach ($products as $product)
-                                        <option value="{{ $product->id }}">
+                                        <option value="{{ $product->id }}" data-price="{{ $product->current_price }}">
                                             {{ $product->name }}
                                             · {{ number_format($product->current_price, 2) }}৳
                                             · {{ $product->stock }} in stock
@@ -402,12 +403,57 @@
 
                 </section>
 
-                {{-- Delivery charge --}}
-                <p class="rounded-xl bg-orange-50 p-4 text-sm text-slate-600">
-                    Delivery charge of
-                    <strong>{{ number_format($deliveryCharge, 2) }}৳</strong>
-                    is added to the order total.
-                </p>
+                <fieldset>
+                    <legend class="mb-3 text-sm font-semibold text-slate-700">Delivery option</legend>
+
+                    @if ($deliveryOptionMode === 1)
+                        @php($singleOption = $deliveryOptions['option_1'])
+                        <input type="hidden" name="delivery_option" value="option_1">
+                        <div class="flex items-center justify-between gap-4 rounded-xl border-2 border-rose-300 bg-rose-50 p-4">
+                            <div>
+                                <p class="font-bold text-slate-800">{{ $singleOption['name'] }}</p>
+                                <p class="mt-1 text-xs text-slate-500">Automatically applied</p>
+                            </div>
+                            <strong class="text-rose-600">{{ number_format($singleOption['charge'], 2) }}৳</strong>
+                        </div>
+                    @else
+                        <div class="grid gap-3 sm:grid-cols-2">
+                            @foreach ($deliveryOptions as $optionKey => $option)
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="delivery_option" value="{{ $optionKey }}"
+                                        class="peer sr-only" required
+                                        data-manual-delivery-charge="{{ $option['charge'] }}"
+                                        @checked(old('delivery_option') === $optionKey)>
+                                    <span class="flex h-full items-center justify-between gap-4 rounded-xl border-2 border-slate-200 bg-white p-4 peer-checked:border-rose-400 peer-checked:bg-rose-50">
+                                        <span>
+                                            <span class="block font-bold text-slate-800">{{ $option['name'] }}</span>
+                                            <span class="mt-1 block text-xs text-slate-500">Delivery charge</span>
+                                        </span>
+                                        <strong class="text-rose-600">{{ number_format($option['charge'], 2) }}৳</strong>
+                                    </span>
+                                </label>
+                            @endforeach
+                        </div>
+                        @error('delivery_option')
+                            <span class="mt-2 block text-xs font-semibold text-rose-500">{{ $message }}</span>
+                        @enderror
+                    @endif
+                </fieldset>
+
+                <div class="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm">
+                    <div class="flex justify-between text-slate-600">
+                        <span>Subtotal</span>
+                        <strong id="manual-order-subtotal" class="text-slate-800">0.00৳</strong>
+                    </div>
+                    <div class="flex justify-between text-slate-600">
+                        <span>Delivery charge</span>
+                        <strong id="manual-order-delivery" class="text-slate-800">{{ number_format($deliveryCharge, 2) }}৳</strong>
+                    </div>
+                    <div class="flex justify-between border-t border-slate-200 pt-2 text-base">
+                        <span class="font-bold text-slate-800">Grand total</span>
+                        <strong id="manual-order-total" class="text-rose-600">{{ number_format($deliveryCharge, 2) }}৳</strong>
+                    </div>
+                </div>
 
             </div>
 
@@ -437,6 +483,50 @@
             const orderItems = document.getElementById('order-items');
             const itemTemplate = document.getElementById('order-item-template');
             const addItemButton = document.getElementById('add-order-item');
+            const manualSubtotalElement = document.getElementById('manual-order-subtotal');
+            const manualDeliveryElement = document.getElementById('manual-order-delivery');
+            const manualTotalElement = document.getElementById('manual-order-total');
+            const manualDeliveryInputs = Array.from(document.querySelectorAll('[data-manual-delivery-charge]'));
+            const modeOneDeliveryCharge = {{ $deliveryOptionMode === 1 ? (float) $deliveryCharge : 0 }};
+
+            const formatBdt = value => `${Number(value).toLocaleString('en-BD', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            })}৳`;
+
+            function updateManualOrderTotal() {
+                let subtotal = 0;
+
+                orderItems.querySelectorAll('[data-order-item]').forEach(item => {
+                    const productSelect = item.querySelector('[data-product-select]');
+                    const quantityInput = item.querySelector('[name$="[quantity]"]');
+                    const selectedOption = productSelect?.selectedOptions[0];
+                    const price = Number(selectedOption?.dataset.price || 0);
+                    const quantity = Number(quantityInput?.value || 0);
+
+                    subtotal += price * quantity;
+                });
+
+                const selectedDelivery = manualDeliveryInputs.find(input => input.checked);
+                const deliveryCharge = selectedDelivery
+                    ? Number(selectedDelivery.dataset.manualDeliveryCharge || 0)
+                    : modeOneDeliveryCharge;
+
+                if (manualSubtotalElement) {
+                    manualSubtotalElement.textContent = formatBdt(subtotal);
+                }
+                if (manualDeliveryElement) {
+                    manualDeliveryElement.textContent = formatBdt(deliveryCharge);
+                }
+                if (manualTotalElement) {
+                    manualTotalElement.textContent = formatBdt(subtotal + deliveryCharge);
+                }
+            }
+
+            orderItems.addEventListener('change', updateManualOrderTotal);
+            orderItems.addEventListener('input', updateManualOrderTotal);
+            manualDeliveryInputs.forEach(input => input.addEventListener('change', updateManualOrderTotal));
+            updateManualOrderTotal();
 
             let nextIndex = {{ count($oldItems) }};
 

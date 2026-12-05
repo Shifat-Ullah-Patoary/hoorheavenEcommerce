@@ -95,6 +95,10 @@
         <p><strong>Mobile:</strong> {{ $order->mobile }}</p>
 
         <p><strong>Delivery Address:</strong> {{ $order->address }}</p>
+
+        @if ($order->delivery_option_name)
+            <p><strong>Delivery Option:</strong> {{ $order->delivery_option_name }}</p>
+        @endif
     </div>
 
     <div class="section">

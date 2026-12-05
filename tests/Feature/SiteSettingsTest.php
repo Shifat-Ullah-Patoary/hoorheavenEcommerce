@@ -13,6 +13,65 @@ class SiteSettingsTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_admin_can_configure_one_delivery_option(): void
+    {
+        $this->withSession(['is_admin' => true])
+            ->from(route('admin.products'))
+            ->put(route('admin.settings.update'), [
+                'delivery_option_mode' => 1,
+                'delivery_option_1_name' => 'Dhaka City',
+                'delivery_option_1_charge' => '80.00',
+            ])
+            ->assertRedirect(route('admin.products'));
+
+        $settings = SiteSetting::firstOrFail();
+
+        $this->assertSame(1, $settings->delivery_option_mode);
+        $this->assertSame('Dhaka City', $settings->delivery_option_1_name);
+        $this->assertSame('80.00', $settings->delivery_option_1_charge);
+        $this->assertSame('80.00', $settings->delivery_charge);
+    }
+
+    public function test_admin_can_configure_two_delivery_options(): void
+    {
+        $this->withSession(['is_admin' => true])
+            ->from(route('admin.products'))
+            ->put(route('admin.settings.update'), [
+                'delivery_option_mode' => 2,
+                'delivery_option_1_name' => 'Inside Dhaka',
+                'delivery_option_1_charge' => '80.00',
+                'delivery_option_2_name' => 'Outside Dhaka',
+                'delivery_option_2_charge' => '130.00',
+            ])
+            ->assertRedirect(route('admin.products'));
+
+        $settings = SiteSetting::firstOrFail();
+
+        $this->assertSame(2, $settings->delivery_option_mode);
+        $this->assertSame('Inside Dhaka', $settings->delivery_option_1_name);
+        $this->assertSame('80.00', $settings->delivery_option_1_charge);
+        $this->assertSame('Outside Dhaka', $settings->delivery_option_2_name);
+        $this->assertSame('130.00', $settings->delivery_option_2_charge);
+    }
+
+    public function test_two_delivery_options_require_both_names_and_charges(): void
+    {
+        $this->withSession(['is_admin' => true])
+            ->from(route('admin.products'))
+            ->put(route('admin.settings.update'), [
+                'delivery_option_mode' => 2,
+                'delivery_option_1_name' => 'Inside Dhaka',
+                'delivery_option_1_charge' => '80.00',
+            ])
+            ->assertRedirect(route('admin.products'))
+            ->assertSessionHasErrors([
+                'delivery_option_2_name',
+                'delivery_option_2_charge',
+            ]);
+
+        $this->assertDatabaseCount('site_settings', 0);
+    }
+
     public function test_admin_can_update_company_descriptions_and_social_links(): void
     {
         $this->withSession(['is_admin' => true])
