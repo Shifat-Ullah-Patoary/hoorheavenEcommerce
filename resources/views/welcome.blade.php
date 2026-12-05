@@ -10,7 +10,7 @@
      HERO IMAGE SLIDER
 ===================================================== --}}
 
-<section id="baby-hero" class="relative w-full overflow-hidden bg-rose-50">
+<section id="baby-hero" class="relative mx-auto w-full max-w-[1600px] overflow-hidden bg-[#edf1e9] lg:rounded-b-[2.5rem]">
 
     @if($heroSlides->isNotEmpty())
 
@@ -57,8 +57,11 @@
 
     @else
 
-        <div class="grid min-h-64 place-items-center text-rose-400">
-            <p class="font-semibold">Welcome to Little Nest</p>
+        <div class="grid min-h-64 place-items-center bg-[#edf1e9] px-6 text-center text-[#2f5d50]">
+            <div>
+                <p class="text-xs font-extrabold uppercase tracking-[.18em] text-[#a75d43]">Thoughtful everyday essentials</p>
+                <p class="mt-3 text-2xl font-extrabold sm:text-4xl">Welcome to Little Nest</p>
+            </div>
         </div>
 
     @endif
@@ -71,23 +74,23 @@
 {{-- =====================================================
      SECTION HEADER
 ===================================================== --}}
-<div id="products" class="my-16 flex flex-wrap items-end justify-between gap-4">
+<div id="products" class="mx-auto my-12 flex max-w-7xl flex-wrap items-end justify-between gap-4 px-4 sm:px-6 lg:my-16 lg:px-8">
     <div>
         <div class="mb-3 flex items-center gap-3">
             <span class="h-1 w-10 rounded-full bg-rose-400"></span>
-            <p class="text-xs font-extrabold uppercase tracking-[.18em] text-rose-500">
+            <p class="text-xs font-extrabold uppercase tracking-[.18em] text-[#a75d43]">
                  Discover More
             </p>
         </div>
-        <h2 class="text-2xl font-extrabold tracking-tighter text-slate-800 sm:text-5xl">
+        <h2 class="text-3xl font-extrabold tracking-tight text-[#26312d] sm:text-5xl">
               Explore Our Collection
         </h2>
-        <p class="mt-3 max-w-md text-slate-500">
+        <p class="mt-3 max-w-md leading-7 text-[#69756f]">
              Discover quality products thoughtfully selected to meet your everyday needs.
         </p>
     </div>
 
-    <span class="rounded-full bg-rose-50 px-4 py-1.5 text-sm font-semibold text-rose-500">
+    <span class="rounded-full border border-[#dde5dc] bg-[#eef2ed] px-4 py-2 text-sm font-bold text-[#2f5d50]">
         {{ $products->total() }} lovely finds
     </span>
 </div>
@@ -98,7 +101,7 @@
 
 <div
     id="product-container"
-    class="grid grid-cols-2 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+    class="mx-auto grid max-w-7xl grid-cols-2 gap-3 px-4 sm:grid-cols-2 sm:gap-5 sm:px-6 lg:grid-cols-3 lg:px-8 xl:grid-cols-4"
 >
     @include('partials.product-items', ['products' => $products])
 </div>

@@ -7,10 +7,13 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $title ?? 'Little Nest Baby Shop' }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body class="{{ $isAdminPage ? 'flex h-dvh flex-col overflow-hidden' : 'min-h-screen' }} bg-gradient-to-b from-rose-50/40 via-white to-emerald-50/30 text-slate-800 antialiased">
+<body class="{{ $isAdminPage ? 'flex h-dvh flex-col overflow-hidden' : 'min-h-screen' }} bg-[#f8f7f2] text-[#26312d] antialiased">
 
    @include('layouts.header')
 

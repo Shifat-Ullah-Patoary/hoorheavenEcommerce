@@ -3,13 +3,13 @@
 
 @section('content')
 
-<div class="min-h-screen bg-slate-50">
+<div class="min-h-screen bg-[#f8f7f2]">
 
     {{-- =====================================================
          COMPACT CATEGORY TOOLBAR
     ====================================================== --}}
     {{-- <section class="border-b border-rose-100 bg-white"> --}}
-        <section class=" top-0 z-40 border-b border-rose-100 bg-white shadow-sm lg:static">
+        <section class="top-0 z-40 border-b border-[#dde4dd] bg-[#fbfbf7] shadow-sm lg:static">
 
     <div class="mx-auto relative flex max-w-[1600px] items-center gap-3 px-4 py-3 sm:px-6 lg:px-8 lg:py-6">
 
@@ -49,7 +49,7 @@
 
         {{-- DESKTOP CENTER TITLE --}}
         {{-- <div class="absolute left-1/2 hidden -translate-x-1/2 text-center lg:block"> --}}
-            <div class="absolute left-1/2 hidden min-w-[300px] -translate-x-1/2 rounded-xl bg-rose-50 px-8 py-3 text-center lg:block">
+            <div class="absolute left-1/2 hidden min-w-[300px] -translate-x-1/2 rounded-2xl border border-[#dde5dc] bg-[#eef2ed] px-8 py-3 text-center lg:block">
             <h1 class="text-xl font-extrabold text-slate-800">
                 {{ $category->name }}
             </h1>
@@ -93,7 +93,7 @@
             {{-- DESKTOP SIDEBAR --}}
             <aside class="hidden min-h-0 lg:block">
 
-                <div class="h-full overflow-y-auto overscroll-contain rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                <div class="h-full overflow-y-auto overscroll-contain rounded-2xl border border-[#e1e5df] bg-[#fffefa] p-4 shadow-[0_8px_24px_rgba(38,49,45,0.04)]">
 
                     <h2 class="mb-4 border-b border-slate-100 pb-3 text-base font-extrabold text-slate-800">
                         Shop Categories
@@ -108,7 +108,7 @@
                                 <a href="{{ route('categories.show', ['category' => $sidebarCategory->slug]) }}"
                                    class="flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-semibold transition
                                    {{ $category->id === $sidebarCategory->id || $category->parent_id === $sidebarCategory->id
-                                        ? 'bg-rose-50 text-rose-600'
+                                        ? 'bg-[#eef2ed] text-[#2f5d50]'
                                         : 'text-slate-600 hover:bg-slate-50 hover:text-rose-600' }}">
 
                                     <span>{{ $sidebarCategory->name }}</span>
@@ -155,7 +155,7 @@
             {{-- PRODUCT COLLECTION --}}
             <div class="min-w-0 lg:min-h-0">
 
-                <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 lg:h-full lg:overflow-y-auto lg:overscroll-contain">
+                <div class="rounded-2xl border border-[#e1e5df] bg-[#fffefa] p-4 shadow-[0_8px_24px_rgba(38,49,45,0.04)] sm:p-5 lg:h-full lg:overflow-y-auto lg:overscroll-contain">
 
                     {{-- <div class="mb-5 flex items-center justify-between border-b border-slate-100 pb-4">
 

@@ -31,7 +31,7 @@
 
             {{-- LEFT: Product images --}}
             <div>
-                <div class="relative overflow-hidden rounded-3xl bg-rose-50">
+                <div class="relative overflow-hidden rounded-[2rem] border border-[#e1e5df] bg-[#f2f3ed]">
                     <div class="aspect-square">
                         @if ($firstImageUrl)
                             <img
@@ -41,8 +41,8 @@
                                 class="h-full w-full object-contain p-6 sm:p-10"
                             >
                         @else
-                            <div class="grid h-full place-items-center text-7xl text-rose-300">
-                                ✦
+                            <div class="grid h-full place-items-center text-4xl font-extrabold text-[#b6c2b8]">
+                                Little Nest
                             </div>
                         @endif
                     </div>
@@ -87,7 +87,7 @@
             {{-- RIGHT: Product information --}}
             <div class="flex flex-col py-2 lg:py-5">
 
-                <p class="text-xs font-extrabold uppercase tracking-[.18em] text-rose-500">
+                <p class="text-xs font-extrabold uppercase tracking-[.18em] text-[#a75d43]">
                     Little Nest Baby Shop
                 </p>
 
@@ -105,7 +105,7 @@
     @if ($product->has_discount)
 
         {{-- Current discounted price --}}
-        <span class="text-3xl font-extrabold text-rose-600">
+        <span class="text-3xl font-extrabold text-[#b85c45]">
             {{ number_format($product->current_price, 2) }}৳
         </span>
 
@@ -195,7 +195,7 @@
                         <button
                             type="submit"
                             @disabled($product->stock === 0)
-                            class="rounded-full bg-rose-500 px-6 py-4 text-sm font-bold text-white shadow-sm transition hover:bg-rose-600 focus:outline-none focus:ring-2 focus:ring-rose-300 focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-slate-300"
+                            class="rounded-full bg-[#b85c45] px-6 py-4 text-sm font-bold text-white shadow-sm transition hover:bg-[#9c4a37] focus:outline-none focus:ring-2 focus:ring-[#b85c45]/30 focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-slate-300"
                         >
                             Add to Cart
                         </button>

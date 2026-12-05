@@ -2,8 +2,8 @@
     @php($productImage = $product->imageGallery()[0] ?? null)
     <article data-product-card
         {{-- class="group relative flex flex-col overflow-hidden rounded-3xl border border-rose-100/70 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-rose-100/70"> --}}
-        class="group relative flex flex-col overflow-hidden rounded-2xl border border-rose-100/70 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-rose-100/70">
-        <div class="relative aspect-[5/4] overflow-hidden bg-white">
+        class="group relative flex flex-col overflow-hidden rounded-[1.25rem] border border-[#e3e7e1] bg-[#fffefa] shadow-[0_8px_28px_rgba(38,49,45,0.04)] transition duration-300 hover:-translate-y-1 hover:border-[#cbd7cf] hover:shadow-[0_16px_36px_rgba(38,49,45,0.10)]">
+        <div class="relative aspect-[5/4] overflow-hidden bg-[#f2f3ed]">
             <a href="{{ route('products.show', $product) }}" aria-label="View {{ $product->name }} details"
                 class="block h-full w-full">
                 @if ($productImage)
@@ -58,7 +58,7 @@
 
     {{-- DISCOUNT BADGE --}}
     @if ($product->has_discount)
-        <span class="rounded-full bg-rose-500 px-3 py-1.5 text-xs font-extrabold text-white shadow-sm">
+        <span class="rounded-full bg-[#b85c45] px-3 py-1.5 text-xs font-extrabold text-white shadow-sm">
             {{ $product->discount_percentage }}% OFF
         </span>
     @endif
@@ -98,11 +98,11 @@
         {{-- <div class="flex flex-1 flex-col p-4"> --}}
             <div class="flex flex-1 flex-col p-3 sm:p-3.5">
             <h3
-             class="line-clamp-1 text-base font-bold text-slate-800 transition group-hover:text-rose-500 sm:text-lg">
+             class="line-clamp-1 text-[15px] font-extrabold text-[#26312d] transition group-hover:text-[#2f5d50] sm:text-lg">
                 <a href="{{ route('products.show', $product) }}">{{ $product->name }}</a>
             </h3>
 
-            <p class="my-2 min-h-10 text-sm leading-relaxed text-slate-500 line-clamp-2">
+            <p class="my-2 min-h-10 text-sm leading-relaxed text-[#69756f] line-clamp-2">
                 {{ $product->short_description ?: \Illuminate\Support\Str::limit($product->description, 140) }}
             </p>
 
@@ -117,7 +117,7 @@
     @if ($product->has_discount)
 
         {{-- Sale Price --}}
-        <strong class="text-lg font-extrabold text-rose-500">
+        <strong class="text-lg font-extrabold text-[#b85c45]">
             {{ number_format($product->current_price, 2) }}৳
         </strong>
 
@@ -141,7 +141,7 @@
                     <form method="post" action="{{ route('cart.add', $product) }}" class="ajax-add-to-cart">
                         @csrf
                         <button type="submit" @disabled($product->stock === 0)
-                            class="w-full rounded-full border border-rose-200 bg-rose-50 px-3 py-2.5 text-sm font-bold text-rose-500 transition hover:border-rose-300 hover:bg-rose-100 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400">
+                                            class="w-full rounded-full border border-[#ccd8ce] bg-white px-3 py-2.5 text-sm font-bold text-[#2f5d50] transition hover:border-[#2f5d50] hover:bg-[#eef2ed] disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400">
                             Add to Cart
                         </button>
                         <p class="cart-message mt-2 text-xs font-semibold text-emerald-600"></p>
@@ -150,7 +150,7 @@
                     <form method="post" action="{{ route('buy.now', $product) }}">
                         @csrf
                         <button type="submit" @disabled($product->stock === 0)
-                            class="w-full rounded-full bg-slate-800 px-3 py-2.5 text-sm font-bold text-white transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:bg-slate-300">
+                            class="w-full rounded-full bg-[#26312d] px-3 py-2.5 text-sm font-bold text-white transition hover:bg-[#3d4b45] disabled:cursor-not-allowed disabled:bg-slate-300">
                             Buy Now
                         </button>
                     </form>

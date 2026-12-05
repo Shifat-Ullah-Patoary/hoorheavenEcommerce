@@ -1,5 +1,5 @@
-  <header class="sticky top-0 z-30 border-b border-rose-100/70 bg-white/80 shadow-sm backdrop-blur-md">
-        <div class="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
+  <header class="sticky top-0 z-30 border-b border-[#dfe5df] bg-[#fbfbf7]/95 shadow-[0_1px_18px_rgba(38,49,45,0.06)] backdrop-blur-md">
+        <div class="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-3 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
 
             {{-- Brand --}}
             <div class="flex items-center justify-between lg:contents">
@@ -17,19 +17,19 @@
 
         @else
 
-            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gradient-to-br from-rose-300 to-rose-400 text-lg font-extrabold text-white shadow-sm transition group-hover:scale-105">
-                ♡
+            <span class="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[#d9a47f] text-lg font-extrabold text-white shadow-sm transition group-hover:-rotate-3 group-hover:scale-105">
+                LN
             </span>
 
         @endif
 
         {{-- Company name and description (always visible) --}}
         <span class="leading-tight">
-            <span class="block text-xl font-extrabold tracking-tight text-slate-800">
+            <span class="block text-xl font-extrabold tracking-tight text-[#26312d]">
                 {{ $siteSettings?->company_name ?? 'Company Name' }}
             </span>
 
-            <span class="block text-[10px] font-bold uppercase tracking-[.2em] text-rose-400">
+            <span class="block text-[10px] font-bold uppercase tracking-[.18em] text-[#a75d43]">
                 {{ $siteSettings?->header_description }}
             </span>
         </span>
@@ -89,32 +89,32 @@
                             name="search"
                             value="{{ request('search') }}"
                             placeholder="Search baby products..."
-                            class="w-full rounded-full border border-rose-100 bg-white/90 py-2.5 pl-11 pr-5 text-sm shadow-sm transition placeholder:text-slate-400 focus:border-rose-300 focus:outline-none focus:ring-2 focus:ring-rose-100"
+                            class="w-full rounded-full border border-[#dde3dc] bg-white py-2.5 pl-11 pr-5 text-sm shadow-sm transition placeholder:text-[#8a948f] focus:border-[#2f5d50] focus:outline-none focus:ring-2 focus:ring-[#2f5d50]/10"
                         >
                     </div>
                     <button type="submit"
-                            class="rounded-full bg-slate-800 px-6 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-slate-700">
+                            class="rounded-full bg-[#2f5d50] px-6 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#24483e]">
                         Search
                     </button>
                 </form>
             @endif
 
             {{-- Nav --}}
-            <nav class="order-2 flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-600 lg:order-3">
+            <nav class="order-2 flex flex-wrap items-center gap-1 text-sm font-semibold text-[#5c6863] lg:order-3">
 
                 <a href="{{ route('home') }}"
-                   class="rounded-full px-3 py-2 transition hover:bg-rose-50 hover:text-rose-500 {{ request()->routeIs('home') ? 'bg-rose-50 text-rose-500' : '' }}">
+                   class="rounded-full px-3 py-2 transition hover:bg-[#eef2ed] hover:text-[#2f5d50] {{ request()->routeIs('home') ? 'bg-[#eef2ed] text-[#2f5d50]' : '' }}">
                     Shop
                 </a>
 
                 <a href="{{ route('cart') }}"
-                   class="relative rounded-full px-3 py-2 transition hover:bg-rose-50 hover:text-rose-500 {{ request()->routeIs('cart') ? 'bg-rose-50 text-rose-500' : '' }}">
+                   class="relative rounded-full px-3 py-2 transition hover:bg-[#eef2ed] hover:text-[#2f5d50] {{ request()->routeIs('cart') ? 'bg-[#eef2ed] text-[#2f5d50]' : '' }}">
                     Cart
                     @php $cartCount = array_sum(session('cart', [])); @endphp
                     {{-- @if($cartCount > 0) --}}
                         <span 
                         id="cart-count"
-                        class="ml-1 inline-grid h-5 min-w-5 place-items-center rounded-full bg-rose-400 px-1.5 text-[10px] font-extrabold text-white"
+                        class="ml-1 inline-grid h-5 min-w-5 place-items-center rounded-full bg-[#b85c45] px-1.5 text-[10px] font-extrabold text-white"
                           
                         >
                             {{ $cartCount }}
@@ -148,7 +148,7 @@
                     </form>
                 @else
                     <a href="{{ route('login') }}"
-                       class="rounded-full bg-rose-400 px-5 py-2 text-white shadow-sm transition hover:bg-rose-500">
+                       class="rounded-full bg-[#b85c45] px-5 py-2 text-white shadow-sm transition hover:bg-[#9c4a37]">
                         Login
                     </a>
                 @endif

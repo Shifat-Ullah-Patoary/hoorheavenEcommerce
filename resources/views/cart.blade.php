@@ -10,8 +10,8 @@
         <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
             <div>
                 <div class="mb-3 flex items-center gap-3">
-                    <span class="h-1 w-10 rounded-full bg-rose-400"></span>
-                    <p class="text-xs font-extrabold uppercase tracking-[.18em] text-rose-500">
+                    <span class="h-1 w-10 rounded-full bg-[#b85c45]"></span>
+                    <p class="text-xs font-extrabold uppercase tracking-[.18em] text-[#a75d43]">
                         Your bag
                     </p>
                 </div>
@@ -168,11 +168,11 @@
                             Update cart
                         </button>
                         <button type="submit" name="proceed_to_checkout" value="1"
-                            class="inline-flex items-center justify-center gap-2 rounded-full bg-rose-400 px-7 py-3 font-bold text-white shadow-lg shadow-rose-200 transition hover:-translate-y-0.5 hover:bg-rose-500 hover:shadow-rose-300">
+                                            class="inline-flex items-center justify-center gap-2 rounded-full bg-[#b85c45] px-7 py-3 font-bold text-white shadow-lg shadow-[#b85c45]/20 transition hover:-translate-y-0.5 hover:bg-[#9c4a37]">
                             Proceed to checkout <span aria-hidden="true">→</span>
                         </button>
                         {{-- <a href="{{ route('checkout') }}"
-                       class="inline-flex items-center justify-center gap-2 rounded-full bg-rose-400 px-7 py-3 font-bold text-white shadow-lg shadow-rose-200 transition hover:-translate-y-0.5 hover:bg-rose-500 hover:shadow-rose-300">
+                       class="inline-flex items-center justify-center gap-2 rounded-full bg-[#b85c45] px-7 py-3 font-bold text-white shadow-lg shadow-[#b85c45]/20 transition hover:-translate-y-0.5 hover:bg-[#9c4a37]">
                         Proceed to checkout <span aria-hidden="true">→</span>
                     </a> --}}
                     </div>

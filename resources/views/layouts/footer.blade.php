@@ -5,7 +5,7 @@
      FOOTER
 ====================================================== --}}
 
-<footer class="{{ request()->routeIs('categories.show') ? 'mt-0' : 'mt-12' }} border-t border-rose-100 bg-white">
+<footer class="{{ request()->routeIs('categories.show') ? 'mt-0' : 'mt-12' }} border-t border-[#dde4dd] bg-[#fbfbf7]">
 
     {{-- Main Footer --}}
     
@@ -19,7 +19,7 @@
 <div class="min-w-0">
 
     <a href="{{ route('home') }}"
-        class="inline-block text-xl font-extrabold tracking-tight text-slate-800 sm:text-2xl">
+        class="inline-block text-xl font-extrabold tracking-tight text-[#26312d] sm:text-2xl">
         {{ $siteSettings?->company_name ?? 'Little Nest' }}
     </a>
 
@@ -117,7 +117,7 @@
        {{-- ================= POLICIES ================= --}}
 <div class="min-w-0">
 
-    <h3 class="text-base font-bold text-slate-800 sm:text-lg">
+    <h3 class="text-base font-bold text-[#26312d] sm:text-lg">
         Policies
     </h3>
 
@@ -162,7 +162,7 @@
 
 
     {{-- ================= BOTTOM COPYRIGHT ================= --}}
-    <div class="border-t border-rose-100 bg-rose-50/50">
+    <div class="border-t border-[#dde4dd] bg-[#eef2ed]">
 
         <div
             class="mx-auto flex max-w-7xl flex-col items-center justify-between

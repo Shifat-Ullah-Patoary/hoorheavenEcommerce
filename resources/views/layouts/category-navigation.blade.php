@@ -1,5 +1,5 @@
 
-<section class="sticky top-[120px] lg:top-[60px] z-40 border-b border-rose-100 bg-white shadow-sm"
+<section class="sticky top-[120px] z-40 border-b border-[#e4e8e2] bg-[#fbfbf7]/95 shadow-[0_4px_14px_rgba(38,49,45,0.04)] backdrop-blur-md lg:top-[68px]"
     aria-label="Product categories">
 
     {{-- <section class="sticky top-0 z-50 border-b border-rose-100 bg-white shadow-sm lg:static"
@@ -38,7 +38,7 @@
 
             <a href="{{ route('home') }}"
                 class="shrink-0 rounded-full px-4 py-2.5 text-sm font-bold
-                       text-rose-600 transition hover:bg-rose-50">
+                       text-[#2f5d50] transition hover:bg-[#eef2ed]">
                 Home
             </a>
 
@@ -48,8 +48,8 @@
 
                     <a href="{{ route('categories.show', ['category' => $category->slug]) }}"
                         class="rounded-full px-4 py-2.5 text-sm font-semibold
-                               text-slate-600 transition hover:bg-rose-50
-                               hover:text-rose-600">
+                               text-[#5c6863] transition hover:bg-[#eef2ed]
+                               hover:text-[#2f5d50]">
 
                         {{ $category->name }}
                     </a>
