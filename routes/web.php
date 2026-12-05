@@ -96,6 +96,14 @@ Route::middleware('admin')->prefix('admin')->name('admin.')->group(function (): 
     // Financial Report
     Route::get('/reports/financial', [ReportController::class, 'financial'])
         ->name('reports.financial');
+
+    // Delivery & Fulfillment Report
+    Route::get('/reports/delivery', [ReportController::class, 'delivery'])
+        ->name('reports.delivery');
+
+        // Export Sales Report to PDF
+    Route::get('/reports/sales/pdf', [ReportController::class, 'salesPdf'])
+    ->name('reports.sales.pdf');
 });
 
 

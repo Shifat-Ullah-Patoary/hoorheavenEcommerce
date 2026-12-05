@@ -865,4 +865,160 @@ class ReportController extends Controller
             'revenueBreakdown' => $revenueBreakdown,
         ]);
     }
+
+    // Delivery Report
+
+
+    public function delivery(Request $request): View
+    {
+        // Validate report filters.
+        $filters = $request->validate([
+            'period' => [
+                'nullable',
+                'in:today,last_7_days,this_month,last_month,custom',
+            ],
+            'from_date' => ['nullable', 'date', 'required_if:period,custom'],
+            'to_date' => [
+                'nullable',
+                'date',
+                'after_or_equal:from_date',
+                'required_if:period,custom',
+            ],
+            'status' => [
+                'nullable',
+                'in:new,confirmed,shipped,complete,cancelled',
+            ],
+            'search' => ['nullable', 'string', 'max:100'],
+        ]);
+
+        $period = $filters['period'] ?? 'this_month';
+        $status = $filters['status'] ?? '';
+        $search = trim($filters['search'] ?? '');
+
+        // Determine the selected date range.
+        switch ($period) {
+            case 'today':
+                $fromDate = Carbon::today();
+                $toDate = Carbon::today();
+                break;
+
+            case 'last_7_days':
+                $fromDate = Carbon::today()->subDays(6);
+                $toDate = Carbon::today();
+                break;
+
+            case 'last_month':
+                $fromDate = Carbon::now()->subMonthNoOverflow()->startOfMonth();
+                $toDate = Carbon::now()->subMonthNoOverflow()->endOfMonth();
+                break;
+
+            case 'custom':
+                $fromDate = Carbon::parse($filters['from_date'])->startOfDay();
+                $toDate = Carbon::parse($filters['to_date'])->endOfDay();
+                break;
+
+            case 'this_month':
+            default:
+                $fromDate = Carbon::now()->startOfMonth();
+                $toDate = Carbon::now()->endOfMonth();
+                break;
+        }
+
+        // Base query for orders placed during the selected period.
+        $periodOrders = Order::whereBetween('created_at', [
+            $fromDate,
+            $toDate,
+        ]);
+
+        // Overall fulfillment statistics.
+        $totalOrders = (clone $periodOrders)->count();
+
+        $newOrders = (clone $periodOrders)
+            ->where('status', 'new')
+            ->count();
+
+        $confirmedOrders = (clone $periodOrders)
+            ->where('status', 'confirmed')
+            ->count();
+
+        $shippedOrders = (clone $periodOrders)
+            ->where('status', 'shipped')
+            ->count();
+
+        $completedOrders = (clone $periodOrders)
+            ->where('status', 'complete')
+            ->count();
+
+        $cancelledOrders = (clone $periodOrders)
+            ->where('status', 'cancelled')
+            ->count();
+
+        // Order values grouped by fulfillment status.
+        $newOrderValue = (float) (clone $periodOrders)
+            ->where('status', 'new')
+            ->sum('total');
+
+        $confirmedOrderValue = (float) (clone $periodOrders)
+            ->where('status', 'confirmed')
+            ->sum('total');
+
+        $shippedOrderValue = (float) (clone $periodOrders)
+            ->where('status', 'shipped')
+            ->sum('total');
+
+        $completedOrderValue = (float) (clone $periodOrders)
+            ->where('status', 'complete')
+            ->sum('total');
+
+        $cancelledOrderValue = (float) (clone $periodOrders)
+            ->where('status', 'cancelled')
+            ->sum('total');
+
+        // Build the order table query.
+        $ordersQuery = (clone $periodOrders);
+
+        $ordersQuery->when($status !== '', function ($query) use ($status) {
+            $query->where('status', $status);
+        });
+
+        $ordersQuery->when($search !== '', function ($query) use ($search) {
+            $query->where(function ($subQuery) use ($search) {
+                $subQuery->where('customer_name', 'like', "%{$search}%")
+                    ->orWhere('mobile', 'like', "%{$search}%")
+                    ->orWhere('address', 'like', "%{$search}%");
+
+                if (is_numeric($search)) {
+                    $subQuery->orWhere('id', (int) $search);
+                }
+            });
+        });
+
+        $orders = $ordersQuery
+            ->latest()
+            ->paginate(15)
+            ->withQueryString();
+
+        return view('admin.reports.delivery', [
+            'period' => $period,
+            'status' => $status,
+            'search' => $search,
+            'fromDate' => $fromDate,
+            'toDate' => $toDate,
+
+            'totalOrders' => $totalOrders,
+            'newOrders' => $newOrders,
+            'confirmedOrders' => $confirmedOrders,
+            'shippedOrders' => $shippedOrders,
+            'completedOrders' => $completedOrders,
+            'cancelledOrders' => $cancelledOrders,
+
+            'newOrderValue' => $newOrderValue,
+            'confirmedOrderValue' => $confirmedOrderValue,
+            'shippedOrderValue' => $shippedOrderValue,
+            'completedOrderValue' => $completedOrderValue,
+            'cancelledOrderValue' => $cancelledOrderValue,
+
+            'orders' => $orders,
+        ]);
+    }
 }
