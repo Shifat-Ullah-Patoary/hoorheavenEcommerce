@@ -32,69 +32,125 @@
             </svg>
         </button> --}}
 
-        {{-- DESKTOP CATEGORY NAVIGATION --}}
-        <nav aria-label="Shop by category"
-            class="hidden items-center gap-2 py-3 lg:flex lg:flex-wrap">
+       
+{{-- DESKTOP CATEGORY NAVIGATION --}}
 
-            <a href="{{ route('home') }}"
-                class="shrink-0 rounded-full px-4 py-2.5 text-sm font-bold
-                       text-[#2f5d50] transition hover:bg-[#eef2ed]">
-                Home
-            </a>
+{{-- DESKTOP CATEGORY NAVIGATION --}}
+<div class="hidden items-center gap-2 lg:flex">
 
-            @foreach ($navigationCategories as $category)
+    {{-- LEFT ARROW --}}
+    <button
+        type="button"
+        data-category-scroll-left
+        aria-label="Scroll categories left"
+        class="hidden grid h-9 w-9 shrink-0 place-items-center rounded-full border border-[#dde4dd] bg-white text-[#2f5d50] transition hover:border-[#b9c8bd] hover:bg-[#eef2ed] disabled:cursor-not-allowed disabled:opacity-40"
+    >
+        <svg class="h-4 w-4" fill="none" stroke="currentColor"
+            stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round"
+                d="m15 18-6-6 6-6" />
+        </svg>
+    </button>
 
-                <div class="group relative flex items-center gap-1">
+    {{-- CATEGORY LIST --}}
+    <nav
+        id="desktop-category-scroll"
+        aria-label="Shop by category"
+        class="flex min-w-0 flex-1 flex-wrap items-center gap-2 py-3"
+    >
 
-                    <a href="{{ route('categories.show', ['category' => $category->slug]) }}"
-                        class="rounded-full px-4 py-2.5 text-sm font-semibold
-                               text-[#5c6863] transition hover:bg-[#eef2ed]
-                               hover:text-[#2f5d50]">
+        {{-- HOME --}}
+        <a href="{{ route('home') }}"
+            class="shrink-0 rounded-full px-4 py-2.5 text-sm font-bold text-[#2f5d50] transition hover:bg-[#eef2ed]">
+            Home
+        </a>
 
-                        {{ $category->name }}
-                    </a>
+        @foreach ($navigationCategories as $category)
 
+            <div class="group relative shrink-0">
+
+                {{-- MAIN CATEGORY --}}
+                <a href="{{ route('categories.show', ['category' => $category->slug]) }}"
+                    class="inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-sm font-semibold text-[#5c6863] transition hover:bg-[#eef2ed] hover:text-[#2f5d50]">
+
+                    <span>{{ $category->name }}</span>
+
+                    {{-- DOWN ARROW --}}
                     @if ($category->children->isNotEmpty())
-
-                        <button type="button"
-                            class="grid h-8 w-8 place-items-center rounded-full
-                                   text-slate-500 hover:bg-rose-50 hover:text-rose-600">
-
-                            <svg class="h-4 w-4" fill="none"
-                                stroke="currentColor" stroke-width="2"
-                                viewBox="0 0 24 24">
-                                <path stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                    d="m6 9 6 6 6-6" />
-                            </svg>
-                        </button>
-
-                        <div class="absolute left-0 top-full z-50 mt-2 hidden w-64
-                                    flex-col gap-1 rounded-xl border border-slate-100
-                                    bg-white p-2 shadow-xl
-                                    group-hover:flex group-focus-within:flex">
-
-                            @foreach ($category->children as $subcategory)
-
-                                <a href="{{ route('categories.show', ['category' => $subcategory->slug]) }}"
-                                    class="rounded-lg px-3 py-2.5 text-sm font-medium
-                                           text-slate-600 hover:bg-rose-50
-                                           hover:text-rose-600">
-
-                                    {{ $subcategory->name }}
-                                </a>
-
-                            @endforeach
-
-                        </div>
-
+                        <svg
+                            class="h-3.5 w-3.5 shrink-0 text-[#87938c] transition-transform duration-200 group-hover:rotate-180 group-hover:text-[#2f5d50]"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            viewBox="0 0 24 24"
+                            aria-hidden="true"
+                        >
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                d="m6 9 6 6 6-6"
+                            />
+                        </svg>
                     @endif
 
-                </div>
+                </a>
 
-            @endforeach
+                {{-- SUBCATEGORY DROPDOWN --}}
+                @if ($category->children->isNotEmpty())
 
-        </nav>
+                    <div
+                        class="invisible absolute left-0 top-full z-[60] w-60 translate-y-2 rounded-xl border border-[#e4e8e2] bg-white p-2 opacity-0 shadow-[0_12px_30px_rgba(38,49,45,0.12)] transition-all duration-200 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100"
+                    >
+
+                        @foreach ($category->children as $subcategory)
+
+                            <a href="{{ route('categories.show', ['category' => $subcategory->slug]) }}"
+                                class="flex items-center justify-between rounded-lg px-4 py-3 text-sm font-medium text-[#5c6863] transition hover:bg-[#eef2ed] hover:text-[#2f5d50]">
+
+                                <span>{{ $subcategory->name }}</span>
+
+                                <svg class="h-3.5 w-3.5 text-[#a0aaa3]"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.8"
+                                    viewBox="0 0 24 24"
+                                    aria-hidden="true">
+                                    <path stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        d="m9 18 6-6-6-6" />
+                                </svg>
+
+                            </a>
+
+                        @endforeach
+
+                    </div>
+
+                @endif
+
+            </div>
+
+        @endforeach
+
+    </nav>
+
+    {{-- RIGHT ARROW --}}
+    <button
+        type="button"
+        data-category-scroll-right
+        aria-label="Scroll categories right"
+        class="hidden grid h-9 w-9 shrink-0 place-items-center rounded-full border border-[#dde4dd] bg-white text-[#2f5d50] transition hover:border-[#b9c8bd] hover:bg-[#eef2ed] disabled:cursor-not-allowed disabled:opacity-40"
+    >
+        <svg class="h-4 w-4" fill="none" stroke="currentColor"
+            stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round"
+                d="m9 18 6-6-6-6" />
+        </svg>
+    </button>
+
+</div>
+
+
     </div>
 </section>
 
@@ -208,6 +264,27 @@
 
         </nav>
 
+        <div class="shrink-0 border-t border-[#e4e8e2] bg-white p-4">
+            <a href="{{ route('login') }}"
+                class="flex items-center justify-between rounded-xl border border-[#dde4dd] bg-[#eef2ed] px-4 py-3 transition hover:border-[#b9c8bd] hover:bg-[#e6ede7]">
+                <span class="flex items-center gap-3">
+                    <span class="grid h-10 w-10 place-items-center rounded-full bg-white text-[#2f5d50]">
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="12" cy="8" r="4"></circle>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 21a7 7 0 0 1 14 0"></path>
+                        </svg>
+                    </span>
+                    <span>
+                        <span class="block text-sm font-bold text-[#26312d]">Login / Sign up</span>
+                        <span class="block text-xs text-[#69756f]">Access your account</span>
+                    </span>
+                </span>
+                <svg class="h-4 w-4 text-[#69756f]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6"></path>
+                </svg>
+            </a>
+        </div>
+
     </div>
 </div>
 
@@ -215,6 +292,44 @@
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+
+    const categoryTrack = document.getElementById('desktop-category-scroll');
+    const scrollLeftButton = document.querySelector('[data-category-scroll-left]');
+    const scrollRightButton = document.querySelector('[data-category-scroll-right]');
+
+    if (categoryTrack && scrollLeftButton && scrollRightButton) {
+        function updateCategoryScrollButtons() {
+            const maxScroll = categoryTrack.scrollWidth - categoryTrack.clientWidth;
+            const hasOverflow = maxScroll > 1;
+
+            scrollLeftButton.classList.toggle('hidden', !hasOverflow);
+            scrollRightButton.classList.toggle('hidden', !hasOverflow);
+            scrollLeftButton.disabled = categoryTrack.scrollLeft <= 1;
+            scrollRightButton.disabled = maxScroll - categoryTrack.scrollLeft <= 1;
+        }
+
+        scrollLeftButton.addEventListener('click', function () {
+            categoryTrack.scrollBy({
+                left: -Math.max(categoryTrack.clientWidth * 0.75, 160),
+                behavior: 'smooth',
+            });
+        });
+
+        scrollRightButton.addEventListener('click', function () {
+            categoryTrack.scrollBy({
+                left: Math.max(categoryTrack.clientWidth * 0.75, 160),
+                behavior: 'smooth',
+            });
+        });
+
+        categoryTrack.addEventListener('scroll', updateCategoryScrollButtons, { passive: true });
+        window.addEventListener('resize', updateCategoryScrollButtons);
+        updateCategoryScrollButtons();
+
+        if (document.fonts) {
+            document.fonts.ready.then(updateCategoryScrollButtons);
+        }
+    }
 
     const openButton = document.getElementById('open-category-menu');
 const headerCategoryButton = document.getElementById('header-category-toggle');

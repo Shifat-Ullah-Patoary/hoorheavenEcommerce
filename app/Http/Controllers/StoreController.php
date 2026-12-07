@@ -97,9 +97,15 @@ class StoreController extends Controller
     //     ]);
     // }
 
-    public function showCategory(Category $category): View
+    public function showCategory(Request $request, Category $category): View
     {
         abort_unless($category->is_active, 404);
+
+        $filters = $request->validate([
+            'sort' => ['nullable', 'in:newest,price_low,price_high'],
+            'available' => ['nullable', 'boolean'],
+            'on_sale' => ['nullable', 'boolean'],
+        ]);
 
         $category->load([
             'parent',
@@ -125,16 +131,32 @@ class StoreController extends Controller
             ? $category->children->pluck('id')->prepend($category->id)
             : collect([$category->id]);
 
-        $products = Product::query()
+        $productsQuery = Product::query()
             ->where('is_active', true)
             ->whereIn('category_id', $categoryIds)
-            ->latest()
-            ->paginate(12);
+            ->when($filters['available'] ?? false, fn (Builder $query) => $query->where('stock', '>', 0))
+            ->when($filters['on_sale'] ?? false, fn (Builder $query) => $query
+                ->whereNotNull('sale_price')
+                ->where('sale_price', '>', 0)
+                ->whereColumn('sale_price', '<', 'price'));
+
+        match ($filters['sort'] ?? 'newest') {
+            'price_low' => $productsQuery->orderByRaw(
+                'CASE WHEN sale_price IS NOT NULL AND sale_price > 0 AND sale_price < price THEN sale_price ELSE price END ASC'
+            ),
+            'price_high' => $productsQuery->orderByRaw(
+                'CASE WHEN sale_price IS NOT NULL AND sale_price > 0 AND sale_price < price THEN sale_price ELSE price END DESC'
+            ),
+            default => $productsQuery->latest(),
+        };
+
+        $products = $productsQuery->paginate(12)->withQueryString();
 
         return view('categories.show', [
             'category' => $category,
             'categories' => $categories,
             'products' => $products,
+            'filters' => $filters,
             'title' => $category->name.' | Little Nest',
             'siteSettings' => SiteSetting::first(),
         ]);
@@ -143,9 +165,19 @@ class StoreController extends Controller
     public function showProduct(Product $product): View
     {
         abort_unless($product->is_active, 404);
+        $product->loadMissing('category');
+
+        $relatedProducts = Product::query()
+            ->where('is_active', true)
+            ->whereKeyNot($product->getKey())
+            ->when($product->category_id, fn (Builder $query) => $query->where('category_id', $product->category_id))
+            ->latest()
+            ->limit(4)
+            ->get();
 
         return view('products.show', [
             'product' => $product,
+            'relatedProducts' => $relatedProducts,
             'siteSettings' => SiteSetting::first(),
         ]);
     }
@@ -310,6 +342,18 @@ class StoreController extends Controller
         }
 
         return to_route('cart')->with('success', ($validated['remove_product'] ?? null) ? 'Product removed from your cart.' : 'Cart updated.');
+    }
+
+    public function proceedToCartCheckout(Request $request): RedirectResponse
+    {
+        $cart = $request->session()->get('cart', []);
+        if (empty($cart)) {
+            return to_route('cart')->with('error', 'Your cart is empty.');
+        }
+
+        $request->session()->forget('buy_now');
+
+        return to_route('checkout');
     }
 
     // public function checkout(Request $request): View|RedirectResponse

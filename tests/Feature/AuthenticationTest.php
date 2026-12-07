@@ -2,8 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Models\User;
 use App\Models\Order;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -20,7 +20,22 @@ class AuthenticationTest extends TestCase
 
         $response->assertRedirect('/admin');
         $this->assertTrue(session('is_admin'));
-        $this->get('/')->assertSee('Dashboard')->assertSee('Logout')->assertDontSee('>Admin</a>');
+        $this->get('/')
+            ->assertSee('Dashboard')
+            ->assertSee('data-store-dashboard-link', false)
+            ->assertSee(route('admin.dashboard'), false)
+            ->assertSee('Logout')
+            ->assertDontSee('>Admin</a>');
+    }
+
+    public function test_admin_can_view_the_store_from_the_admin_header(): void
+    {
+        $this->withSession(['is_admin' => true])
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('data-admin-view-store', false)
+            ->assertSee('View store')
+            ->assertSee(route('home'), false);
     }
 
     public function test_regular_user_can_log_in_but_cannot_access_the_dashboard(): void

@@ -1,19 +1,46 @@
 @extends('layouts.app')
 @section('content')
 <div class="mx-auto grid min-h-[calc(100dvh-76px)] max-w-6xl items-center gap-8 px-4 py-10 sm:px-6 lg:grid-cols-2 lg:px-8">
-    <section class="hidden min-h-[520px] overflow-hidden rounded-[2rem] bg-[#edf1e9] lg:block">
-        <div class="flex h-full flex-col justify-between p-10">
-            <div>
-                <p class="text-xs font-extrabold uppercase tracking-[.18em] text-[#a75d43]">Little Nest</p>
-                <h1 class="mt-4 max-w-md text-5xl font-extrabold leading-[1.08] text-[#26312d]">Carefully chosen essentials for little moments.</h1>
+   
+<section class="relative hidden min-h-[520px] overflow-hidden rounded-[2rem] bg-[#edf1e9] lg:block">
+
+    <img
+        src="{{ asset('storage/login/login-banner.png') }}"
+        alt="Little Nest baby essentials"
+        class="absolute inset-0 h-full w-full object-cover"
+    >
+
+    <div class="absolute inset-0 bg-gradient-to-b from-white/90 via-white/25 to-[#26312d]/50"></div>
+
+    <div class="relative z-10 flex min-h-[520px] flex-col justify-between p-10">
+
+        {{-- <div>
+            <p class="text-xs font-extrabold uppercase tracking-[.18em] text-[#a75d43]">
+                Little Nest
+            </p>
+
+            <h1 class="mt-4 max-w-md text-5xl font-extrabold leading-[1.08] text-[#26312d]">
+                Carefully chosen essentials for little moments.
+            </h1>
+        </div> --}}
+
+        <div class="grid grid-cols-3 gap-3">
+            <div class="rounded-2xl bg-white/85 p-4 text-sm font-bold text-[#26312d] backdrop-blur-sm">
+                Quality picks
             </div>
-            <div class="grid grid-cols-3 gap-3">
-                <div class="rounded-2xl bg-white/80 p-4 text-sm font-bold text-[#26312d]">Quality picks</div>
-                <div class="rounded-2xl bg-white/80 p-4 text-sm font-bold text-[#26312d]">Easy ordering</div>
-                <div class="rounded-2xl bg-white/80 p-4 text-sm font-bold text-[#26312d]">Fast support</div>
+
+            <div class="rounded-2xl bg-white/85 p-4 text-sm font-bold text-[#26312d] backdrop-blur-sm">
+                Easy ordering
+            </div>
+
+            <div class="rounded-2xl bg-white/85 p-4 text-sm font-bold text-[#26312d] backdrop-blur-sm">
+                Fast support
             </div>
         </div>
-    </section>
+
+    </div>
+</section>
+
 
     <section class="mx-auto w-full max-w-md">
         <p class="text-xs font-extrabold uppercase tracking-[.18em] text-[#a75d43]">Welcome back</p>

@@ -5,14 +5,40 @@
      FOOTER
 ====================================================== --}}
 
-<footer class="{{ request()->routeIs('categories.show') ? 'mt-0' : 'mt-12' }} border-t border-[#dde4dd] bg-[#fbfbf7]">
+<footer class="mt-12 border-t border-[#dde4dd] bg-[#fbfbf7]">
+
+    <div class="border-b border-[#dde4dd] bg-[#eef2ed]">
+        <div class="mx-auto grid max-w-7xl gap-3 px-4 py-5 sm:grid-cols-3 sm:px-6 sm:py-6 lg:px-8">
+            <div class="flex items-center gap-3 rounded-2xl bg-white/70 p-3">
+                <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#dfece2] text-[#2f5d50]" aria-hidden="true">✓</span>
+                <div>
+                    <p class="text-sm font-extrabold text-[#26312d]">Carefully selected</p>
+                    <p class="mt-0.5 text-xs leading-5 text-[#69756f]">Thoughtful essentials for all.</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-3 rounded-2xl bg-white/70 p-3">
+                <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#f7e8df] text-[#a75d43]" aria-hidden="true">↗</span>
+                <div>
+                    <p class="text-sm font-extrabold text-[#26312d]">Delivery made clear</p>
+                    <p class="mt-0.5 text-xs leading-5 text-[#69756f]">Choose an available delivery option at checkout.</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-3 rounded-2xl bg-white/70 p-3">
+                <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#e8e8f4] text-[#55558b]" aria-hidden="true">?</span>
+                <div>
+                    <p class="text-sm font-extrabold text-[#26312d]">Here to help</p>
+                    <p class="mt-0.5 text-xs leading-5 text-[#69756f]">Reach out to us through our contact page.</p>
+                </div>
+            </div>
+        </div>
+    </div>
 
     {{-- Main Footer --}}
     
 {{-- ================= MAIN FOOTER ================= --}}
 <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8 lg:py-12">
 
-    <div class="grid grid-cols-2 gap-6 sm:gap-10 lg:gap-20">
+    <div class="grid grid-cols-2 gap-6 sm:gap-10 lg:grid-cols-4 lg:gap-12">
 
         {{-- ================= BRAND ================= --}}
       {{-- ================= BRAND ================= --}}
@@ -24,7 +50,7 @@
     </a>
 
     <p class="mt-3 max-w-sm text-sm leading-6 text-slate-500 sm:mt-4 sm:text-base sm:leading-7">
-        {{ $siteSettings?->footer_description ?? "Thoughtfully selected baby essentials for your little one's comfort, care and happiness." }}
+        {{ $siteSettings?->footer_description ?? "Thoughtfully selected  essentials for your  comfort, care and happiness." }}
     </p>
 
     {{-- Social Media --}}
@@ -155,6 +181,27 @@
 
 </div>
 
+        <div class="min-w-0">
+            <h3 class="text-base font-bold text-[#26312d] sm:text-lg">Shop</h3>
+            <ul class="mt-4 space-y-3 sm:mt-5 sm:space-y-4">
+                <li><a href="{{ route('home') }}" class="text-sm font-medium text-slate-500 transition hover:text-rose-500 sm:text-base">All products</a></li>
+                <li><a href="{{ route('home') }}#products" class="text-sm font-medium text-slate-500 transition hover:text-rose-500 sm:text-base">Explore collection</a></li>
+                <li><a href="{{ route('cart') }}" class="text-sm font-medium text-slate-500 transition hover:text-rose-500 sm:text-base">Shopping cart</a></li>
+                <li><a href="{{ route('checkout') }}" class="text-sm font-medium text-slate-500 transition hover:text-rose-500 sm:text-base">Checkout</a></li>
+            </ul>
+        </div>
+
+        <div class="min-w-0">
+            <h3 class="text-base font-bold text-[#26312d] sm:text-lg">Need a hand?</h3>
+            <p class="mt-4 max-w-xs text-sm leading-6 text-slate-500">
+                Questions about a product or delivery? Send us a message and our team will be happy to help.
+            </p>
+            <a href="{{ route('contact') }}"
+                class="mt-4 inline-flex items-center gap-2 rounded-full border border-[#ccd8ce] bg-white px-4 py-2.5 text-sm font-bold text-[#2f5d50] transition hover:border-[#2f5d50] hover:bg-[#eef2ed]">
+                Contact our team <span aria-hidden="true">→</span>
+            </a>
+        </div>
+
     </div>
 
 </div>
@@ -166,7 +213,7 @@
 
         <div
             class="mx-auto flex max-w-7xl flex-col items-center justify-between
-                    gap-2 px-4 py-4 text-center sm:flex-row sm:px-6 lg:px-8">
+                    gap-2 px-4 pb-24 pt-4 text-center sm:flex-row sm:px-6 sm:pb-4 lg:px-8 lg:py-4">
 
             <p class="text-xs text-slate-500">
 
@@ -190,3 +237,27 @@
     </div>
 
 </footer>
+
+<nav class="fixed inset-x-0 bottom-0 z-[70] border-t border-[#dde4dd] bg-[#fbfbf7]/95 px-2 pt-2 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_rgba(38,49,45,0.08)] backdrop-blur-md sm:hidden"
+    aria-label="Mobile navigation">
+    <div class="mx-auto grid max-w-md grid-cols-4">
+        <a href="{{ route('home') }}" class="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-[10px] font-bold text-[#53615a] hover:bg-[#eef2ed] hover:text-[#2f5d50]">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+            Home
+        </a>
+        <a href="{{ route('home') }}#products" class="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-[10px] font-bold text-[#53615a] hover:bg-[#eef2ed] hover:text-[#2f5d50]">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5h7v7H4zM15 5h5v7h-5zM4 16h7v4H4zM15 16h5v4h-5z"/></svg>
+            Shop
+        </a>
+        <a href="{{ route('cart') }}" class="relative flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-[10px] font-bold text-[#53615a] hover:bg-[#eef2ed] hover:text-[#2f5d50]">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 1.9-1.4L21 7H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>
+            Cart
+            @php($cartCount = array_sum(session('cart', [])))
+            <span data-cart-count class="{{ $cartCount === 0 ? 'hidden' : '' }} absolute left-1/2 top-1 ml-2 grid h-4 min-w-4 place-items-center rounded-full bg-[#b85c45] px-1 text-[9px] font-extrabold text-white">{{ $cartCount }}</span>
+        </a>
+        <a href="{{ route('contact') }}" class="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-[10px] font-bold text-[#53615a] hover:bg-[#eef2ed] hover:text-[#2f5d50]">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/></svg>
+            Contact
+        </a>
+    </div>
+</nav>

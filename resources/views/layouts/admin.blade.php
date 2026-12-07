@@ -17,7 +17,7 @@
             </div>
         </div>
         <div class="flex items-center gap-2">
-            <a href="{{ route('home') }}" class="hidden h-10 items-center rounded-full border border-[#dde4dd] bg-white px-4 text-sm font-bold text-[#26312d] transition hover:bg-[#eef2ed] sm:flex">
+            <a href="{{ route('home') }}" data-admin-view-store class="inline-flex h-9 items-center whitespace-nowrap rounded-full border border-[#dde4dd] bg-white px-2.5 text-xs font-bold text-[#26312d] transition hover:bg-[#eef2ed] sm:h-10 sm:px-4 sm:text-sm">
                 View store
             </a>
             <form method="post" action="{{ route('admin.logout') }}">

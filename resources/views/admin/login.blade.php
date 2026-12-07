@@ -4,7 +4,7 @@
     <section class="grid w-full max-w-4xl overflow-hidden rounded-[2rem] bg-[#fffefa] shadow-2xl lg:grid-cols-[.9fr_1.1fr]">
         <div class="hidden flex-col justify-between bg-[#edf1e9] p-8 lg:flex">
             <a href="{{ route('home') }}" class="flex items-center gap-3">
-                <span class="grid h-11 w-11 place-items-center rounded-2xl bg-[#d9a47f] text-sm font-extrabold text-white">LN</span>
+                {{-- <span class="grid h-11 w-11 place-items-center rounded-2xl bg-[#d9a47f] text-sm font-extrabold text-white">LN</span> --}}
                 {{-- <span class="text-lg font-extrabold text-[#26312d]">Little Nest</span> --}}
             </a>
             <div>
@@ -14,7 +14,7 @@
         </div>
         <div class="p-6 sm:p-10">
             <div class="mb-8 lg:hidden">
-                <span class="grid h-11 w-11 place-items-center rounded-2xl bg-[#d9a47f] text-sm font-extrabold text-white">LN</span>
+                {{-- <span class="grid h-11 w-11 place-items-center rounded-2xl bg-[#d9a47f] text-sm font-extrabold text-white">LN</span> --}}
                 <p class="mt-4 text-xs font-extrabold uppercase tracking-[.16em] text-[#a75d43]">Store manager</p>
             </div>
             <h2 class="text-3xl font-extrabold text-[#26312d]">Admin sign in</h2>

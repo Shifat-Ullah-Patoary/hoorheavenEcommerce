@@ -12,6 +12,43 @@ class CheckoutDeliveryTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_cart_checkout_clears_buy_now_and_opens_checkout_with_all_cart_products(): void
+    {
+        $firstProduct = $this->createProduct();
+        $secondProduct = Product::create([
+            'name' => 'Second Test Product',
+            'short_description' => 'Test',
+            'description' => 'Test',
+            'price' => '30.00',
+            'stock' => 4,
+            'is_active' => true,
+        ]);
+
+        $this->withSession([
+            'cart' => [
+                $firstProduct->id => 2,
+                $secondProduct->id => 1,
+            ],
+            'buy_now' => [$secondProduct->id => 1],
+        ])
+            ->post(route('cart.checkout'))
+            ->assertRedirect(route('checkout'))
+            ->assertSessionMissing('buy_now');
+
+        $this->get(route('checkout'))
+            ->assertOk()
+            ->assertSee($firstProduct->name)
+            ->assertSee($secondProduct->name);
+    }
+
+    public function test_cart_checkout_rejects_an_empty_cart(): void
+    {
+        $this->withSession(['cart' => []])
+            ->post(route('cart.checkout'))
+            ->assertRedirect(route('cart'))
+            ->assertSessionHas('error', 'Your cart is empty.');
+    }
+
     public function test_one_delivery_option_is_applied_from_settings_and_browser_charge_is_ignored(): void
     {
         SiteSetting::create([

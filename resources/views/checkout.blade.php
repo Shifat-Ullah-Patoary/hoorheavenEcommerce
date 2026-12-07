@@ -164,7 +164,7 @@
     ===================================================== --}}
 
         {{-- HEADER --}}
-        <div id="checkout-header" class="mx-auto my-8 max-w-6xl px-4 sm:my-12 sm:px-6 lg:px-8">
+        <div id="checkout-header" class="mx-auto my-7 max-w-6xl px-4 sm:my-10 sm:px-6 lg:px-8">
             <div class="mb-3 flex items-center gap-3">
                 <span class="h-1 w-10 rounded-full bg-[#b85c45]"></span>
                     <p class="text-xs font-extrabold uppercase tracking-[.18em] text-[#a75d43]">
@@ -374,8 +374,36 @@
                         <h2 class="flex items-center gap-3 text-lg font-extrabold text-[#26312d]">
                             <span
                                 class="grid h-8 w-8 place-items-center rounded-full bg-white text-sm text-[#2f5d50] shadow-sm">2</span>
-                            Order summary
+                            Order summary <span class="text-sm font-semibold text-slate-500">({{ count($cart) }} {{ \Illuminate\Support\Str::plural('item', count($cart)) }})</span>
                         </h2>
+                    </div>
+
+                    <div class="max-h-64 divide-y divide-[#edf0eb] overflow-y-auto px-5 sm:px-6">
+                        @foreach ($cart as $id => $quantity)
+                            @if ($products->has($id))
+                                @php
+                                    $checkoutProduct = $products->get($id);
+                                    $checkoutImage = $checkoutProduct->imageGallery()[0] ?? null;
+                                @endphp
+                                <div class="flex items-center gap-3 py-4">
+                                    <div class="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-xl bg-[#f2f3ed]">
+                                        @if ($checkoutImage)
+                                            <img src="{{ filter_var($checkoutImage, FILTER_VALIDATE_URL) ? $checkoutImage : asset('storage/'.$checkoutImage) }}"
+                                                alt="" class="h-full w-full object-contain p-1">
+                                        @else
+                                            <span class="text-xl text-[#b6c2b8]" aria-hidden="true">✦</span>
+                                        @endif
+                                    </div>
+                                    <div class="min-w-0 flex-1">
+                                        <p class="truncate text-sm font-bold text-[#26312d]">{{ $checkoutProduct->name }}</p>
+                                        <p class="mt-1 text-xs text-[#69756f]">{{ number_format($checkoutProduct->current_price, 2) }}৳ × {{ $quantity }}</p>
+                                    </div>
+                                    <strong class="shrink-0 text-sm font-extrabold text-[#26312d]">
+                                        {{ number_format($checkoutProduct->current_price * $quantity, 2) }}৳
+                                    </strong>
+                                </div>
+                            @endif
+                        @endforeach
                     </div>
 
                     <div class="space-y-3 px-6 py-6 text-sm">
@@ -404,7 +432,7 @@
 <button
     type="submit"
     form="checkout-form"
-    class="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#b85c45] px-7 text-sm font-extrabold text-white shadow-lg shadow-[#b85c45]/20 transition duration-300 hover:-translate-y-0.5 hover:bg-[#9c4a37] active:scale-[0.98]">
+    class="mx-5 mb-5 inline-flex h-12 w-[calc(100%-2.5rem)] items-center justify-center gap-2 rounded-full bg-[#b85c45] px-7 text-sm font-extrabold text-white shadow-lg shadow-[#b85c45]/20 transition duration-300 hover:-translate-y-0.5 hover:bg-[#9c4a37] active:scale-[0.98] sm:mx-6 sm:w-[calc(100%-3rem)]">
 
     Place order
     <span aria-hidden="true">→</span>

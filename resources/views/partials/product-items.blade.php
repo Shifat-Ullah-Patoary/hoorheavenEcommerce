@@ -148,7 +148,7 @@
 
         <button type="submit"
             @disabled($product->stock === 0)
-           class="flex h-11 w-full items-center justify-center rounded-full border border-[#ccd8ce] bg-white px-3 text-sm font-bold text-[#2f5d50] transition hover:border-[#2f5d50] hover:bg-[#eef2ed] active:scale-[0.98] disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400"
+            class="flex h-11 w-full items-center justify-center rounded-full border border-[#ccd8ce] bg-white px-3 text-sm font-bold text-[#2f5d50] transition hover:border-[#2f5d50] hover:bg-[#eef2ed] active:scale-[0.98] disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400">
 
             <span class="inline-flex items-center justify-center gap-2">
                 <svg class="h-4 w-4" fill="none" stroke="currentColor"

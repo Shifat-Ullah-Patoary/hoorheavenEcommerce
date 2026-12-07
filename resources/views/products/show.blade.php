@@ -249,6 +249,30 @@
             </div>
         </section>
 
+        @if ($relatedProducts->isNotEmpty())
+            <section class="mt-14 border-t border-slate-200 pt-10 sm:mt-16 sm:pt-12">
+                <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+                    <div>
+                        <p class="text-xs font-extrabold uppercase tracking-[.18em] text-[#a75d43]">Picked for you</p>
+                        <h2 class="mt-2 text-2xl font-extrabold tracking-tight text-[#26312d] sm:text-3xl">
+                            Related products
+                        </h2>
+                        <p class="mt-2 text-sm text-[#69756f]">More lovely finds from the same collection.</p>
+                    </div>
+                    @if ($product->category)
+                        <a href="{{ route('categories.show', ['category' => $product->category->slug]) }}"
+                            class="text-sm font-bold text-[#2f5d50] hover:text-[#a75d43]">
+                            View collection <span aria-hidden="true">→</span>
+                        </a>
+                    @endif
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 sm:gap-5 xl:grid-cols-4">
+                    @include('partials.product-items', ['products' => $relatedProducts])
+                </div>
+            </section>
+        @endif
+
         {{-- Continue shopping --}}
         <div class="mt-12 text-center">
             <a href="{{ route('home') }}"

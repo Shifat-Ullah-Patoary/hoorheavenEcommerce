@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -31,6 +32,38 @@ class ProductDetailsTest extends TestCase
             ->assertSee('Out of stock')
             ->assertDontSee('Stock: 0 units')
             ->assertSee('disabled', false);
+    }
+
+    public function test_product_details_show_related_products_from_the_same_category(): void
+    {
+        $category = Category::create([
+            'name' => 'Baby Care',
+            'slug' => 'baby-care',
+            'is_active' => true,
+        ]);
+        $otherCategory = Category::create([
+            'name' => 'Nursery',
+            'slug' => 'nursery',
+            'is_active' => true,
+        ]);
+        $product = $this->createProduct([
+            'name' => 'Gentle baby wash',
+            'category_id' => $category->id,
+        ]);
+        $relatedProduct = $this->createProduct([
+            'name' => 'Soft baby lotion',
+            'category_id' => $category->id,
+        ]);
+        $unrelatedProduct = $this->createProduct([
+            'name' => 'Nursery night light',
+            'category_id' => $otherCategory->id,
+        ]);
+
+        $this->get(route('products.show', $product))
+            ->assertOk()
+            ->assertSee('Related products')
+            ->assertSee($relatedProduct->name)
+            ->assertDontSee($unrelatedProduct->name);
     }
 
     public function test_product_list_uses_short_description_and_only_admin_sees_stock_count(): void

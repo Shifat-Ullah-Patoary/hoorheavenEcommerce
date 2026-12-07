@@ -60,16 +60,13 @@
         <div class="grid min-h-64 place-items-center bg-[#edf1e9] px-6 text-center text-[#2f5d50]">
             <div>
                 <p class="text-xs font-extrabold uppercase tracking-[.18em] text-[#a75d43]">Thoughtful everyday essentials</p>
-                <p class="mt-3 text-2xl font-extrabold sm:text-4xl">Welcome to Little Nest</p>
+                <p class="mt-3 text-2xl font-extrabold sm:text-4xl">Welcome</p>
             </div>
         </div>
 
     @endif
 
 </section>
-
- @include('layouts.category-navigation')
-
 
 {{-- =====================================================
      SECTION HEADER
@@ -304,14 +301,10 @@ document.addEventListener('submit', async function (event) {
         button.textContent = 'Added ✓';
 
         // Update cart count if an element with this ID exists
-      const cartCount = document.getElementById('cart-count');
-
-if (cartCount) {
-    cartCount.textContent = data.cartCount;
-
-    // Hide the badge if the cart is empty
-    cartCount.classList.toggle('hidden', data.cartCount === 0);
-}
+        document.querySelectorAll('[data-cart-count]').forEach(cartCount => {
+            cartCount.textContent = data.cartCount;
+            cartCount.classList.toggle('hidden', data.cartCount === 0);
+        });
 
     } catch (error) {
 
