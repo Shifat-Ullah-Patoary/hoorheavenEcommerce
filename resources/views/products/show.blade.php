@@ -87,9 +87,9 @@
             {{-- RIGHT: Product information --}}
             <div class="flex flex-col py-2 lg:py-5">
 
-                <p class="text-xs font-extrabold uppercase tracking-[.18em] text-[#a75d43]">
+                {{-- <p class="text-xs font-extrabold uppercase tracking-[.18em] text-[#a75d43]">
                     Little Nest Baby Shop
-                </p>
+                </p> --}}
 
                 <h1 class="mt-4 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
                     {{ $product->name }}

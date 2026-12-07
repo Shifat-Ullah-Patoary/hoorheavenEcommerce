@@ -182,7 +182,7 @@
 
             <p class="text-xs text-slate-500">
                 {{-- Made with <span class="text-rose-400">♥</span> for little ones. --}}
-                 Built with care. Driven by quality.
+                 Develop by Zentrix Texnology
             </p>
 
         </div>

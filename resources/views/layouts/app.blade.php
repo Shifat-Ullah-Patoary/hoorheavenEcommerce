@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 
-@php($isAdminPage = session('is_admin') && request()->routeIs('admin.*'))
+@php($isAdminPage = request()->routeIs('admin.*'))
 
 <head>
     <meta charset="utf-8">
@@ -15,7 +15,9 @@
 
 <body class="{{ $isAdminPage ? 'flex h-dvh flex-col overflow-hidden' : 'min-h-screen' }} bg-[#f8f7f2] text-[#26312d] antialiased">
 
-   @include('layouts.header')
+    @unless($isAdminPage)
+        @include('layouts.header')
+    @endunless
 
     {{-- @unless($isAdminPage)
         @include('layouts.category-navigation')
@@ -27,7 +29,7 @@
   
 {{-- <main class="{{ $isAdminPage
     ? 'flex min-h-0 w-full max-w-none flex-1 flex-col overflow-hidden px-2 py-4 sm:px-6 lg:py-6'
-    : 'w-full max-w-none px-2 pb-20' }}"> --}}
+    : 'w-full max-w-none pb-20' }}"> --}}
 
     <main class="{{ $isAdminPage
     ? 'flex min-h-0 w-full max-w-none flex-1 flex-col overflow-hidden px-2 py-4 sm:px-6 lg:py-6'

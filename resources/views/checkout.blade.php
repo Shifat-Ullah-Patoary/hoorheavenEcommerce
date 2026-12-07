@@ -5,7 +5,7 @@
    
 @if (isset($placedOrder) && $placedOrder)
 
-    <div class="mx-auto max-w-2xl py-12">
+    <div class="mx-auto max-w-2xl px-4 py-10 sm:px-6 sm:py-12">
 
         {{-- SUCCESS MESSAGE --}}
         <div class="mb-8 text-center">
@@ -164,32 +164,32 @@
     ===================================================== --}}
 
         {{-- HEADER --}}
-        <div id="checkout-header" class="my-10 sm:my-14">
+        <div id="checkout-header" class="mx-auto my-8 max-w-6xl px-4 sm:my-12 sm:px-6 lg:px-8">
             <div class="mb-3 flex items-center gap-3">
-                <span class="h-1 w-10 rounded-full bg-rose-400"></span>
-                <p class="text-xs font-extrabold uppercase tracking-[.18em] text-rose-500">
+                <span class="h-1 w-10 rounded-full bg-[#b85c45]"></span>
+                    <p class="text-xs font-extrabold uppercase tracking-[.18em] text-[#a75d43]">
                     Almost there
                 </p>
             </div>
-            <h1 class="text-3xl font-extrabold tracking-tight text-slate-800 sm:text-4xl">
+            <h1 class="text-3xl font-extrabold tracking-tight text-[#26312d] sm:text-4xl">
                 Place your order
             </h1>
-            <p class="mt-3 max-w-xl text-slate-500">
-                We'll contact you to confirm delivery. After submitting, you can edit these details and place another order.
+            <p class="mt-3 max-w-xl leading-7 text-[#69756f]">
+                Share your delivery details. We'll confirm your order before dispatch.
             </p>
         </div>
 
-        <div class="grid gap-6 lg:grid-cols-5">
+        <div class="mx-auto grid max-w-6xl gap-6 px-4 sm:px-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(320px,.75fr)] lg:px-8">
 
             {{-- FORM --}}
             <form id="checkout-form" method="post" action="{{ route('checkout.place') }}"
                 data-subtotal="{{ $subtotal }}"
-                class="lg:col-span-3 rounded-3xl border border-rose-100 bg-white p-7 shadow-sm sm:p-8">
+                class="rounded-[1.75rem] border border-[#e1e5df] bg-[#fffefa] p-5 shadow-[0_18px_50px_rgba(38,49,45,0.06)] sm:p-8">
 
                 @csrf
 
-                <h2 class="mb-6 flex items-center gap-2 text-lg font-bold text-slate-800">
-                    <span class="grid h-7 w-7 place-items-center rounded-full bg-rose-100 text-sm text-rose-500">1</span>
+                <h2 class="mb-6 flex items-center gap-3 text-lg font-extrabold text-[#26312d]">
+                    <span class="grid h-8 w-8 place-items-center rounded-full bg-[#eef2ed] text-sm text-[#2f5d50]">1</span>
                     Delivery details
                 </h2>
 
@@ -198,7 +198,7 @@
                     <span class="mb-2 block text-sm font-semibold text-slate-700">Your name</span>
                     <input type="text" name="customer_name" value="{{ old('customer_name') }}" required
                         placeholder="e.g. Enter Your Name"
-                        class="w-full rounded-xl border border-rose-100 bg-rose-50/50 px-4 py-3 text-slate-800 placeholder:text-slate-400 transition focus:border-rose-300 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-100">
+                        class="h-12 w-full rounded-xl border border-[#dde3dc] bg-[#f8f8f3] px-4 text-sm text-[#26312d] placeholder:text-[#98a29d]">
                     @error('customer_name')
                         <span class="mt-1.5 block text-xs font-semibold text-rose-500">{{ $message }}</span>
                     @enderror
@@ -212,7 +212,7 @@
                     <input type="tel" name="mobile" value="{{ old('mobile') }}" required inputmode="numeric"
                         pattern="[0-9]*" maxlength="14" oninput="this.value = this.value.replace(/[^0-9]/g, '')"
                         placeholder="e.g. 017XXXXXXXX"
-                        class="w-full rounded-xl border border-rose-100 bg-rose-50/50 px-4 py-3 text-slate-800 placeholder:text-slate-400 transition focus:border-rose-300 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-100">
+                        class="h-12 w-full rounded-xl border border-[#dde3dc] bg-[#f8f8f3] px-4 text-sm text-[#26312d] placeholder:text-[#98a29d]">
                     @error('mobile')
                         <span class="mt-1.5 block text-xs font-semibold text-rose-500">{{ $message }}</span>
                     @enderror
@@ -236,7 +236,7 @@
                 <label class="mb-5 block">
                     <span class="mb-2 block text-sm font-semibold text-slate-700">Delivery address</span>
                     <textarea name="address" rows="4" required placeholder="House, road, area, city..."
-                        class="w-full rounded-xl border border-rose-100 bg-rose-50/50 px-4 py-3 text-slate-800 placeholder:text-slate-400 transition focus:border-rose-300 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-100">{{ old('address') }}</textarea>
+                        class="w-full rounded-xl border border-[#dde3dc] bg-[#f8f8f3] px-4 py-3 text-sm text-[#26312d] placeholder:text-[#98a29d]">{{ old('address') }}</textarea>
                     @error('address')
                         <span class="mt-1.5 block text-xs font-semibold text-rose-500">{{ $message }}</span>
                     @enderror
@@ -262,7 +262,7 @@
             value="option_1"
         >
 
-        <div class="delivery-single-card rounded-2xl border-2 border-rose-500 bg-rose-50 p-4 shadow-sm">
+        <div class="delivery-single-card rounded-2xl border-2 border-[#2f5d50] bg-[#eef2ed] p-4 shadow-sm">
 
             <div class="flex items-center justify-between gap-4">
 
@@ -276,7 +276,7 @@
                     </p>
                 </div>
 
-                <span class="text-lg font-extrabold text-rose-600">
+                <span class="text-lg font-extrabold text-[#b85c45]">
                     {{ number_format($singleOption['charge'], 2) }}৳
                 </span>
 
@@ -307,7 +307,7 @@
                         @checked($selectedDeliveryOption === $optionKey)
                     >
 
-                    <div class="delivery-option-card h-full rounded-2xl border-2 border-slate-200 bg-white p-4 transition-all duration-200">
+                    <div class="delivery-option-card h-full rounded-2xl border-2 border-[#dde3dc] bg-white p-4 transition-all duration-200">
 
                         {{-- OPTION NAME AND CHECKMARK --}}
                         <div class="mb-3 flex items-center justify-between gap-3">
@@ -329,7 +329,7 @@
 
                         <div class="mt-2 flex items-center justify-between gap-2">
 
-                            <span class="text-xl font-extrabold text-rose-600">
+                            <span class="text-xl font-extrabold text-[#b85c45]">
                                 {{ number_format($option['charge'], 2) }}৳
                             </span>
 
@@ -359,21 +359,21 @@
 
 
                 {{-- Submit --}}
-                <button type="submit"
-                    class="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full bg-rose-400 px-7 py-3.5 font-bold text-white shadow-lg shadow-rose-200 transition hover:-translate-y-0.5 hover:bg-rose-500 hover:shadow-rose-300 focus:outline-none focus:ring-2 focus:ring-rose-300 focus:ring-offset-2 sm:w-auto">
+                {{-- <button type="submit"
+                    class="mt-2 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#b85c45] px-7 text-sm font-extrabold text-white shadow-lg shadow-[#b85c45]/20 transition hover:-translate-y-0.5 hover:bg-[#9c4a37] sm:w-auto">
                     Place order
                     <span aria-hidden="true">→</span>
-                </button>
+                </button> --}}
             </form>
 
             {{-- SUMMARY --}}
-            <aside class="lg:col-span-2 space-y-4">
+            <aside class="space-y-4 lg:sticky lg:top-28 lg:self-start">
 
-                <div class="overflow-hidden rounded-3xl border border-rose-100 bg-white shadow-sm">
-                    <div class="border-b border-rose-100 bg-gradient-to-r from-rose-50/60 to-emerald-50/40 px-6 py-5">
-                        <h2 class="flex items-center gap-2 text-lg font-bold text-slate-800">
+                <div class="overflow-hidden rounded-[1.75rem] border border-[#e1e5df] bg-[#fffefa] shadow-[0_18px_50px_rgba(38,49,45,0.06)]">
+                    <div class="border-b border-[#e1e5df] bg-[#eef2ed] px-6 py-5">
+                        <h2 class="flex items-center gap-3 text-lg font-extrabold text-[#26312d]">
                             <span
-                                class="grid h-7 w-7 place-items-center rounded-full bg-rose-100 text-sm text-rose-500">2</span>
+                                class="grid h-8 w-8 place-items-center rounded-full bg-white text-sm text-[#2f5d50] shadow-sm">2</span>
                             Order summary
                         </h2>
                     </div>
@@ -399,13 +399,30 @@
                             </span>
                         </div>
                     </div>
+
+                    {{-- PLACE ORDER BUTTON --}}
+<button
+    type="submit"
+    form="checkout-form"
+    class="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#b85c45] px-7 text-sm font-extrabold text-white shadow-lg shadow-[#b85c45]/20 transition duration-300 hover:-translate-y-0.5 hover:bg-[#9c4a37] active:scale-[0.98]">
+
+    Place order
+    <span aria-hidden="true">→</span>
+</button>
+             
                 </div>
+                         {{-- Submit --}}
+                {{-- <button type="submit"
+                    class="mt-2 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#b85c45] px-7 text-sm font-extrabold text-white shadow-lg shadow-[#b85c45]/20 transition hover:-translate-y-0.5 hover:bg-[#9c4a37] sm:w-auto">
+                    Place order
+                    <span aria-hidden="true">→</span>
+                </button> --}}
 
                 {{-- Trust badges --}}
                 <div class="rounded-3xl border border-emerald-100 bg-emerald-50/40 p-5">
                     <p class="flex items-center gap-2 text-sm font-semibold text-emerald-800">
                         <span class="grid h-6 w-6 place-items-center rounded-full bg-emerald-200 text-emerald-700">✓</span>
-                        Safe & secure checkout
+                        I agree to the terms & conditions
                     </p>
                     <p class="mt-2 text-xs leading-relaxed text-emerald-700">
                         Your details are only used to deliver your order. We'll call you before dispatch to confirm.
@@ -427,21 +444,21 @@
 <style>
     /* Selected delivery card */
     .delivery-option-radio:checked + .delivery-option-card {
-        border-color: #f43f5e;
-        background-color: #fff1f2;
-        box-shadow: 0 0 0 3px #ffe4e6;
+        border-color: #2f5d50;
+        background-color: #eef2ed;
+        box-shadow: 0 0 0 3px rgba(47,93,80,.12);
     }
 
     /* Selected checkmark */
     .delivery-option-radio:checked + .delivery-option-card .delivery-check {
-        border-color: #f43f5e;
-        background-color: #f43f5e;
+        border-color: #2f5d50;
+        background-color: #2f5d50;
         color: #ffffff;
     }
 
     /* Selected label */
     .delivery-option-radio:checked + .delivery-option-card .delivery-status {
-        background-color: #f43f5e;
+        background-color: #b85c45;
         color: #ffffff;
     }
 

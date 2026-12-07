@@ -137,24 +137,50 @@
 
 </div>
 
-                <div class="grid grid-cols-2 gap-2">
-                    <form method="post" action="{{ route('cart.add', $product) }}" class="ajax-add-to-cart">
-                        @csrf
-                        <button type="submit" @disabled($product->stock === 0)
-                                            class="w-full rounded-full border border-[#ccd8ce] bg-white px-3 py-2.5 text-sm font-bold text-[#2f5d50] transition hover:border-[#2f5d50] hover:bg-[#eef2ed] disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400">
-                            Add to Cart
-                        </button>
-                        <p class="cart-message mt-2 text-xs font-semibold text-emerald-600"></p>
-                    </form>
+             
+<div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
 
-                    <form method="post" action="{{ route('buy.now', $product) }}">
-                        @csrf
-                        <button type="submit" @disabled($product->stock === 0)
-                            class="w-full rounded-full bg-[#26312d] px-3 py-2.5 text-sm font-bold text-white transition hover:bg-[#3d4b45] disabled:cursor-not-allowed disabled:bg-slate-300">
-                            Buy Now
-                        </button>
-                    </form>
-                </div>
+    {{-- ADD TO CART: Visible on all devices --}}
+    <form method="post"
+        action="{{ route('cart.add', $product) }}"
+        class="ajax-add-to-cart">
+        @csrf
+
+        <button type="submit"
+            @disabled($product->stock === 0)
+           class="flex h-11 w-full items-center justify-center rounded-full border border-[#ccd8ce] bg-white px-3 text-sm font-bold text-[#2f5d50] transition hover:border-[#2f5d50] hover:bg-[#eef2ed] active:scale-[0.98] disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400"
+
+            <span class="inline-flex items-center justify-center gap-2">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor"
+                    stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M3 3h2l2.2 11.2a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 2-1.6L21 7H6" />
+                    <circle cx="10" cy="20" r="1" />
+                    <circle cx="18" cy="20" r="1" />
+                </svg>
+
+                Add to Cart
+            </span>
+        </button>
+
+        <p class="cart-message mt-2 text-xs font-semibold text-emerald-600"></p>
+    </form>
+
+    {{-- BUY NOW: Hidden on mobile, visible on desktop --}}
+    <form method="post"
+        action="{{ route('buy.now', $product) }}"
+        class="hidden sm:block">
+        @csrf
+
+        <button type="submit"
+            @disabled($product->stock === 0)
+         class="flex h-11 w-full items-center justify-center rounded-full bg-[#26312d] px-3 text-sm font-bold text-white transition hover:bg-[#3d4b45] active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-slate-300">
+            Buy Now
+        </button>
+    </form>
+
+</div>
+
             </div>
         </div>
     </article>

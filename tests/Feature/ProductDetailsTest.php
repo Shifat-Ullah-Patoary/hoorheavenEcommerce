@@ -180,6 +180,115 @@ class ProductDetailsTest extends TestCase
         $this->assertFalse(session()->has('cart'));
     }
 
+    public function test_buy_now_checkout_contains_only_the_selected_product_and_quantity(): void
+    {
+        $buyNowProduct = $this->createProduct(['name' => 'Buy now blanket', 'stock' => 5]);
+        $cartProduct = $this->createProduct(['name' => 'Cart toy', 'stock' => 5]);
+
+        $this->withSession(['cart' => [$cartProduct->id => 3]])
+            ->post(route('buy.now', $buyNowProduct), ['quantity' => 2])
+            ->assertRedirect(route('checkout'))
+            ->assertSessionHas('buy_now', [$buyNowProduct->id => 2]);
+
+        $this->get(route('checkout'))
+            ->assertOk()
+            ->assertViewHas('cart', [$buyNowProduct->id => 2]);
+    }
+
+    public function test_cart_checkout_contains_all_cart_products(): void
+    {
+        $firstProduct = $this->createProduct(['name' => 'First product', 'stock' => 5]);
+        $secondProduct = $this->createProduct(['name' => 'Second product', 'stock' => 5]);
+
+        $this->withSession([
+            'cart' => [
+                $firstProduct->id => 2,
+                $secondProduct->id => 1,
+            ],
+        ])
+            ->get(route('checkout'))
+            ->assertOk()
+            ->assertViewHas('cart', [
+                $firstProduct->id => 2,
+                $secondProduct->id => 1,
+            ]);
+    }
+
+    public function test_cart_drawer_can_remove_a_product(): void
+    {
+        $product = $this->createProduct();
+
+        $this->withSession(['cart' => [$product->id => 2]])
+            ->deleteJson(route('cart.remove', $product))
+            ->assertOk()
+            ->assertJson([
+                'success' => true,
+                'cartCount' => 0,
+                'subtotal' => 0,
+            ]);
+
+        $this->assertSame([], session('cart'));
+    }
+
+    public function test_cart_drawer_can_update_quantity_and_returns_updated_cart_totals(): void
+    {
+        $product = $this->createProduct(['price' => '20.00']);
+
+        $this->withSession(['cart' => [$product->id => 1]])
+            ->patchJson(route('cart.item.update', $product), ['quantity' => 3])
+            ->assertOk()
+            ->assertJson([
+                'success' => true,
+                'cartCount' => 3,
+                'subtotal' => 60,
+            ]);
+
+        $this->assertSame([$product->id => 3], session('cart'));
+    }
+
+    public function test_cart_drawer_rejects_quantity_below_one_or_above_stock(): void
+    {
+        $product = $this->createProduct(['stock' => 2]);
+
+        $this->withSession(['cart' => [$product->id => 1]])
+            ->patchJson(route('cart.item.update', $product), ['quantity' => 0])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('quantity');
+
+        $this->patchJson(route('cart.item.update', $product), ['quantity' => 3])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('quantity');
+
+        $this->assertSame([$product->id => 1], session('cart'));
+    }
+
+    public function test_buy_now_order_decrements_only_the_selected_product_and_preserves_cart(): void
+    {
+        $buyNowProduct = $this->createProduct(['name' => 'Buy now blanket', 'stock' => 5]);
+        $cartProduct = $this->createProduct(['name' => 'Cart toy', 'stock' => 5]);
+
+        $this->withSession([
+            'cart' => [$cartProduct->id => 3],
+            'buy_now' => [$buyNowProduct->id => 2],
+        ])
+            ->post(route('checkout.place'), [
+                'customer_name' => 'Test Customer',
+                'address' => '12 Garden Road',
+                'mobile' => '01700000000',
+            ])
+            ->assertRedirect(route('checkout'));
+
+        $this->assertDatabaseHas('order_items', [
+            'product_id' => $buyNowProduct->id,
+            'quantity' => 2,
+        ]);
+        $this->assertDatabaseMissing('order_items', ['product_id' => $cartProduct->id]);
+        $this->assertSame(3, $buyNowProduct->fresh()->stock);
+        $this->assertSame(5, $cartProduct->fresh()->stock);
+        $this->assertSame([$cartProduct->id => 3], session('cart'));
+        $this->assertFalse(session()->has('buy_now'));
+    }
+
     public function test_checkout_rejects_quantities_above_stock_without_creating_an_order(): void
     {
         $product = $this->createProduct(['stock' => 1]);

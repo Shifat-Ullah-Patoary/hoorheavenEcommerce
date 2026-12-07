@@ -187,17 +187,22 @@ class StoreController extends Controller
 
     public function buyNow(Request $request, Product $product): RedirectResponse
     {
-        $cart = $request->session()->get('cart', []);
-        $quantity = (int) ($cart[$product->id] ?? 0) + 1;
+        $validated = $request->validate([
+            'quantity' => ['sometimes', 'integer', 'min:1', 'max:99'],
+        ]);
+        $quantity = (int) ($validated['quantity'] ?? 1);
         $this->ensureStockAvailable($product, $quantity);
-        $cart[$product->id] = $quantity;
-        $request->session()->put('cart', $cart);
+        $request->session()->put('buy_now', [$product->id => $quantity]);
 
-        return to_route('cart')->with('success', $product->name.' added to your cart.');
+        return to_route('checkout')->with('success', $product->name.' added to your order.');
     }
 
-    public function cart(Request $request): View
+    public function cart(Request $request): View|JsonResponse
     {
+        if (! $request->expectsJson()) {
+            $request->session()->forget('buy_now');
+        }
+
         $cart = $request->session()->get('cart', []);
         $products = Product::whereIn('id', array_keys($cart))->get()->keyBy('id');
         // $subtotal = collect($cart)->sum(fn ($quantity, $id) => $products->get($id)?->price * $quantity);
@@ -207,7 +212,64 @@ class StoreController extends Controller
         $deliveryCharge = (float) (SiteSetting::first()?->delivery_charge ?? 0);
         $total = $subtotal + $deliveryCharge;
 
+        if ($request->expectsJson()) {
+            return response()->json([
+                'cartCount' => array_sum($cart),
+                'subtotal' => $subtotal,
+                'total' => $total,
+                'html' => view('partials.cart-drawer-items', compact('cart', 'products'))->render(),
+            ]);
+        }
+
         return view('cart', compact('cart', 'products', 'subtotal', 'deliveryCharge', 'total'));
+    }
+
+    public function removeCartItem(Request $request, Product $product): RedirectResponse|JsonResponse
+    {
+        $cart = $request->session()->get('cart', []);
+        unset($cart[$product->id]);
+        $request->session()->put('cart', $cart);
+
+        if ($request->expectsJson()) {
+            $products = Product::whereIn('id', array_keys($cart))->get()->keyBy('id');
+            $subtotal = collect($cart)->sum(
+                fn ($quantity, $id) => ($products->get($id)?->current_price ?? 0) * $quantity
+            );
+
+            return response()->json([
+                'success' => true,
+                'cartCount' => array_sum($cart),
+                'subtotal' => $subtotal,
+                'html' => view('partials.cart-drawer-items', compact('cart', 'products'))->render(),
+            ]);
+        }
+
+        return to_route('cart')->with('success', 'Product removed from your cart.');
+    }
+
+    public function updateCartItem(Request $request, Product $product): JsonResponse
+    {
+        $validated = $request->validate([
+            'quantity' => ['required', 'integer', 'min:1', 'max:99'],
+        ]);
+        $quantity = (int) $validated['quantity'];
+        $this->ensureStockAvailable($product, $quantity);
+
+        $cart = $request->session()->get('cart', []);
+        $cart[$product->id] = $quantity;
+        $request->session()->put('cart', $cart);
+
+        $products = Product::whereIn('id', array_keys($cart))->get()->keyBy('id');
+        $subtotal = collect($cart)->sum(
+            fn ($cartQuantity, $id) => ($products->get($id)?->current_price ?? 0) * $cartQuantity
+        );
+
+        return response()->json([
+            'success' => true,
+            'cartCount' => array_sum($cart),
+            'subtotal' => $subtotal,
+            'html' => view('partials.cart-drawer-items', compact('cart', 'products'))->render(),
+        ]);
     }
 
     public function updateCart(Request $request): RedirectResponse
@@ -240,6 +302,7 @@ class StoreController extends Controller
 
         $cart = collect($quantities)->filter(fn ($quantity) => $quantity > 0)->all();
         $request->session()->put('cart', $cart);
+        $request->session()->forget('buy_now');
 
         // If customer clicked Proceed to checkout
         if ($request->has('proceed_to_checkout')) {
@@ -298,10 +361,11 @@ class StoreController extends Controller
         // }
 
         // Otherwise normal checkout flow
-        $cart = $request->session()->get('cart', []);
-        if (empty($cart)) {
-            return to_route('home')->with('error', 'Add an item before checking out.');
-        }
+        $cart = $request->session()->get('buy_now')
+            ?? $request->session()->get('cart', []);
+        // if (empty($cart)) {
+        //     return to_route('home')->with('error', 'Add an item before checking out.');
+        // }
 
         $products = Product::whereIn('id', array_keys($cart))->get()->keyBy('id');
         $subtotal = collect($cart)->sum(
@@ -361,7 +425,8 @@ class StoreController extends Controller
             ],
         ]);
 
-        $cart = $request->session()->get('cart', []);
+        $buyNow = $request->session()->get('buy_now');
+        $cart = $buyNow ?? $request->session()->get('cart', []);
         abort_if(empty($cart), 422, 'Your cart is empty.');
 
         $deliveryOptionKey = $deliveryOptionMode === 2
@@ -415,8 +480,11 @@ class StoreController extends Controller
             return $order;
         });
 
-        // Clear the cart
-        $request->session()->forget('cart');
+        if ($buyNow) {
+            $request->session()->forget('buy_now');
+        } else {
+            $request->session()->forget('cart');
+        }
 
         // Flash the placed order so the checkout page knows to show the success state
         $request->session()->flash('placed_order_id', $order->id);

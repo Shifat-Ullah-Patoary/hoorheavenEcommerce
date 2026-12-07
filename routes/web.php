@@ -1,12 +1,12 @@
 <?php
 
+use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\OrderPdfController;
 use App\Http\Controllers\StoreController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Admin\ReportController;
 
 Route::get('/', [StoreController::class, 'home'])->name('home');
 Route::get('/category/{category:slug}', [StoreController::class, 'showCategory'])->name('categories.show');
@@ -20,6 +20,8 @@ Route::post('/cart/{product}', [StoreController::class, 'addToCart'])->name('car
 Route::post('/buy-now/{product}', [StoreController::class, 'buyNow'])->name('buy.now');
 Route::get('/cart', [StoreController::class, 'cart'])->name('cart');
 Route::put('/cart', [StoreController::class, 'updateCart'])->name('cart.update');
+Route::delete('/cart/{product}', [StoreController::class, 'removeCartItem'])->name('cart.remove');
+Route::patch('/cart/{product}', [StoreController::class, 'updateCartItem'])->name('cart.item.update');
 Route::get('/checkout', [StoreController::class, 'checkout'])->name('checkout');
 Route::post('/checkout', [StoreController::class, 'placeOrder'])->name('checkout.place');
 
@@ -50,15 +52,12 @@ Route::middleware('admin')->prefix('admin')->name('admin.')->group(function (): 
     Route::patch('/categories/{category}/status', [AdminController::class, 'toggleCategoryStatus'])->name('categories.status');
     Route::delete('/categories/{category}', [AdminController::class, 'deleteCategory'])->name('categories.delete');
 
-
-
     // Policy Settings
     Route::get('/footer/policies', [AdminController::class, 'policiesSettings'])
         ->name('footer.policies');
 
     Route::post('/footer/policies', [AdminController::class, 'updatePolicies'])
         ->name('footer.policies.update');
-
 
     // Contact Messages
     Route::get('/contact-messages', [AdminController::class, 'contactMessages'])
@@ -101,11 +100,10 @@ Route::middleware('admin')->prefix('admin')->name('admin.')->group(function (): 
     Route::get('/reports/delivery', [ReportController::class, 'delivery'])
         ->name('reports.delivery');
 
-        // Export Sales Report to PDF
+    // Export Sales Report to PDF
     Route::get('/reports/sales/pdf', [ReportController::class, 'salesPdf'])
-    ->name('reports.sales.pdf');
+        ->name('reports.sales.pdf');
 });
-
 
 Route::get('/orders/{order}/download-pdf', [OrderPdfController::class, 'download'])
     ->name('orders.pdf');
@@ -118,8 +116,6 @@ Route::get('/policies/terms', [StoreController::class, 'termsAndConditions'])
 
 Route::get('/policies/refund', [StoreController::class, 'refundPolicy'])
     ->name('policy.refund');
-
-
 
 // Contact Us page
 Route::view('/contact', 'contactus.contactusview')

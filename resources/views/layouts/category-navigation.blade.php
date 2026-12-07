@@ -1,5 +1,5 @@
 
-<section class="sticky top-[120px] z-40 border-b border-[#e4e8e2] bg-[#fbfbf7]/95 shadow-[0_4px_14px_rgba(38,49,45,0.04)] backdrop-blur-md lg:top-[68px]"
+<section class="sticky top-[128px] z-40 border-b border-[#e4e8e2] bg-[#fbfbf7]/95 shadow-[0_4px_14px_rgba(38,49,45,0.04)] backdrop-blur-md lg:top-[76px]"
     aria-label="Product categories">
 
     {{-- <section class="sticky top-0 z-50 border-b border-rose-100 bg-white shadow-sm lg:static"

@@ -2,7 +2,34 @@
 
 @section('content')
 
-    <div class="grid min-h-0 flex-1 grid-rows-1 gap-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-8">
+    <header class="sticky top-0 z-30 flex h-[72px] items-center justify-between border-b border-[#dde4dd] bg-[#fbfbf7]/95 px-4 shadow-[0_1px_18px_rgba(38,49,45,0.06)] backdrop-blur-md sm:px-6 lg:px-8">
+        <div class="flex min-w-0 items-center gap-3">
+            <button type="button"
+                class="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-[#dde4dd] bg-white text-[#26312d] lg:hidden"
+                aria-label="Open admin menu" aria-controls="admin-sidebar" aria-expanded="false" data-admin-menu-toggle>
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+            </button>
+            <div class="min-w-0">
+                {{-- <p class="text-[10px] font-extrabold uppercase tracking-[.16em] text-[#a75d43]">{{ $siteSettings?->company_name ?? 'Company Name' }}</p> --}}
+                <h1 class="truncate text-base font-extrabold text-[#26312d] sm:text-lg">Admin dashboard</h1>
+            </div>
+        </div>
+        <div class="flex items-center gap-2">
+            <a href="{{ route('home') }}" class="hidden h-10 items-center rounded-full border border-[#dde4dd] bg-white px-4 text-sm font-bold text-[#26312d] transition hover:bg-[#eef2ed] sm:flex">
+                View store
+            </a>
+            <form method="post" action="{{ route('admin.logout') }}">
+                @csrf
+                <button type="submit" class="h-10 rounded-full bg-[#26312d] px-4 text-sm font-bold text-white">
+                    Sign out
+                </button>
+            </form>
+        </div>
+    </header>
+
+    <div class="grid min-h-0 flex-1 grid-rows-1 gap-6 px-2 pt-4 sm:px-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-8 lg:px-8 lg:py-6">
 
         {{-- ============================================================
          ADMIN SIDEBAR
@@ -163,9 +190,13 @@
         {{-- ============================================================
          MAIN CONTENT — each admin page provides this
     ============================================================ --}}
-        <div class="min-h-0 min-w-0 overflow-y-auto overscroll-contain">
+        {{-- <div class="min-h-0 min-w-0 overflow-y-auto overscroll-contain">
             @yield('admin-content')
-        </div>
+        </div> --}}
+
+        <div class="min-h-0 min-w-0 overflow-x-hidden overflow-y-auto overscroll-y-auto">
+    @yield('admin-content')
+</div>
 
     </div>
 
