@@ -1,5 +1,22 @@
 const formatCurrency = (value) => `$${value.toFixed(2)}`;
 
+document.querySelectorAll('[data-password-toggle]').forEach((button) => {
+    button.addEventListener('click', () => {
+        const passwordInput = document.getElementById(button.getAttribute('aria-controls'));
+
+        if (!passwordInput) {
+            return;
+        }
+
+        const isVisible = passwordInput.type === 'password';
+
+        passwordInput.type = isVisible ? 'text' : 'password';
+        button.textContent = isVisible ? 'Hide' : 'Show';
+        button.setAttribute('aria-label', `${isVisible ? 'Hide' : 'Show'} password`);
+        button.setAttribute('aria-pressed', String(isVisible));
+    });
+});
+
 const updateCartTotals = () => {
     let total = 0;
 

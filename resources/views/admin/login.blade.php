@@ -30,7 +30,10 @@
                 </label>
                 <label class="block">
                     <span class="mb-2 block text-sm font-bold text-[#26312d]">Password</span>
-                    <input class="h-12 w-full rounded-xl border border-[#dde3dc] bg-[#f8f8f3] px-4 text-sm" type="password" name="password" required>
+                    <div class="relative">
+                        <input id="admin-login-password" class="h-12 w-full rounded-xl border border-[#dde3dc] bg-[#f8f8f3] px-4 pr-16 text-sm" type="password" name="password" required>
+                        <button class="absolute inset-y-0 right-0 px-4 text-sm font-bold text-[#2f5d50]" type="button" data-password-toggle aria-controls="admin-login-password" aria-label="Show password" aria-pressed="false">Show</button>
+                    </div>
                 </label>
                 <button class="flex h-12 w-full items-center justify-center rounded-full bg-[#26312d] text-sm font-extrabold text-white" type="submit">Enter dashboard</button>
             </form>

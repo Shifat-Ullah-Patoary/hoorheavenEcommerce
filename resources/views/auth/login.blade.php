@@ -58,7 +58,10 @@
             </label>
             <label class="mt-5 block">
                 <span class="mb-2 block text-sm font-bold text-[#26312d]">Password</span>
-                <input class="h-12 w-full rounded-xl border border-[#dde3dc] bg-[#f8f8f3] px-4 text-sm text-[#26312d]" type="password" name="password" required>
+                <div class="relative">
+                    <input id="login-password" class="h-12 w-full rounded-xl border border-[#dde3dc] bg-[#f8f8f3] px-4 pr-16 text-sm text-[#26312d]" type="password" name="password" required>
+                    <button class="absolute inset-y-0 right-0 px-4 text-sm font-bold text-[#2f5d50]" type="button" data-password-toggle aria-controls="login-password" aria-label="Show password" aria-pressed="false">Show</button>
+                </div>
             </label>
             <label class="mt-5 flex items-center gap-2 text-sm font-semibold text-[#69756f]">
                 <input class="h-4 w-4 rounded border-[#ccd4ce] text-[#2f5d50]" type="checkbox" name="remember">
