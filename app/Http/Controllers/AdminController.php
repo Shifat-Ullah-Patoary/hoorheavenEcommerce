@@ -9,16 +9,20 @@ use App\Models\Order;
 use App\Models\PolicyPage;
 use App\Models\Product;
 use App\Models\SiteSetting;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -26,9 +30,11 @@ class AdminController extends Controller
 {
     public function login(Request $request): View|RedirectResponse
     {
-        if ($request->session()->get('is_admin', false)) {
+        if ($request->session()->get('is_admin', false) && $request->user()?->is_admin) {
             return to_route('admin.dashboard');
         }
+
+        $request->session()->forget('is_admin');
 
         return view('admin.login');
     }
@@ -39,12 +45,17 @@ class AdminController extends Controller
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],
         ]);
-        if (
-            ! hash_equals((string) env('ADMIN_EMAIL', 'test@gmail.com'), (string) $credentials['email'])
-            || ! hash_equals((string) env('ADMIN_PASSWORD', '12345678'), (string) $credentials['password'])
-        ) {
+
+        $admin = User::query()
+            ->where('email', $credentials['email'])
+            ->where('is_admin', true)
+            ->first();
+
+        if ($admin === null || ! Hash::check($credentials['password'], $admin->password)) {
             return back()->withErrors(['email' => 'Those admin login details are not correct.'])->onlyInput('email');
         }
+
+        Auth::login($admin);
         $request->session()->regenerate();
         $request->session()->put('is_admin', true);
 
@@ -53,10 +64,32 @@ class AdminController extends Controller
 
     public function logout(Request $request): RedirectResponse
     {
-        $request->session()->forget('is_admin');
+        Auth::logout();
+        $request->session()->invalidate();
         $request->session()->regenerateToken();
 
         return to_route('admin.login');
+    }
+
+    public function editPassword(): View
+    {
+        return view('admin.password-settings');
+    }
+
+    public function updatePassword(Request $request): RedirectResponse
+    {
+        $admin = $request->user();
+        abort_unless($admin instanceof User && $admin->is_admin, 403);
+
+        $validated = $request->validate([
+            'current_password' => ['required', 'current_password'],
+            'password' => ['required', 'confirmed', Password::min(12)],
+        ]);
+
+        $admin->update(['password' => $validated['password']]);
+        $request->session()->regenerate();
+
+        return to_route('admin.password.edit')->with('success', 'Admin password updated successfully.');
     }
 
     public function dashboard(): View

@@ -73,6 +73,8 @@
                         Home page settings
                     </a>
 
+                 
+
                     <a class="rounded-lg px-4 py-3 transition hover:bg-white/10
                           {{ request()->routeIs('admin.categories*') ? 'bg-white/10' : '' }}"
                         href="{{ route('admin.categories') }}">
@@ -177,6 +179,11 @@
     </span>
 
 </a>
+   <a class="rounded-lg px-4 py-3 transition hover:bg-white/10
+                          {{ request()->routeIs('admin.password.*') ? 'bg-white/10' : '' }}"
+                        href="{{ route('admin.password.edit') }}">
+                        Change password
+                    </a>
                 </nav>
 
                 <form class="mt-8 border-t border-white/10 pt-5" method="post" action="{{ route('admin.logout') }}">

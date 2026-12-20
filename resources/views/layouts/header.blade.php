@@ -23,9 +23,9 @@
 
     @else
 
-        <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#d9a47f] text-sm font-extrabold text-white sm:h-11 sm:w-11 sm:rounded-2xl">
+        {{-- <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#d9a47f] text-sm font-extrabold text-white sm:h-11 sm:w-11 sm:rounded-2xl">
             LN
-        </span>
+        </span> --}}
 
     @endif
 

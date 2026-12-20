@@ -81,7 +81,7 @@ class ProductDetailsTest extends TestCase
             ->assertDontSee('Stock: 3')
             ->assertDontSee('Only 3 left');
 
-        $this->withSession(['is_admin' => true])
+        $this->actingAsAdmin()
             ->get(route('products.show', $product))
             ->assertOk()
             ->assertSee('Stock: 3 units');
@@ -91,7 +91,7 @@ class ProductDetailsTest extends TestCase
     {
         Storage::fake('public');
 
-        $response = $this->withSession(['is_admin' => true])
+        $response = $this->actingAsAdmin()
             ->post(route('admin.products.store'), [
                 'name' => 'Soft cotton romper',
                 'short_description' => 'A soft, breathable romper for everyday comfort.',
@@ -136,7 +136,7 @@ class ProductDetailsTest extends TestCase
             'images' => array_slice($existingImages, 1),
         ]);
 
-        $this->withSession(['is_admin' => true])
+        $this->actingAsAdmin()
             ->from(route('admin.products'))
             ->put(route('admin.products.update', $product), [
                 'name' => 'Updated cotton blanket',
@@ -174,7 +174,7 @@ class ProductDetailsTest extends TestCase
         $product = $this->createProduct(['images' => $galleryImages]);
         $storedImages = Storage::disk('public')->allFiles('products');
 
-        $this->withSession(['is_admin' => true])
+        $this->actingAsAdmin()
             ->from(route('admin.products'))
             ->put(route('admin.products.update', $product), [
                 'name' => $product->name,

@@ -1,9 +1,9 @@
 @if (count($cart) === 0)
     <div class="grid min-h-64 place-items-center px-6 text-center">
         <div>
-            <div class="mx-auto grid h-16 w-16 place-items-center rounded-full bg-[#eef2ed] text-2xl font-extrabold text-[#2f5d50]">
+            {{-- <div class="mx-auto grid h-16 w-16 place-items-center rounded-full bg-[#eef2ed] text-2xl font-extrabold text-[#2f5d50]">
                 LN
-            </div>
+            </div> --}}
             <h3 class="mt-5 text-lg font-extrabold text-[#26312d]">Your cart is empty</h3>
             <p class="mt-2 text-sm leading-6 text-[#69756f]">Explore our collection and add something lovely.</p>
         </div>

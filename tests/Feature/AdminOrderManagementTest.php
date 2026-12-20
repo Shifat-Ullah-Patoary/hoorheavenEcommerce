@@ -21,7 +21,7 @@ class AdminOrderManagementTest extends TestCase
         ]);
         $product = $this->createProduct();
 
-        $this->withSession(['is_admin' => true])
+        $this->actingAsAdmin()
             ->post(route('admin.orders.store'), [
                 'customer_name' => 'Website Customer',
                 'address' => 'Dhaka',
@@ -61,7 +61,7 @@ class AdminOrderManagementTest extends TestCase
             'quantity' => 1,
         ]);
 
-        $this->withSession(['is_admin' => true])
+        $this->actingAsAdmin()
             ->get(route('admin.orders.new'))
             ->assertOk()
             ->assertSee('Delivery 0.00');
@@ -78,7 +78,7 @@ class AdminOrderManagementTest extends TestCase
         ]);
         $product = $this->createProduct(['stock' => 8]);
 
-        $this->withSession(['is_admin' => true])
+        $this->actingAsAdmin()
             ->post(route('admin.orders.store'), [
                 'customer_name' => 'Outside Customer',
                 'address' => 'Comilla',
@@ -115,7 +115,7 @@ class AdminOrderManagementTest extends TestCase
         ]);
         $product = $this->createProduct();
 
-        $this->withSession(['is_admin' => true])
+        $this->actingAsAdmin()
             ->from(route('admin.orders.create'))
             ->post(route('admin.orders.store'), [
                 'customer_name' => 'Outside Customer',
@@ -139,13 +139,13 @@ class AdminOrderManagementTest extends TestCase
     {
         $product = $this->createProduct(['stock' => 8]);
 
-        $this->withSession(['is_admin' => true])
+        $this->actingAsAdmin()
             ->get(route('admin.orders.create'))
             ->assertOk()
             ->assertSee('Add an outside order')
             ->assertSee('WhatsApp');
 
-        $response = $this->withSession(['is_admin' => true])
+        $response = $this->actingAsAdmin()
             ->post(route('admin.orders.store'), [
                 'customer_name' => 'WhatsApp Customer',
                 'address' => 'Dhaka',
@@ -176,7 +176,7 @@ class AdminOrderManagementTest extends TestCase
         ]);
         $this->assertSame(6, $product->fresh()->stock);
 
-        $this->withSession(['is_admin' => true])
+        $this->actingAsAdmin()
             ->get(route('admin.orders.new'))
             ->assertOk()
             ->assertSee('WhatsApp');
@@ -186,7 +186,7 @@ class AdminOrderManagementTest extends TestCase
     {
         $product = $this->createProduct(['stock' => 1]);
 
-        $this->withSession(['is_admin' => true])
+        $this->actingAsAdmin()
             ->from(route('admin.orders.create'))
             ->post(route('admin.orders.store'), [
                 'customer_name' => 'Phone Customer',
@@ -209,7 +209,7 @@ class AdminOrderManagementTest extends TestCase
     {
         $product = $this->createProduct();
 
-        $this->withSession(['is_admin' => true])
+        $this->actingAsAdmin()
             ->from(route('admin.orders.create'))
             ->post(route('admin.orders.store'), [
                 'customer_name' => 'Other Channel Customer',
@@ -231,7 +231,7 @@ class AdminOrderManagementTest extends TestCase
     {
         $product = $this->createProduct(['stock' => 5]);
 
-        $this->withSession(['is_admin' => true])
+        $this->actingAsAdmin()
             ->post(route('admin.orders.store'), [
                 'customer_name' => 'Phone Customer',
                 'address' => 'Dhaka',
@@ -247,13 +247,13 @@ class AdminOrderManagementTest extends TestCase
         $order = Order::firstOrFail();
         $this->assertSame(3, $product->fresh()->stock);
 
-        $this->withSession(['is_admin' => true])
+        $this->actingAsAdmin()
             ->put(route('admin.orders.status', $order), ['status' => 'cancelled'])
             ->assertRedirect();
         $this->assertSame(5, $product->fresh()->stock);
 
         $product->update(['stock' => 1]);
-        $this->withSession(['is_admin' => true])
+        $this->actingAsAdmin()
             ->from(route('admin.orders.cancelled'))
             ->put(route('admin.orders.status', $order), ['status' => 'new'])
             ->assertRedirect(route('admin.orders.cancelled'))
@@ -262,7 +262,7 @@ class AdminOrderManagementTest extends TestCase
         $this->assertSame(1, $product->fresh()->stock);
 
         $product->update(['stock' => 3]);
-        $this->withSession(['is_admin' => true])
+        $this->actingAsAdmin()
             ->put(route('admin.orders.status', $order), ['status' => 'new'])
             ->assertRedirect();
         $this->assertDatabaseHas('orders', ['id' => $order->id, 'status' => 'new']);
@@ -282,7 +282,7 @@ class AdminOrderManagementTest extends TestCase
         $this->createOrder('cancelled', 'other', $cancelledProduct, 10);
         $this->createOrder('new', 'website', $newProduct, 11);
 
-        $response = $this->withSession(['is_admin' => true])
+        $response = $this->actingAsAdmin()
             ->get(route('admin.dashboard'))
             ->assertOk()
             ->assertViewHas('orderCount', 5)

@@ -16,7 +16,7 @@ class CategoryManagementTest extends TestCase
 
     public function test_admin_can_create_categories_with_unique_slugs_and_a_subcategory_parent(): void
     {
-        $this->withSession(['is_admin' => true])
+        $this->actingAsAdmin()
             ->post(route('admin.categories.store'), [
                 'name' => 'Baby Feeding Bottles',
                 'parent_id' => '',
@@ -27,7 +27,7 @@ class CategoryManagementTest extends TestCase
 
         $mainCategory = Category::where('name', 'Baby Feeding Bottles')->firstOrFail();
 
-        $this->withSession(['is_admin' => true])
+        $this->actingAsAdmin()
             ->post(route('admin.categories.store'), [
                 'name' => 'Baby Feeding Bottles',
                 'parent_id' => $mainCategory->id,
@@ -36,7 +36,7 @@ class CategoryManagementTest extends TestCase
             ])
             ->assertRedirect(route('admin.categories'));
 
-        $this->withSession(['is_admin' => true])
+        $this->actingAsAdmin()
             ->post(route('admin.categories.store'), [
                 'name' => 'PPSU Feeding Bottles',
                 'parent_id' => $mainCategory->id,
@@ -81,7 +81,7 @@ class CategoryManagementTest extends TestCase
             'category_id' => $subcategory->id,
         ]);
 
-        $this->withSession(['is_admin' => true])
+        $this->actingAsAdmin()
             ->get(route('admin.categories'))
             ->assertOk()
             ->assertSee($mainCategory->name)
@@ -89,12 +89,12 @@ class CategoryManagementTest extends TestCase
             ->assertSee($subcategory->slug)
             ->assertSee('1 product');
 
-        $this->withSession(['is_admin' => true])
+        $this->actingAsAdmin()
             ->get(route('admin.categories.create'))
             ->assertOk()
             ->assertSee('None — this is a main category');
 
-        $this->withSession(['is_admin' => true])
+        $this->actingAsAdmin()
             ->get(route('admin.categories.edit', $subcategory))
             ->assertOk()
             ->assertSee('value="'.$mainCategory->id.'"', false)
@@ -107,7 +107,7 @@ class CategoryManagementTest extends TestCase
         $subcategory = $this->createCategory(['parent_id' => $mainCategory->id]);
         $otherMainCategory = $this->createCategory();
 
-        $this->withSession(['is_admin' => true])
+        $this->actingAsAdmin()
             ->post(route('admin.categories.store'), [
                 'name' => 'Invalid third level',
                 'parent_id' => $subcategory->id,
@@ -115,7 +115,7 @@ class CategoryManagementTest extends TestCase
             ])
             ->assertSessionHasErrors('parent_id');
 
-        $this->withSession(['is_admin' => true])
+        $this->actingAsAdmin()
             ->put(route('admin.categories.update', $otherMainCategory), [
                 'name' => $otherMainCategory->name,
                 'parent_id' => $otherMainCategory->id,
@@ -136,15 +136,15 @@ class CategoryManagementTest extends TestCase
             'is_active' => false,
         ]);
 
-        $this->withSession(['is_admin' => true])
+        $this->actingAsAdmin()
             ->patch(route('admin.categories.status', $subcategory))
             ->assertSessionHasErrors('category');
 
-        $this->withSession(['is_admin' => true])
+        $this->actingAsAdmin()
             ->patch(route('admin.categories.status', $mainCategory))
             ->assertRedirect();
 
-        $this->withSession(['is_admin' => true])
+        $this->actingAsAdmin()
             ->patch(route('admin.categories.status', $subcategory))
             ->assertRedirect();
 
@@ -159,21 +159,21 @@ class CategoryManagementTest extends TestCase
         $subcategory = $this->createCategory(['parent_id' => $mainCategory->id]);
         $product = $this->createProduct(['category_id' => $subcategory->id]);
 
-        $this->withSession(['is_admin' => true])
+        $this->actingAsAdmin()
             ->delete(route('admin.categories.delete', $mainCategory))
             ->assertSessionHasErrors('category');
 
-        $this->withSession(['is_admin' => true])
+        $this->actingAsAdmin()
             ->delete(route('admin.categories.delete', $subcategory))
             ->assertSessionHasErrors('category');
 
         $product->delete();
 
-        $this->withSession(['is_admin' => true])
+        $this->actingAsAdmin()
             ->delete(route('admin.categories.delete', $subcategory))
             ->assertRedirect(route('admin.categories'));
 
-        $this->withSession(['is_admin' => true])
+        $this->actingAsAdmin()
             ->delete(route('admin.categories.delete', $mainCategory))
             ->assertRedirect(route('admin.categories'));
 
@@ -264,7 +264,7 @@ class CategoryManagementTest extends TestCase
             'stock' => 4,
         ];
 
-        $this->withSession(['is_admin' => true])
+        $this->actingAsAdmin()
             ->from(route('admin.products'))
             ->post(route('admin.products.store'), [
                 ...$productData,
@@ -273,7 +273,7 @@ class CategoryManagementTest extends TestCase
             ->assertRedirect(route('admin.products'))
             ->assertSessionHasErrors('category_id');
 
-        $this->withSession(['is_admin' => true])
+        $this->actingAsAdmin()
             ->post(route('admin.products.store'), [
                 ...$productData,
                 'category_id' => $subcategory->id,
@@ -283,7 +283,7 @@ class CategoryManagementTest extends TestCase
         $product = Product::where('name', $productData['name'])->firstOrFail();
         $this->assertSame($subcategory->id, $product->category_id);
 
-        $this->withSession(['is_admin' => true])
+        $this->actingAsAdmin()
             ->post(route('admin.products.store'), [
                 ...$productData,
                 'name' => 'Directly assigned product',
@@ -296,14 +296,14 @@ class CategoryManagementTest extends TestCase
             'category_id' => $directMainCategory->id,
         ]);
 
-        $this->withSession(['is_admin' => true])
+        $this->actingAsAdmin()
             ->get(route('admin.products'))
             ->assertOk()
             ->assertSee('value="'.$subcategory->id.'"', false)
             ->assertSee('selected', false)
             ->assertSee('Feeding › Glass');
 
-        $this->withSession(['is_admin' => true])
+        $this->actingAsAdmin()
             ->put(route('admin.products.update', $product), [
                 ...$productData,
                 'category_id' => $otherSubcategory->id,
@@ -320,7 +320,7 @@ class CategoryManagementTest extends TestCase
     {
         Storage::fake('public');
 
-        $this->withSession(['is_admin' => true])
+        $this->actingAsAdmin()
             ->post(route('admin.categories.store'), [
                 'name' => 'Photo category',
                 'parent_id' => '',
@@ -333,7 +333,7 @@ class CategoryManagementTest extends TestCase
         $oldImage = $category->image;
         Storage::disk('public')->assertExists($oldImage);
 
-        $this->withSession(['is_admin' => true])
+        $this->actingAsAdmin()
             ->put(route('admin.categories.update', $category), [
                 'name' => 'Photo category',
                 'parent_id' => '',
@@ -346,7 +346,7 @@ class CategoryManagementTest extends TestCase
         Storage::disk('public')->assertMissing($oldImage);
         Storage::disk('public')->assertExists($category->image);
 
-        $this->withSession(['is_admin' => true])
+        $this->actingAsAdmin()
             ->delete(route('admin.categories.delete', $category))
             ->assertRedirect(route('admin.categories'));
 

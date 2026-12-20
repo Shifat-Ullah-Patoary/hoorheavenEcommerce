@@ -12,7 +12,7 @@ Route::get('/', [StoreController::class, 'home'])->name('home');
 Route::get('/category/{category:slug}', [StoreController::class, 'showCategory'])->name('categories.show');
 Route::get('/products/{product}', [StoreController::class, 'showProduct'])->name('products.show');
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-Route::post('/login', [AuthController::class, 'login'])->name('login.store');
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login')->name('login.store');
 Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
 Route::post('/register', [AuthController::class, 'register'])->name('register.store');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
@@ -27,7 +27,7 @@ Route::get('/checkout', [StoreController::class, 'checkout'])->name('checkout');
 Route::post('/checkout', [StoreController::class, 'placeOrder'])->name('checkout.place');
 
 Route::get('/admin/login', [AdminController::class, 'login'])->name('admin.login');
-Route::post('/admin/login', [AdminController::class, 'authenticate'])->name('admin.authenticate');
+Route::post('/admin/login', [AdminController::class, 'authenticate'])->middleware('throttle:login')->name('admin.authenticate');
 Route::middleware('admin')->prefix('admin')->name('admin.')->group(function (): void {
     Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
     Route::get('/orders/create', [AdminController::class, 'createOrder'])->name('orders.create');
@@ -40,6 +40,8 @@ Route::middleware('admin')->prefix('admin')->name('admin.')->group(function (): 
     Route::delete('/orders/{order}', [AdminController::class, 'deleteOrder'])->name('orders.delete');
     Route::get('/products', [AdminController::class, 'products'])->name('products');
     Route::put('/settings', [AdminController::class, 'updateSiteSettings'])->name('settings.update');
+    Route::get('/password', [AdminController::class, 'editPassword'])->name('password.edit');
+    Route::put('/password', [AdminController::class, 'updatePassword'])->name('password.update');
     Route::post('/logout', [AdminController::class, 'logout'])->name('logout');
     Route::put('/orders/{order}/status', [AdminController::class, 'updateOrderStatus'])->name('orders.status');
     Route::post('/products', [AdminController::class, 'storeProduct'])->name('products.store');

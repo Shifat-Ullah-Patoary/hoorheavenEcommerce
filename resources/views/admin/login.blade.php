@@ -18,7 +18,7 @@
                 <p class="mt-4 text-xs font-extrabold uppercase tracking-[.16em] text-[#a75d43]">Store manager</p>
             </div>
             <h2 class="text-3xl font-extrabold text-[#26312d]">Admin sign in</h2>
-            <p class="mt-2 text-sm text-[#69756f]">Access your orders, products, reports, and settings.</p>
+            <p class="mt-2 text-sm text-[#69756f]">Sign in with the admin account created for your store.</p>
             @if ($errors->any())
                 <div class="mt-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">{{ $errors->first() }}</div>
             @endif

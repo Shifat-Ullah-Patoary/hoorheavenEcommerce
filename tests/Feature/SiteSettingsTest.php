@@ -15,7 +15,7 @@ class SiteSettingsTest extends TestCase
 
     public function test_admin_can_configure_one_delivery_option(): void
     {
-        $this->withSession(['is_admin' => true])
+        $this->actingAsAdmin()
             ->from(route('admin.products'))
             ->put(route('admin.settings.update'), [
                 'delivery_option_mode' => 1,
@@ -34,7 +34,7 @@ class SiteSettingsTest extends TestCase
 
     public function test_admin_can_configure_two_delivery_options(): void
     {
-        $this->withSession(['is_admin' => true])
+        $this->actingAsAdmin()
             ->from(route('admin.products'))
             ->put(route('admin.settings.update'), [
                 'delivery_option_mode' => 2,
@@ -56,7 +56,7 @@ class SiteSettingsTest extends TestCase
 
     public function test_two_delivery_options_require_both_names_and_charges(): void
     {
-        $this->withSession(['is_admin' => true])
+        $this->actingAsAdmin()
             ->from(route('admin.products'))
             ->put(route('admin.settings.update'), [
                 'delivery_option_mode' => 2,
@@ -74,7 +74,7 @@ class SiteSettingsTest extends TestCase
 
     public function test_admin_can_update_company_descriptions_and_social_links(): void
     {
-        $this->withSession(['is_admin' => true])
+        $this->actingAsAdmin()
             ->from(route('admin.products'))
             ->put(route('admin.settings.update'), [
                 'company_name' => 'Nest & Co.',
@@ -99,6 +99,22 @@ class SiteSettingsTest extends TestCase
         ], $settings->social_links);
     }
 
+    public function test_homepage_meta_uses_configured_company_name_and_footer_description(): void
+    {
+        SiteSetting::create([
+            'company_name' => 'Bright Start Baby Shop',
+            'footer_description' => 'Gentle essentials for little ones.',
+        ]);
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('<title>Bright Start Baby Shop</title>', false)
+            ->assertSee(
+                '<meta name="description" content="Bright Start Baby Shop - Gentle essentials for little ones.">',
+                false
+            );
+    }
+
     public function test_admin_can_remove_all_social_links(): void
     {
         SiteSetting::create([
@@ -107,7 +123,7 @@ class SiteSettingsTest extends TestCase
             ],
         ]);
 
-        $this->withSession(['is_admin' => true])
+        $this->actingAsAdmin()
             ->from(route('admin.products'))
             ->put(route('admin.settings.update'), [
                 'social_links_present' => '1',
@@ -140,7 +156,7 @@ class SiteSettingsTest extends TestCase
             'is_active' => true,
         ]);
 
-        $this->withSession(['is_admin' => true])
+        $this->actingAsAdmin()
             ->from(route('admin.products'))
             ->put(route('admin.settings.update'), [
                 'hero_images_manager_present' => '1',
@@ -182,7 +198,7 @@ class SiteSettingsTest extends TestCase
         ]));
         $storedHeroFiles = Storage::disk('public')->allFiles('hero');
 
-        $this->withSession(['is_admin' => true])
+        $this->actingAsAdmin()
             ->from(route('admin.products'))
             ->put(route('admin.settings.update'), [
                 'hero_images_manager_present' => '1',
@@ -207,7 +223,7 @@ class SiteSettingsTest extends TestCase
             'is_active' => true,
         ]);
 
-        $this->withSession(['is_admin' => true])
+        $this->actingAsAdmin()
             ->from(route('admin.products'))
             ->put(route('admin.settings.update'), [
                 'hero_images_manager_present' => '1',
@@ -232,7 +248,7 @@ class SiteSettingsTest extends TestCase
             ],
         ]);
 
-        $this->withSession(['is_admin' => true])
+        $this->actingAsAdmin()
             ->from(route('admin.products'))
             ->put(route('admin.settings.update'), [
                 'social_links_present' => '1',
@@ -291,7 +307,7 @@ class SiteSettingsTest extends TestCase
             ],
         ]);
 
-        $this->withSession(['is_admin' => true])
+        $this->actingAsAdmin()
             ->get(route('admin.products'))
             ->assertOk()
             ->assertSee('Header company description')
