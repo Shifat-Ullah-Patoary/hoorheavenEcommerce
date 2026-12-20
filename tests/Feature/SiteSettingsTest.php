@@ -108,9 +108,13 @@ class SiteSettingsTest extends TestCase
 
         $this->get(route('home'))
             ->assertOk()
-            ->assertSee('<title>Bright Start Baby Shop</title>', false)
+            ->assertSee('<title>Bright Start Baby Shop | Baby Products &amp; Essentials</title>', false)
             ->assertSee(
-                '<meta name="description" content="Bright Start Baby Shop - Gentle essentials for little ones.">',
+                '<meta name="description" content="Gentle essentials for little ones. Shop online at Bright Start Baby Shop.">',
+                false
+            )
+            ->assertSee(
+                '<meta name="keywords" content="Bright Start Baby Shop, baby products, baby essentials, online baby store">',
                 false
             );
     }

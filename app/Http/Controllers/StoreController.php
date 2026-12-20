@@ -17,6 +17,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -26,6 +27,8 @@ class StoreController extends Controller
     public function home(Request $request): View|JsonResponse
     {
         $search = trim((string) $request->query('search'));
+        $siteSettings = SiteSetting::first();
+        $companyName = $this->companyName($siteSettings);
 
         $products = Product::where('is_active', true)
             ->when($search, fn (Builder $query) => $query->where(
@@ -48,10 +51,23 @@ class StoreController extends Controller
         return view('welcome', [
             'products' => $products,
             'search' => $search,
-            'siteSettings' => SiteSetting::first(),
+            'siteSettings' => $siteSettings,
             'heroSlides' => HeroSlide::where('is_active', true)
                 ->orderBy('sort_order')
                 ->get(),
+            'metaTitle' => Str::limit($companyName, 60),
+            'metaDescription' => $this->buildMetaDescription(
+                $siteSettings?->footer_description ?: 'Shop best products and everyday essentials.',
+                null,
+                $companyName
+            ),
+            'metaKeywords' => $this->buildMetaKeywords([
+                $companyName,
+                'baby products',
+                'baby essentials',
+                'online baby store',
+            ]),
+            'canonicalUrl' => route('home'),
         ]);
     }
 
@@ -92,7 +108,7 @@ class StoreController extends Controller
     //     return view('categories.show', [
     //         'category' => $category,
     //         'products' => $products,
-    //         'title' => $category->name.' | Little Nest',
+    //         'title' => $category->name,
     //         'siteSettings' => SiteSetting::first(),
     //     ]);
     // }
@@ -151,15 +167,36 @@ class StoreController extends Controller
         };
 
         $products = $productsQuery->paginate(12)->withQueryString();
+        $siteSettings = SiteSetting::first();
+        $companyName = $this->companyName($siteSettings);
 
         return view('categories.show', [
             'category' => $category,
             'categories' => $categories,
             'products' => $products,
             'filters' => $filters,
-            'title' => $category->name.' | Little Nest',
-            'siteSettings' => SiteSetting::first(),
+            'metaTitle' => Str::limit($category->name.' | '.$companyName, 60),
+            'metaDescription' => $this->buildMetaDescription(
+                $category->name,
+                $category->description,
+                $companyName
+            ),
+            'metaKeywords' => $this->buildMetaKeywords([
+                $category->name,
+                $category->name.' online',
+                $companyName,
+            ]),
+            'canonicalUrl' => route('categories.show', ['category' => $category->slug]),
+            'siteSettings' => $siteSettings,
         ]);
+    }
+
+    public function redirectLegacyProduct(int $productId): RedirectResponse
+    {
+        $product = Product::findOrFail($productId);
+        abort_unless($product->is_active, 404);
+
+        return to_route('products.show', $product, 301);
     }
 
     public function showProduct(Product $product): View
@@ -174,12 +211,57 @@ class StoreController extends Controller
             ->latest()
             ->limit(4)
             ->get();
+        $siteSettings = SiteSetting::first();
+        $companyName = $this->companyName($siteSettings);
 
         return view('products.show', [
             'product' => $product,
             'relatedProducts' => $relatedProducts,
-            'siteSettings' => SiteSetting::first(),
+            'siteSettings' => $siteSettings,
+            'metaTitle' => Str::limit($product->name.' | '.$companyName, 60),
+            'metaDescription' => $this->buildMetaDescription(
+                $product->name,
+                $product->short_description ?: $product->description,
+                $companyName
+            ),
+            'metaKeywords' => $this->buildMetaKeywords([
+                $product->name,
+                $product->category?->name,
+                $companyName,
+                'buy '.$product->name.' online',
+            ]),
+            'metaType' => 'product',
+            'canonicalUrl' => route('products.show', $product),
         ]);
+    }
+
+    private function companyName(?SiteSetting $siteSettings): string
+    {
+        return $siteSettings?->company_name ?: (string) config('app.name', 'Online Store');
+    }
+
+    private function buildMetaDescription(string $subject, ?string $details, string $companyName): string
+    {
+        $description = Str::squish(strip_tags($details ?? ''));
+        $metaDescription = rtrim(trim($subject), " \t\n\r\0\x0B.!?");
+
+        if ($description !== '') {
+            $metaDescription .= '. '.rtrim($description, " \t\n\r\0\x0B.!?");
+        }
+
+        return Str::limit(Str::squish($metaDescription.'. Shop online at '.$companyName.'.'), 160);
+    }
+
+    /**
+     * @param  array<int, string|null>  $keywords
+     */
+    private function buildMetaKeywords(array $keywords): string
+    {
+        return collect($keywords)
+            ->filter(fn (?string $keyword): bool => filled($keyword))
+            ->map(fn (string $keyword): string => trim($keyword))
+            ->unique(fn (string $keyword): string => Str::lower($keyword))
+            ->implode(', ');
     }
 
     // public function addToCart(Request $request, Product $product): RedirectResponse

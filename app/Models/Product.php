@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 
 class Product extends Model
 {
@@ -21,6 +22,17 @@ class Product extends Model
         'category_id',
     ];
 
+    protected static function booted(): void
+    {
+        static::saving(function (Product $product): void {
+            if ($product->exists && ! $product->isDirty('name')) {
+                return;
+            }
+
+            $product->slug = $product->uniqueSlug($product->name);
+        });
+    }
+
     protected $casts = [
         'price' => 'decimal:2',
         'sale_price' => 'decimal:2',
@@ -28,6 +40,32 @@ class Product extends Model
         'stock' => 'integer',
         'is_active' => 'boolean',
     ];
+
+    public function getRouteKeyName(): string
+    {
+        return 'slug';
+    }
+
+    private function uniqueSlug(string $name): string
+    {
+        $baseSlug = Str::slug($name) ?: 'product';
+
+        if (ctype_digit($baseSlug)) {
+            $baseSlug = 'product-'.$baseSlug;
+        }
+
+        $slug = $baseSlug;
+        $suffix = 2;
+
+        while (static::query()
+            ->where('slug', $slug)
+            ->when($this->exists, fn ($query) => $query->whereKeyNot($this->getKey()))
+            ->exists()) {
+            $slug = $baseSlug.'-'.$suffix++;
+        }
+
+        return $slug;
+    }
 
     /**
      * @return list<string>
@@ -49,7 +87,6 @@ class Product extends Model
     {
         return $this->belongsTo(Category::class);
     }
-
 
     public function getCurrentPriceAttribute(): float
     {

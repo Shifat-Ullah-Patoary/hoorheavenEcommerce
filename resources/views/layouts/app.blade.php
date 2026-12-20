@@ -1,15 +1,30 @@
 <!doctype html>
 <html lang="en">
 
-@php($isAdminPage = request()->routeIs('admin.*'))
-@php($companyName = $siteSettings?->company_name ?: 'Little Nest Baby Shop')
-@php($metaDescription = $companyName.' - '.($siteSettings?->footer_description ?: 'Thoughtfully selected baby essentials for your little one.'))
+@php
+    $isAdminPage = request()->routeIs('admin.*');
+    $companyName = $siteSettings?->company_name ?: config('app.name', 'Online Store');
+    $metaTitle = $metaTitle ?? $title ?? ($companyName.' | Online Store');
+    $metaDescription = $metaDescription ?? \Illuminate\Support\Str::limit(
+        $companyName.' - '.($siteSettings?->footer_description ?: 'Shop quality products online with convenient delivery.'),
+        160
+    );
+    $metaKeywords = $metaKeywords ?? $companyName.', online shopping, baby products, baby essentials';
+    $canonicalUrl = $canonicalUrl ?? request()->url();
+@endphp
 
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $title ?? $companyName }}</title>
+    <title>{{ $metaTitle }}</title>
     <meta name="description" content="{{ $metaDescription }}">
+    <meta name="keywords" content="{{ $metaKeywords }}">
+    <link rel="canonical" href="{{ $canonicalUrl }}">
+    <meta property="og:type" content="{{ $metaType ?? 'website' }}">
+    <meta property="og:title" content="{{ $metaTitle }}">
+    <meta property="og:description" content="{{ $metaDescription }}">
+    <meta property="og:url" content="{{ $canonicalUrl }}">
+    <meta name="twitter:card" content="summary">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">

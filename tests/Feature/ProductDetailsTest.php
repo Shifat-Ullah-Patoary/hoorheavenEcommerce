@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\SiteSetting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -32,6 +33,54 @@ class ProductDetailsTest extends TestCase
             ->assertSee('Out of stock')
             ->assertDontSee('Stock: 0 units')
             ->assertSee('disabled', false);
+    }
+
+    public function test_product_urls_use_unique_slugs_and_redirect_legacy_numeric_urls(): void
+    {
+        $product = $this->createProduct(['name' => 'Cotton baby blanket']);
+        $duplicateProduct = $this->createProduct(['name' => 'Cotton baby blanket']);
+
+        $this->assertSame('cotton-baby-blanket', $product->slug);
+        $this->assertSame('cotton-baby-blanket-2', $duplicateProduct->slug);
+        $this->assertSame(
+            url('/products/cotton-baby-blanket'),
+            route('products.show', $product)
+        );
+
+        $this->get(route('products.show', $product))
+            ->assertOk()
+            ->assertSee($product->name);
+
+        $this->get('/products/'.$product->id)
+            ->assertRedirect(route('products.show', $product))
+            ->assertStatus(301);
+    }
+
+    public function test_product_meta_tags_use_the_product_name_and_configured_company(): void
+    {
+        $category = Category::create([
+            'name' => 'Nursery Bedding',
+            'slug' => 'nursery-bedding',
+            'is_active' => true,
+        ]);
+        SiteSetting::create(['company_name' => 'Bright Start Baby Shop']);
+        $product = $this->createProduct([
+            'name' => 'Organic Cotton Blanket',
+            'short_description' => 'Soft and breathable for newborn comfort.',
+            'category_id' => $category->id,
+        ]);
+
+        $this->get(route('products.show', $product))
+            ->assertOk()
+            ->assertSee('<title>Organic Cotton Blanket | Bright Start Baby Shop</title>', false)
+            ->assertSee(
+                '<meta name="description" content="Organic Cotton Blanket. Soft and breathable for newborn comfort. Shop online at Bright Start Baby Shop.">',
+                false
+            )
+            ->assertSee(
+                '<meta name="keywords" content="Organic Cotton Blanket, Nursery Bedding, Bright Start Baby Shop, buy Organic Cotton Blanket online">',
+                false
+            );
     }
 
     public function test_product_details_show_related_products_from_the_same_category(): void
@@ -153,6 +202,7 @@ class ProductDetailsTest extends TestCase
 
         $product->refresh();
         $this->assertSame('Updated cotton blanket', $product->name);
+        $this->assertSame('updated-cotton-blanket', $product->slug);
         $this->assertSame([$existingImages[3], $existingImages[1]], array_slice($product->images, 0, 2));
         $this->assertCount(3, $product->images);
         $this->assertNotSame($existingImages[0], $product->image_url);

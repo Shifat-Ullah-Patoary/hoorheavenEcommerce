@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\SiteSetting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -13,6 +14,29 @@ use Tests\TestCase;
 class CategoryManagementTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_category_meta_tags_use_the_category_and_configured_company(): void
+    {
+        $category = Category::create([
+            'name' => 'Nursery Bedding',
+            'slug' => 'nursery-bedding',
+            'description' => 'Soft bedding for comfortable sleep.',
+            'is_active' => true,
+        ]);
+        SiteSetting::create(['company_name' => 'Bright Start Baby Shop']);
+
+        $this->get(route('categories.show', $category))
+            ->assertOk()
+            ->assertSee('<title>Nursery Bedding | Bright Start Baby Shop</title>', false)
+            ->assertSee(
+                '<meta name="description" content="Nursery Bedding. Soft bedding for comfortable sleep. Shop online at Bright Start Baby Shop.">',
+                false
+            )
+            ->assertSee(
+                '<meta name="keywords" content="Nursery Bedding, Nursery Bedding online, Bright Start Baby Shop">',
+                false
+            );
+    }
 
     public function test_admin_can_create_categories_with_unique_slugs_and_a_subcategory_parent(): void
     {

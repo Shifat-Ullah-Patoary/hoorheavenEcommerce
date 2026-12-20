@@ -10,7 +10,10 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [StoreController::class, 'home'])->name('home');
 Route::get('/category/{category:slug}', [StoreController::class, 'showCategory'])->name('categories.show');
-Route::get('/products/{product}', [StoreController::class, 'showProduct'])->name('products.show');
+Route::get('/products/{productId}', [StoreController::class, 'redirectLegacyProduct'])
+    ->whereNumber('productId')
+    ->name('products.legacy');
+Route::get('/products/{product:slug}', [StoreController::class, 'showProduct'])->name('products.show');
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login')->name('login.store');
 Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
