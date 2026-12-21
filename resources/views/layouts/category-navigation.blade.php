@@ -1,155 +1,107 @@
-
-<section class="sticky top-[128px] z-40 border-b border-[#e4e8e2] bg-[#fbfbf7]/95 shadow-[0_4px_14px_rgba(38,49,45,0.04)] backdrop-blur-md lg:top-[76px]"
+<section id="category-bar"
+    class="sticky top-[128px] z-40 border-b border-[#e4e8e2] bg-[#fbfbf7]/95 shadow-[0_4px_14px_rgba(38,49,45,0.04)] backdrop-blur-md lg:top-[76px]"
     aria-label="Product categories">
 
-    {{-- <section class="sticky top-0 z-50 border-b border-rose-100 bg-white shadow-sm lg:static"
-    aria-label="Product categories"> --}}
+    <div class="mx-auto w-full px-4 sm:px-6 lg:px-10">
 
-    {{-- <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"> --}}
-        <div class="mx-auto w-full px-4 sm:px-6 lg:px-10">
+        {{-- DESKTOP CATEGORY NAVIGATION --}}
+        <div class="hidden items-center gap-2 lg:flex">
 
-        {{-- MOBILE HAMBURGER BUTTON --}}
-        {{-- <button type="button"
-            id="open-category-menu"
-            class="flex w-full items-center justify-between py-3 text-sm font-bold text-slate-700 lg:hidden"
-            aria-controls="mobile-category-drawer"
-            aria-expanded="false">
-
-            <span class="flex items-center gap-3">
-                <svg class="h-6 w-6" fill="none" stroke="currentColor"
-                    stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round"
-                        d="M4 6h16M4 12h16M4 18h16" />
+            {{-- LEFT ARROW (JS toggles hidden/flex) --}}
+            <button
+                type="button"
+                data-category-scroll-left
+                aria-label="Scroll categories left"
+                class="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#dde4dd] bg-white text-[#2f5d50] transition hover:border-[#b9c8bd] hover:bg-[#eef2ed] disabled:cursor-not-allowed disabled:opacity-40"
+            >
+                <svg class="h-4 w-4" fill="none" stroke="currentColor"
+                    stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m15 18-6-6 6-6" />
                 </svg>
+            </button>
 
-                Categories
-            </span>
+            {{-- CATEGORY LIST --}}
+            <nav
+                id="desktop-category-scroll"
+                aria-label="Shop by category"
+                class="flex min-w-0 flex-1 flex-nowrap items-center gap-2 overflow-x-auto overflow-y-hidden whitespace-nowrap py-3 scroll-smooth"
+                style="scrollbar-width: none; -ms-overflow-style: none;"
+            >
 
-            <svg class="h-4 w-4 text-slate-400" fill="none"
-                stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                    d="m6 9 6 6 6-6" />
-            </svg>
-        </button> --}}
-
-       
-{{-- DESKTOP CATEGORY NAVIGATION --}}
-
-{{-- DESKTOP CATEGORY NAVIGATION --}}
-<div class="hidden items-center gap-2 lg:flex">
-
-    {{-- LEFT ARROW --}}
-    <button
-        type="button"
-        data-category-scroll-left
-        aria-label="Scroll categories left"
-        class="hidden grid h-9 w-9 shrink-0 place-items-center rounded-full border border-[#dde4dd] bg-white text-[#2f5d50] transition hover:border-[#b9c8bd] hover:bg-[#eef2ed] disabled:cursor-not-allowed disabled:opacity-40"
-    >
-        <svg class="h-4 w-4" fill="none" stroke="currentColor"
-            stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round"
-                d="m15 18-6-6 6-6" />
-        </svg>
-    </button>
-
-    {{-- CATEGORY LIST --}}
-    <nav
-        id="desktop-category-scroll"
-        aria-label="Shop by category"
-        class="flex min-w-0 flex-1 flex-wrap items-center gap-2 py-3"
-    >
-
-        {{-- HOME --}}
-        <a href="{{ route('home') }}"
-            class="shrink-0 rounded-full px-4 py-2.5 text-sm font-bold text-[#2f5d50] transition hover:bg-[#eef2ed]">
-            Home
-        </a>
-
-        @foreach ($navigationCategories as $category)
-
-            <div class="group relative shrink-0">
-
-                {{-- MAIN CATEGORY --}}
-                <a href="{{ route('categories.show', ['category' => $category->slug]) }}"
-                    class="inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-sm font-semibold text-[#5c6863] transition hover:bg-[#eef2ed] hover:text-[#2f5d50]">
-
-                    <span>{{ $category->name }}</span>
-
-                    {{-- DOWN ARROW --}}
-                    @if ($category->children->isNotEmpty())
-                        <svg
-                            class="h-3.5 w-3.5 shrink-0 text-[#87938c] transition-transform duration-200 group-hover:rotate-180 group-hover:text-[#2f5d50]"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            viewBox="0 0 24 24"
-                            aria-hidden="true"
-                        >
-                            <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                d="m6 9 6 6 6-6"
-                            />
-                        </svg>
-                    @endif
-
+                {{-- HOME --}}
+                <a href="{{ route('home') }}"
+                    class="shrink-0 rounded-full px-4 py-2.5 text-sm font-bold text-[#2f5d50] transition hover:bg-[#eef2ed]">
+                    Home
                 </a>
 
-                {{-- SUBCATEGORY DROPDOWN --}}
-                @if ($category->children->isNotEmpty())
+                @foreach ($navigationCategories as $category)
 
-                    <div
-                        class="invisible absolute left-0 top-full z-[60] w-60 translate-y-2 rounded-xl border border-[#e4e8e2] bg-white p-2 opacity-0 shadow-[0_12px_30px_rgba(38,49,45,0.12)] transition-all duration-200 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100"
-                    >
+                    <div class="group relative shrink-0" data-category-group>
 
-                        @foreach ($category->children as $subcategory)
+                        {{-- MAIN CATEGORY --}}
+                        <a href="{{ route('categories.show', ['category' => $category->slug]) }}"
+                            class="inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-sm font-semibold text-[#5c6863] transition hover:bg-[#eef2ed] hover:text-[#2f5d50]">
 
-                            <a href="{{ route('categories.show', ['category' => $subcategory->slug]) }}"
-                                class="flex items-center justify-between rounded-lg px-4 py-3 text-sm font-medium text-[#5c6863] transition hover:bg-[#eef2ed] hover:text-[#2f5d50]">
+                            <span>{{ $category->name }}</span>
 
-                                <span>{{ $subcategory->name }}</span>
-
-                                <svg class="h-3.5 w-3.5 text-[#a0aaa3]"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    stroke-width="1.8"
-                                    viewBox="0 0 24 24"
-                                    aria-hidden="true">
-                                    <path stroke-linecap="round"
-                                        stroke-linejoin="round"
-                                        d="m9 18 6-6-6-6" />
+                            @if ($category->children->isNotEmpty())
+                                <svg
+                                    class="h-3.5 w-3.5 shrink-0 text-[#87938c] transition-transform duration-200 group-hover:rotate-180 group-hover:text-[#2f5d50]"
+                                    fill="none" stroke="currentColor" stroke-width="2"
+                                    viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6" />
                                 </svg>
+                            @endif
+                        </a>
 
-                            </a>
+                        {{-- SUBCATEGORY DROPDOWN --}}
+                        @if ($category->children->isNotEmpty())
 
-                        @endforeach
+                            {{-- Outer wrapper has pt-2 so there is no hover gap between link and panel --}}
+                            <div data-category-dropdown
+                                class="invisible fixed left-0 top-0 z-[999] w-60 pt-2 opacity-0 transition-opacity duration-150 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+
+                                <div class="rounded-xl border border-[#e4e8e2] bg-white p-2 shadow-[0_12px_32px_rgba(38,49,45,0.14)]">
+
+                                    @foreach ($category->children as $subcategory)
+                                        <a href="{{ route('categories.show', ['category' => $subcategory->slug]) }}"
+                                            class="flex items-center justify-between rounded-lg px-4 py-3 text-sm font-medium text-[#5c6863] transition hover:bg-[#eef2ed] hover:text-[#2f5d50]">
+
+                                            <span>{{ $subcategory->name }}</span>
+
+                                            <svg class="h-3.5 w-3.5 text-[#a0aaa3]"
+                                                fill="none" stroke="currentColor" stroke-width="1.8"
+                                                viewBox="0 0 24 24" aria-hidden="true">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6" />
+                                            </svg>
+                                        </a>
+                                    @endforeach
+
+                                </div>
+                            </div>
+
+                        @endif
 
                     </div>
 
-                @endif
+                @endforeach
 
-            </div>
+            </nav>
 
-        @endforeach
+            {{-- RIGHT ARROW (JS toggles hidden/flex) --}}
+            <button
+                type="button"
+                data-category-scroll-right
+                aria-label="Scroll categories right"
+                class="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#dde4dd] bg-white text-[#2f5d50] transition hover:border-[#b9c8bd] hover:bg-[#eef2ed] disabled:cursor-not-allowed disabled:opacity-40"
+            >
+                <svg class="h-4 w-4" fill="none" stroke="currentColor"
+                    stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6" />
+                </svg>
+            </button>
 
-    </nav>
-
-    {{-- RIGHT ARROW --}}
-    <button
-        type="button"
-        data-category-scroll-right
-        aria-label="Scroll categories right"
-        class="hidden grid h-9 w-9 shrink-0 place-items-center rounded-full border border-[#dde4dd] bg-white text-[#2f5d50] transition hover:border-[#b9c8bd] hover:bg-[#eef2ed] disabled:cursor-not-allowed disabled:opacity-40"
-    >
-        <svg class="h-4 w-4" fill="none" stroke="currentColor"
-            stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round"
-                d="m9 18 6-6-6-6" />
-        </svg>
-    </button>
-
-</div>
-
+        </div>
 
     </div>
 </section>
@@ -157,6 +109,7 @@
 
 {{-- =====================================================
      MOBILE CATEGORY DRAWER
+     Open it from the header with a button: id="header-category-toggle"
 ===================================================== --}}
 
 <div id="mobile-category-drawer"
@@ -166,42 +119,29 @@
     {{-- BACKDROP --}}
     <button type="button"
         id="close-category-backdrop"
-        class="absolute inset-0 bg-slate-900/50"
+        class="absolute inset-0 bg-[#26312d]/50"
         aria-label="Close categories">
     </button>
 
     {{-- DRAWER PANEL --}}
     <div id="mobile-category-panel"
-        class="absolute inset-y-0 left-0 flex w-[85%] max-w-sm
-               -translate-x-full flex-col bg-white shadow-2xl
-               transition-transform duration-300">
+        class="absolute inset-y-0 left-0 flex w-[85%] max-w-sm -translate-x-full flex-col bg-white shadow-2xl transition-transform duration-300">
 
         {{-- DRAWER HEADER --}}
-        <div class="flex items-center justify-between border-b border-rose-100 px-5 py-4">
+        <div class="flex items-center justify-between border-b border-[#e4e8e2] px-5 py-4">
 
             <div>
-                <h2 class="text-lg font-extrabold text-slate-800">
-                    Shop Categories
-                </h2>
-
-                <p class="text-xs text-slate-500">
-                    Explore our collection
-                </p>
+                <h2 class="text-lg font-extrabold text-[#26312d]">Shop Categories</h2>
+                <p class="text-xs text-[#69756f]">Explore our collection</p>
             </div>
 
             <button type="button"
                 id="close-category-menu"
-                class="grid h-9 w-9 place-items-center rounded-full
-                       bg-slate-100 text-slate-600 transition
-                       hover:bg-rose-50 hover:text-rose-600"
+                class="grid h-9 w-9 place-items-center rounded-full bg-[#eef2ed] text-[#5c6863] transition hover:bg-[#e6ede7] hover:text-[#2f5d50]"
                 aria-label="Close category menu">
 
-                <svg class="h-5 w-5" fill="none"
-                    stroke="currentColor" stroke-width="2"
-                    viewBox="0 0 24 24">
-
-                    <path stroke-linecap="round"
-                        d="m6 6 12 12M18 6 6 18" />
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" d="m6 6 12 12M18 6 6 18" />
                 </svg>
             </button>
 
@@ -211,8 +151,7 @@
         <nav class="flex-1 overflow-y-auto overscroll-contain p-4">
 
             <a href="{{ route('home') }}"
-                class="mb-3 flex rounded-lg bg-rose-50 px-3 py-3
-                       text-sm font-bold text-rose-600">
+                class="mb-3 flex rounded-lg bg-[#eef2ed] px-3 py-3 text-sm font-bold text-[#2f5d50]">
                 Home / All Products
             </a>
 
@@ -220,42 +159,27 @@
 
                 <div class="mb-3">
 
-                    {{-- MAIN CATEGORY --}}
                     <a href="{{ route('categories.show', ['category' => $category->slug]) }}"
-                        class="flex items-center justify-between rounded-lg
-                               px-3 py-3 text-sm font-semibold text-slate-700
-                               transition hover:bg-rose-50 hover:text-rose-600">
+                        class="flex items-center justify-between rounded-lg px-3 py-3 text-sm font-semibold text-[#3f4a45] transition hover:bg-[#eef2ed] hover:text-[#2f5d50]">
 
                         <span>{{ $category->name }}</span>
 
                         @if ($category->children->isNotEmpty())
-                            <span class="text-slate-400">+</span>
+                            <span class="text-[#87938c]">+</span>
                         @endif
-
                     </a>
 
-                    {{-- SUBCATEGORIES --}}
                     @if ($category->children->isNotEmpty())
-
-                        <div class="ml-3 mt-1 space-y-1 border-l-2
-                                    border-rose-100 pl-3">
+                        <div class="ml-3 mt-1 space-y-1 border-l-2 border-[#dde4dd] pl-3">
 
                             @foreach ($category->children as $subcategory)
-
                                 <a href="{{ route('categories.show', ['category' => $subcategory->slug]) }}"
-                                    class="block rounded-md px-3 py-2.5
-                                           text-xs font-medium text-slate-500
-                                           transition hover:bg-rose-50
-                                           hover:text-rose-600">
-
+                                    class="block rounded-md px-3 py-2.5 text-xs font-medium text-[#69756f] transition hover:bg-[#eef2ed] hover:text-[#2f5d50]">
                                     {{ $subcategory->name }}
-
                                 </a>
-
                             @endforeach
 
                         </div>
-
                     @endif
 
                 </div>
@@ -293,34 +217,37 @@
 <script>
 document.addEventListener('DOMContentLoaded', function () {
 
+    /* =====================================================
+       DESKTOP: scroll arrows + dropdown positioning
+    ===================================================== */
     const categoryTrack = document.getElementById('desktop-category-scroll');
     const scrollLeftButton = document.querySelector('[data-category-scroll-left]');
     const scrollRightButton = document.querySelector('[data-category-scroll-right]');
 
     if (categoryTrack && scrollLeftButton && scrollRightButton) {
+
         function updateCategoryScrollButtons() {
             const maxScroll = categoryTrack.scrollWidth - categoryTrack.clientWidth;
             const hasOverflow = maxScroll > 1;
 
-            scrollLeftButton.classList.toggle('hidden', !hasOverflow);
-            scrollRightButton.classList.toggle('hidden', !hasOverflow);
+            [scrollLeftButton, scrollRightButton].forEach(function (btn) {
+                btn.classList.toggle('hidden', !hasOverflow);
+                btn.classList.toggle('flex', hasOverflow);
+            });
+
             scrollLeftButton.disabled = categoryTrack.scrollLeft <= 1;
             scrollRightButton.disabled = maxScroll - categoryTrack.scrollLeft <= 1;
         }
 
-        scrollLeftButton.addEventListener('click', function () {
+        function scrollCategories(direction) {
             categoryTrack.scrollBy({
-                left: -Math.max(categoryTrack.clientWidth * 0.75, 160),
+                left: direction * Math.max(categoryTrack.clientWidth * 0.75, 160),
                 behavior: 'smooth',
             });
-        });
+        }
 
-        scrollRightButton.addEventListener('click', function () {
-            categoryTrack.scrollBy({
-                left: Math.max(categoryTrack.clientWidth * 0.75, 160),
-                behavior: 'smooth',
-            });
-        });
+        scrollLeftButton.addEventListener('click', function () { scrollCategories(-1); });
+        scrollRightButton.addEventListener('click', function () { scrollCategories(1); });
 
         categoryTrack.addEventListener('scroll', updateCategoryScrollButtons, { passive: true });
         window.addEventListener('resize', updateCategoryScrollButtons);
@@ -329,32 +256,86 @@ document.addEventListener('DOMContentLoaded', function () {
         if (document.fonts) {
             document.fonts.ready.then(updateCategoryScrollButtons);
         }
+
+        // Dropdowns are position:fixed so the scroll container can't clip them.
+        // NOTE: the section has backdrop-blur, which makes it the containing block
+        // for fixed children. So we measure the real origin instead of assuming
+        // the viewport (0,0).
+        const groups = document.querySelectorAll('#desktop-category-scroll [data-category-group]');
+
+        groups.forEach(function (group) {
+            const link = group.querySelector(':scope > a');
+            const dropdown = group.querySelector(':scope > [data-category-dropdown]');
+
+            if (!link || !dropdown) return;
+
+            function positionDropdown() {
+                // reset so we can read the containing-block origin
+                dropdown.style.left = '0px';
+                dropdown.style.top = '0px';
+                const origin = dropdown.getBoundingClientRect();
+
+                const linkRect = link.getBoundingClientRect();
+                const width = dropdown.offsetWidth || 240;
+
+                // keep the dropdown inside the viewport (8px margin)
+                const viewportLeft = Math.max(8, Math.min(linkRect.left, window.innerWidth - width - 8));
+
+                dropdown.style.left = (viewportLeft - origin.left) + 'px';
+                dropdown.style.top = (linkRect.bottom - origin.top) + 'px';
+            }
+
+            function isActive() {
+                return group.matches(':hover') || group.contains(document.activeElement);
+            }
+
+            group.addEventListener('mouseenter', positionDropdown);
+            group.addEventListener('focusin', positionDropdown);
+
+            categoryTrack.addEventListener('scroll', function () {
+                if (isActive()) positionDropdown();
+            }, { passive: true });
+
+            window.addEventListener('resize', function () {
+                if (isActive()) positionDropdown();
+            });
+
+            // Escape closes the dropdown (for keyboard users)
+            group.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape' && group.contains(document.activeElement)) {
+                    document.activeElement.blur();
+                }
+            });
+        });
     }
 
+    /* =====================================================
+       MOBILE DRAWER
+    ===================================================== */
     const openButton = document.getElementById('open-category-menu');
-const headerCategoryButton = document.getElementById('header-category-toggle');
+    const headerCategoryButton = document.getElementById('header-category-toggle');
     const closeButton = document.getElementById('close-category-menu');
     const backdrop = document.getElementById('close-category-backdrop');
-
     const drawer = document.getElementById('mobile-category-drawer');
     const panel = document.getElementById('mobile-category-panel');
 
-    // if (!openButton || !closeButton || !backdrop || !drawer || !panel) {
-    //     return;
-    // }
-
     if (!closeButton || !backdrop || !drawer || !panel) {
-    return;
-}
+        return;
+    }
+
+    let closeTimer = null;
+
+    function setExpanded(value) {
+        openButton?.setAttribute('aria-expanded', value);
+        headerCategoryButton?.setAttribute('aria-expanded', value);
+    }
 
     function openDrawer() {
+        clearTimeout(closeTimer); // prevents a pending close from hiding the drawer again
 
         drawer.classList.remove('hidden');
         drawer.setAttribute('aria-hidden', 'false');
-
-     openButton?.setAttribute('aria-expanded', 'true');
-headerCategoryButton?.setAttribute('aria-expanded', 'true');
-
+        setExpanded('true');
         document.body.classList.add('overflow-hidden');
 
         requestAnimationFrame(function () {
@@ -363,35 +344,34 @@ headerCategoryButton?.setAttribute('aria-expanded', 'true');
     }
 
     function closeDrawer() {
-
         panel.classList.add('-translate-x-full');
-
         drawer.setAttribute('aria-hidden', 'true');
-        openButton?.setAttribute('aria-expanded', 'false');
-headerCategoryButton?.setAttribute('aria-expanded', 'false');
-
+        setExpanded('false');
         document.body.classList.remove('overflow-hidden');
 
-        setTimeout(function () {
+        clearTimeout(closeTimer);
+        closeTimer = setTimeout(function () {
             drawer.classList.add('hidden');
         }, 300);
     }
 
-   openButton?.addEventListener('click', openDrawer);
-headerCategoryButton?.addEventListener('click', openDrawer);
-
+    openButton?.addEventListener('click', openDrawer);
+    headerCategoryButton?.addEventListener('click', openDrawer);
     closeButton.addEventListener('click', closeDrawer);
     backdrop.addEventListener('click', closeDrawer);
 
     document.addEventListener('keydown', function (event) {
-        if (
-            event.key === 'Escape' &&
-            !drawer.classList.contains('hidden')
-        ) {
+        if (event.key === 'Escape' && !drawer.classList.contains('hidden')) {
             closeDrawer();
         }
     });
 
+    // If the window grows to desktop size while the drawer is open, close it
+    window.addEventListener('resize', function () {
+        if (window.innerWidth >= 1024 && !drawer.classList.contains('hidden')) {
+            closeDrawer();
+        }
+    });
 });
 </script>
 @endpush
