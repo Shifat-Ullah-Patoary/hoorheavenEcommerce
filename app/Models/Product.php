@@ -25,14 +25,14 @@ class Product extends Model
     protected static function booted(): void
     {
         static::saving(function (Product $product): void {
-            if ($product->exists && ! $product->isDirty('name')) {
+            // Slug thakle ar name change na hole kichu korar dorkar nai
+            if ($product->exists && filled($product->slug) && ! $product->isDirty('name')) {
                 return;
             }
 
             $product->slug = $product->uniqueSlug($product->name);
         });
     }
-
     protected $casts = [
         'price' => 'decimal:2',
         'sale_price' => 'decimal:2',
