@@ -6,7 +6,7 @@
 
     <img
         src="{{ asset('storage/login/login-banner.png') }}"
-        alt="Little Nest baby essentials"
+        alt=" Best Essentials"
         class="absolute inset-0 h-full w-full object-cover"
     >
 
